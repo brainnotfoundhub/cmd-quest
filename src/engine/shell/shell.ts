@@ -4,7 +4,17 @@ import { COMANDOS_INTERNOS } from '../commands';
 import { AYUDA } from '../commands/ayuda';
 import type { CodigoError } from '../errors/codigos';
 import { MSG } from '../i18n/es-ES';
-import { type Entrada, type Flujo, type Lector, type Salida, lectorDeEntrada, lectorDeTexto } from '../io/io';
+import { type MarcoBatch, argumentosConComillas, buscarEtiqueta } from '../batch/marco';
+import {
+  type Editor,
+  type Entrada,
+  type Flujo,
+  type Interrupcion,
+  type Lector,
+  type Salida,
+  lectorDeEntrada,
+  lectorDeTexto,
+} from '../io/io';
 import { DELIMITADORES_NOMBRE, type Orden, analizarLinea, dividirNombre, separarArgumentos } from '../parser/parser';
 import {
   LETRAS,
@@ -18,9 +28,9 @@ import {
 import { type Reloj, Vfs } from '../vfs/vfs';
 import { Entorno, PATHEXT, expandirVariables, formatoFecha, formatoHoraLarga } from './entorno';
 import { Historial } from './historial';
-import { FUERA_DE_AULA, MISION_DE_COMANDO, POLITICA_LIBRE, type Politica } from './politica';
+import { FUERA_DE_AULA, POLITICA_LIBRE, type Politica } from './politica';
 import { PROMPT_POR_DEFECTO, renderizarPrompt } from './prompt';
-import type { ComandoInterno, ContextoOrden, Escritor, EstadoShell } from './tipos';
+import type { AccesoLote, ComandoInterno, ContextoOrden, Escritor, EstadoShell } from './tipos';
 
 export interface OpcionesShell {
   vfs: Vfs;
@@ -33,6 +43,10 @@ export interface OpcionesShell {
   equipo?: string;
   /** Espera simulada. Por defecto usa setTimeout; los tests pasan una que no espera. */
   esperar?: (ms: number) => Promise<void>;
+  /** Se llama al guardar un fichero con `notepad` o `copy con` (la UI valida el reto, GDD 10.2). */
+  alGuardarFichero?: (ruta: RutaAbs) => void;
+  /** Máximo de líneas que ejecuta un .bat antes de pararlo (bucles infinitos). */
+  maxPasosBatch?: number;
 }
 
 export interface ResultadoLinea {
@@ -58,7 +72,40 @@ export interface OpcionesEjecucion {
    * Cambia los dibujos de `tree` y quita el paginado de `more`. Por defecto `true`.
    */
   salidaEsPantalla?: boolean;
+  /** Ctrl+C. Las lecturas de teclado pendientes deben devolver `null` al pedirlo. */
+  interrupcion?: Interrupcion;
+  /** Ventana de `notepad`. Sin ella, `notepad` avisa de que no está disponible. */
+  editor?: Editor;
 }
+
+/** Estado común de una ejecución de scripts (los .bat llamados con `call` lo comparten). */
+interface EstadoLote {
+  terminado: boolean;
+  pasos: number;
+  saltos: number;
+}
+
+/** Contexto interno de ejecución de una línea. */
+interface Ejec {
+  op: OpcionesEjecucion;
+  codigos: CodigoError[];
+  /** Pantalla real (la pregunta de Ctrl+C no se redirige). */
+  consola: Salida;
+  marco?: MarcoBatch;
+  lote?: EstadoLote;
+  /** Entrada estándar heredada (un .bat lanzado con `< f` o en una tubería). */
+  stdinBase?: Lector;
+  /** La orden la lanza `call`: un .bat vuelve al terminar. */
+  llamada?: boolean;
+}
+
+/** Órdenes internas de cmd.exe: al mostrarlas con el eco llevan un espacio final (capturado). */
+const INTERNAS_CMD = new Set([
+  'cd', 'chdir', 'cls', 'copy', 'date', 'del', 'erase', 'dir', 'echo', 'exit', 'for', 'goto', 'if', 'md',
+  'mkdir', 'move', 'pause', 'prompt', 'rd', 'rmdir', 'ren', 'rename', 'rem', 'set', 'time', 'type', 'ver', 'call',
+]);
+
+const MAX_PASOS_BATCH = 100_000;
 
 const EXTENSIONES = PATHEXT.split(';')
   .slice(0, 4)
@@ -80,6 +127,11 @@ export class Shell implements EstadoShell {
   private peticionLimpiar = false;
   private peticionSalir = false;
   private esperar: (ms: number) => Promise<void>;
+  private alGuardarFichero?: (ruta: RutaAbs) => void;
+  private maxPasosBatch: number;
+  /** Salida de la línea en curso y scripts abiertos (`cls` dentro de un .bat limpia en el acto). */
+  private salidaActual: Salida | null = null;
+  private scriptsAbiertos = 0;
 
   constructor(opciones: OpcionesShell) {
     this.vfs = opciones.vfs;
@@ -88,6 +140,8 @@ export class Shell implements EstadoShell {
     this.usuario = opciones.usuario ?? 'Alumno';
     this.equipo = opciones.equipo ?? 'AULA-PC';
     this.esperar = opciones.esperar ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.alGuardarFichero = opciones.alGuardarFichero;
+    this.maxPasosBatch = opciones.maxPasosBatch ?? MAX_PASOS_BATCH;
     for (const c of opciones.comandos ?? COMANDOS_INTERNOS) for (const n of c.nombres) this.comandos.set(n, c);
 
     const inicio = this.vfs.canonica(rutaAbsoluta(opciones.cwdInicial));
@@ -95,6 +149,18 @@ export class Shell implements EstadoShell {
     this.cwds = Object.fromEntries(LETRAS.map((l) => [l, [] as string[]])) as unknown as Record<Letra, string[]>;
     this.cwds[inicio.unidad] = inicio.partes;
     this.unidadActual = inicio.unidad;
+
+    // Variables fijas de Windows (se ven con `set`).
+    const fijas: [string, string][] = [
+      ['COMPUTERNAME', this.equipo],
+      ['OS', 'Windows_NT'],
+      ['PATHEXT', PATHEXT],
+      ['SystemDrive', 'C:'],
+      ['SystemRoot', 'C:\\Windows'],
+      ['USERNAME', this.usuario],
+      ['USERPROFILE', `C:\\Users\\${this.usuario}`],
+    ];
+    for (const [n, v] of fijas) this.entorno.poner(n, v);
   }
 
   // ---------------------------------------------------------------- estado
@@ -112,7 +178,9 @@ export class Shell implements EstadoShell {
   }
 
   limpiarPantalla(): void {
-    this.peticionLimpiar = true;
+    // Dentro de un script la pantalla se limpia en el momento; en la consola, al acabar la línea.
+    if (this.scriptsAbiertos > 0 && this.salidaActual) this.salidaActual.limpiar();
+    else this.peticionLimpiar = true;
   }
 
   salir(): void {
@@ -140,36 +208,66 @@ export class Shell implements EstadoShell {
       case 'cd': return formatearRuta(this.rutaActual());
       case 'date': return formatoFecha(this.reloj.ahora());
       case 'time': return formatoHoraLarga(this.reloj.ahora());
-      case 'username': return this.usuario;
-      case 'computername': return this.equipo;
-      case 'pathext': return PATHEXT;
       default: return undefined;
     }
   }
 
   // ---------------------------------------------------------------- ejecución
 
-  /** Ejecuta una línea completa. */
+  /** Ejecuta una línea completa tecleada en la consola (o un .bat y todo lo que llame). */
   async ejecutar(linea: string, op: OpcionesEjecucion): Promise<ResultadoLinea> {
     const modo = op.modo ?? 'consola';
     if (op.guardarEnHistorial ?? modo === 'consola') this.historial.agregar(linea);
     this.peticionLimpiar = false;
     this.peticionSalir = false;
+    op.interrupcion?.atender(); // un Ctrl+C anterior ya no cuenta
     const codigos: CodigoError[] = [];
-    const resultado = (): ResultadoLinea => ({ codigos, limpiar: this.peticionLimpiar, salir: this.peticionSalir });
-    const escribir = (texto: string, flujo: Flujo) => op.salida.escribir(texto, flujo);
+    const anterior = this.salidaActual;
+    this.salidaActual = op.salida;
+    try {
+      await this.procesarLinea(linea, { op, codigos, consola: op.salida });
+    } finally {
+      this.salidaActual = anterior;
+    }
+    return { codigos, limpiar: this.peticionLimpiar, salir: this.peticionSalir };
+  }
 
-    const expandida = expandirVariables(linea, { valor: (n) => this.variable(n) }, modo);
+  private modo(ej: Ejec): 'consola' | 'batch' {
+    return ej.marco ? 'batch' : (ej.op.modo ?? 'consola');
+  }
+
+  /** Expande las variables, muestra el eco (en un .bat) y ejecuta. */
+  private async procesarLinea(linea: string, ej: Ejec): Promise<void> {
+    const marco = ej.marco;
+    const expandida = expandirVariables(
+      linea,
+      { valor: (n) => this.variable(n), parametro: marco ? (n) => marco.params[n] ?? '' : undefined },
+      this.modo(ej),
+    );
     if (!expandida.ok) {
-      codigos.push(expandida.codigo);
-      escribir(
+      ej.codigos.push(expandida.codigo);
+      ej.op.salida.escribir(
         (expandida.codigo === 'FUERA_DE_AULA' ? MSG.fueraDeAula(expandida.que) : MSG.noSoportado(expandida.que)) + '\n',
         'aula',
       );
-      return resultado();
+      return;
+    }
+    await this.procesarExpandida(expandida.texto, ej, marco !== undefined);
+  }
+
+  /** Analiza y ejecuta una línea ya expandida. `eco`: mostrarla con el prompt si ECHO está activado. */
+  private async procesarExpandida(texto: string, ej: Ejec, eco: boolean): Promise<void> {
+    const { op, codigos } = ej;
+    const escribir = (t: string, flujo: Flujo) => op.salida.escribir(t, flujo);
+
+    // `rem`: CMD no analiza el resto de la línea (ni `>` ni `|`).
+    const rem = /^[ \t]*(@?)[ \t]*(rem)([ \t].*|)$/i.exec(texto);
+    if (rem && rem[3].trim() !== '/?') {
+      if (eco && this.eco && rem[1] === '') escribir('\n' + this.textoPrompt() + texto.trim() + ' \n', 'stdout');
+      return;
     }
 
-    const analisis = analizarLinea(expandida.texto);
+    const analisis = analizarLinea(texto);
     if (!analisis.ok) {
       if (analisis.error.tipo === 'SINTAXIS') {
         codigos.push('SINTAXIS');
@@ -178,41 +276,57 @@ export class Shell implements EstadoShell {
         codigos.push('NO_SOPORTADO');
         escribir(MSG.noSoportado(analisis.error.que) + '\n', 'aula');
       }
-      return resultado();
+      return;
     }
 
     const tuberia = analisis.linea.tuberia;
+    if (eco && this.eco && !analisis.linea.arroba && tuberia.length > 0) {
+      // Como CMD: línea en blanco, prompt y la orden tal como la entiende (GDD 9.1).
+      escribir('\n' + this.textoPrompt() + tuberia.map((o) => this.textoEco(o)).join(' | ') + '\n', 'stdout');
+    }
+
     let entradaSiguiente: string | null = null;
     for (let i = 0; i < tuberia.length; i++) {
       if (op.senal?.aborted) break;
       const ultima = i === tuberia.length - 1;
-      const stdin: Lector = entradaSiguiente !== null ? lectorDeTexto(entradaSiguiente) : lectorDeEntrada(op.teclado);
+      const stdin: Lector =
+        entradaSiguiente !== null ? lectorDeTexto(entradaSiguiente) : (ej.stdinBase ?? lectorDeEntrada(op.teclado));
       const capturada = ultima ? null : { texto: '' };
       await this.ejecutarOrden(tuberia[i], {
-        op,
-        modo,
+        ej,
         stdin,
-        codigos,
         aPantalla: !capturada && (op.salidaEsPantalla ?? true),
         alStdout: (t) => (capturada ? (capturada.texto += t) : escribir(t, 'stdout')),
       });
       entradaSiguiente = capturada ? capturada.texto : null;
     }
-    return resultado();
+  }
+
+  /**
+   * Cómo muestra CMD una orden con el eco activado: las internas con un espacio final y las
+   * redirecciones como ` 1>fichero` (capturado: `echo hola `, `dir /b x `, `comandoraro`).
+   * El formato de las redirecciones y de las tuberías es [Sin captura].
+   */
+  private textoEco(o: Orden): string {
+    const { nombre, resto } = dividirNombre(o.cuerpo);
+    const interna = this.buscarInterna(nombre, resto);
+    const redir = o.redirecciones.map((r) => (r.tipo === '<' ? '0<' : '1' + r.tipo) + r.destino);
+    if (interna && INTERNAS_CMD.has(interna.comando.nombres[0])) {
+      return o.cuerpo.trimStart() + ' ' + redir.join(' ');
+    }
+    return o.cuerpo.trim() + redir.map((r) => ' ' + r).join('');
   }
 
   private async ejecutarOrden(
     orden: Orden,
     x: {
-      op: OpcionesEjecucion;
-      modo: 'consola' | 'batch';
+      ej: Ejec;
       stdin: Lector;
-      codigos: CodigoError[];
       alStdout: (t: string) => void;
       aPantalla: boolean;
     },
   ): Promise<void> {
-    const { op, codigos } = x;
+    const { op, codigos } = x.ej;
     const stderr = (t: string) => op.salida.escribir(t, 'stderr');
     const aula = (t: string) => op.salida.escribir(t + '\n', 'aula');
     const error = (codigo: CodigoError, mensaje: string) => {
@@ -281,14 +395,12 @@ export class Shell implements EstadoShell {
 
     try {
       await this.despachar(orden, {
-        modo: x.modo,
-        op,
+        ej: x.ej,
         stdin,
         stdout: escritor(alStdout),
         stderr: escritor(stderr),
         error,
         aula,
-        codigos,
         aPantalla: destinoSalida ? destinoSalida.ruta === 'con' : x.aPantalla,
       });
     } finally {
@@ -298,21 +410,34 @@ export class Shell implements EstadoShell {
     }
   }
 
+  /** Opciones para lo que se ejecuta "dentro" de una orden: su salida va a los escritores de la orden. */
+  private opcionesHijas(op: OpcionesEjecucion, stdout: Escritor, stderr: Escritor, aPantalla: boolean): OpcionesEjecucion {
+    return {
+      ...op,
+      salidaEsPantalla: aPantalla,
+      salida: {
+        escribir: (t, flujo) =>
+          flujo === 'stdout' ? stdout.escribir(t) : flujo === 'stderr' ? stderr.escribir(t) : op.salida.escribir(t, flujo),
+        limpiar: () => op.salida.limpiar(),
+      },
+    };
+  }
+
   /** Decide qué es la orden: cambio de unidad, interna, fuera del aula, fichero o desconocida. */
   private async despachar(
     orden: Orden,
     x: {
-      modo: 'consola' | 'batch';
-      op: OpcionesEjecucion;
+      ej: Ejec;
       stdin: Lector;
       stdout: Escritor;
       stderr: Escritor;
       error: (c: CodigoError, m: string) => void;
       aula: (t: string) => void;
-      codigos: CodigoError[];
       aPantalla: boolean;
     },
   ): Promise<void> {
+    const { ej } = x;
+    const codigos = ej.codigos;
     const { nombre: token, resto: restoToken } = dividirNombre(orden.cuerpo);
     if (token === '') return; // solo redirecciones: no hace nada
 
@@ -332,9 +457,10 @@ export class Shell implements EstadoShell {
     if (interna) {
       const estado = this.politica.estado(interna.nombre);
       if (estado.tipo === 'noAprendido') {
-        x.codigos.push('NO_APRENDIDO');
+        codigos.push('NO_APRENDIDO');
         return x.aula(MSG.noAprendido(interna.nombre.toLowerCase(), estado.mision));
       }
+      const hijas = () => this.opcionesHijas(ej.op, x.stdout, x.stderr, x.aPantalla);
       const ctx: ContextoOrden = {
         nombre: interna.nombre,
         resto: interna.resto,
@@ -344,23 +470,30 @@ export class Shell implements EstadoShell {
         stdout: x.stdout,
         stderr: x.stderr,
         stdin: x.stdin,
-        teclado: x.op.teclado,
-        modo: x.modo,
-        senal: x.op.senal,
+        teclado: ej.op.teclado,
+        modo: this.modo(ej),
+        senal: ej.op.senal,
         estado: this,
         error: x.error,
         aviso: (codigo, texto) => {
-          x.codigos.push(codigo);
+          codigos.push(codigo);
           x.aula(texto);
         },
         resolver: (t) => this.resolver(t),
         salidaAPantalla: x.aPantalla,
-        altoTerminal: x.op.altoTerminal ?? 25,
+        altoTerminal: ej.op.altoTerminal ?? 25,
         preguntar: async (texto) => {
           x.stdout.escribir(texto);
-          return x.op.teclado ? x.op.teclado.leerLinea() : null;
+          return ej.op.teclado ? ej.op.teclado.leerLinea() : null;
         },
         esperar: (ms) => this.esperar(ms),
+        ejecutar: (texto, o = {}) =>
+          this.procesarExpandida(texto, { ...ej, op: hijas(), stdinBase: x.stdin, llamada: o.llamada }, o.eco ?? false),
+        lote: this.accesoLote(ej, hijas),
+        interrupcion: ej.op.interrupcion,
+        editor: ej.op.editor,
+        permitido: (n) => this.politica.estado(n),
+        ficheroGuardado: (ruta) => this.alGuardarFichero?.(ruta),
       };
       // `orden /?`: ayuda real de Windows.
       if (ctx.args[0] === '/?') {
@@ -379,18 +512,8 @@ export class Shell implements EstadoShell {
     const clave = nombreLimpio.toLowerCase();
 
     if (FUERA_DE_AULA.has(clave)) {
-      x.codigos.push('FUERA_DE_AULA');
+      codigos.push('FUERA_DE_AULA');
       return x.aula(MSG.fueraDeAula(clave));
-    }
-    if (MISION_DE_COMANDO[clave] !== undefined) {
-      // Del temario, pero aún no implementada (F2/F3).
-      const estado = this.politica.estado(clave);
-      if (estado.tipo === 'noAprendido') {
-        x.codigos.push('NO_APRENDIDO');
-        return x.aula(MSG.noAprendido(clave, estado.mision));
-      }
-      x.codigos.push('NO_IMPLEMENTADO');
-      return x.aula(MSG.noImplementado(clave));
     }
 
     // Ficheros: PATHEXT en el directorio actual o con ruta (GDD 7.8).
@@ -400,19 +523,125 @@ export class Shell implements EstadoShell {
       if (nodo?.tipo === 'fichero') {
         const ext = nodo.nombre.toLowerCase().slice(nodo.nombre.lastIndexOf('.'));
         if ((ext === '.exe' || ext === '.com') && nodo.ejecutableSimulado !== undefined) {
-          x.stdout.linea(nodo.ejecutableSimulado);
+          if (nodo.ejecutableSimulado !== '') x.stdout.linea(nodo.ejecutableSimulado);
           return;
         }
         if (ext === '.bat' || ext === '.cmd') {
-          x.codigos.push('NO_IMPLEMENTADO');
-          return x.aula(MSG.noImplementado(nodo.nombre)); // Intérprete Batch: F3
+          const estado = this.politica.estado('.bat');
+          if (estado.tipo === 'noAprendido') {
+            codigos.push('NO_APRENDIDO');
+            return x.aula(MSG.noAprendido(nodo.nombre, estado.mision));
+          }
+          // %0 es el nombre tal como se escribió; las comillas de los parámetros se conservan.
+          const params = [token, ...argumentosConComillas(restoToken)];
+          await this.ejecutarScript(fichero, params, {
+            ...ej,
+            op: this.opcionesHijas(ej.op, x.stdout, x.stderr, x.aPantalla),
+            stdinBase: x.stdin,
+          });
+          // Sin `call`, un .bat lanzado desde otro no vuelve: el que lo llamó termina.
+          if (ej.marco && !ej.llamada) ej.marco.fin = true;
+          return;
         }
-        x.codigos.push('NO_SOPORTADO');
+        codigos.push('NO_SOPORTADO');
         return x.aula(MSG.abrirFichero(nodo.nombre));
       }
     }
 
     x.error('NO_RECONOCIDO', MSG.noReconocido(nombreLimpio));
+  }
+
+  // ---------------------------------------------------------------- scripts .bat (GDD 9)
+
+  private accesoLote(ej: Ejec, hijas: () => OpcionesEjecucion): AccesoLote | undefined {
+    const marco = ej.marco;
+    const lote = ej.lote;
+    if (!marco || !lote) return undefined;
+    return {
+      saltar: (etiqueta) => {
+        const i = buscarEtiqueta(marco.lineas, etiqueta);
+        if (i < 0) return false;
+        marco.pc = i + 1;
+        lote.saltos++;
+        return true;
+      },
+      terminar: (que) => {
+        if (que === 'todo') lote.terminado = true;
+        else marco.fin = true;
+      },
+      llamarEtiqueta: async (etiqueta, args) => {
+        const i = buscarEtiqueta(marco.lineas, etiqueta);
+        if (i < 0) return false;
+        const sub: MarcoBatch = { ruta: marco.ruta, lineas: marco.lineas, pc: i + 1, params: [etiqueta, ...args], fin: false };
+        await this.correrMarco(sub, { ...ej, op: hijas(), marco: sub, llamada: false });
+        return true;
+      },
+      get saltos() {
+        return lote.saltos;
+      },
+      activo: () => !marco.fin && !lote.terminado && !this.peticionSalir && !ej.op.senal?.aborted,
+    };
+  }
+
+  /** Ejecuta un .bat. `ej.op` ya escribe donde va la salida del script. */
+  private async ejecutarScript(ruta: RutaAbs, params: string[], ej: Ejec): Promise<void> {
+    const leido = this.vfs.leerFichero(ruta);
+    if (!leido.ok) {
+      ej.codigos.push('ACCESO_DENEGADO');
+      ej.op.salida.escribir(MSG.accesoDenegado + '\n', 'stderr');
+      return;
+    }
+    const lineas = leido.valor.replace(/\r/g, '').split('\n');
+    if (lineas[lineas.length - 1] === '') lineas.pop();
+    const desdeConsola = !ej.lote;
+    const lote = ej.lote ?? { terminado: false, pasos: 0, saltos: 0 };
+    const ecoPrevio = this.eco;
+    const marco: MarcoBatch = { ruta, lineas, pc: 0, params, fin: false };
+    this.scriptsAbiertos++;
+    try {
+      await this.correrMarco(marco, { ...ej, marco, lote, llamada: false });
+    } finally {
+      this.scriptsAbiertos--;
+      // Lanzado desde la consola, CMD recupera el estado de ECHO al terminar.
+      if (desdeConsola) this.eco = ecoPrevio;
+    }
+  }
+
+  private async correrMarco(marco: MarcoBatch, ej: Ejec): Promise<void> {
+    const lote = ej.lote!;
+    while (!marco.fin && !lote.terminado && marco.pc < marco.lineas.length) {
+      if (ej.op.senal?.aborted || this.peticionSalir) return;
+      if (ej.op.interrupcion?.pendiente && (await this.preguntarTerminar(ej))) {
+        lote.terminado = true;
+        return;
+      }
+      if (++lote.pasos > this.maxPasosBatch) {
+        lote.terminado = true;
+        ej.codigos.push('NO_SOPORTADO');
+        ej.op.salida.escribir(MSG.demasiadosPasos + '\n', 'aula');
+        return;
+      }
+      if (lote.pasos % 500 === 0) await this.esperar(0); // deja respirar al navegador
+      const linea = marco.lineas[marco.pc++];
+      if (/^[ \t]*:/.test(linea) || linea.trim() === '') continue; // etiquetas, `::` y líneas vacías
+      await this.procesarLinea(linea, ej);
+    }
+  }
+
+  /** Ctrl+C: `¿Desea terminar el trabajo por lotes (S/N)? `. Sin respuesta, termina. */
+  private async preguntarTerminar(ej: Ejec): Promise<boolean> {
+    ej.op.interrupcion?.atender();
+    for (;;) {
+      ej.consola.escribir(MSG.terminarLotes, 'stdout');
+      const r = ej.op.teclado ? await ej.op.teclado.leerLinea() : null;
+      if (r === null) {
+        ej.consola.escribir('\n', 'stdout');
+        return true;
+      }
+      const c = r.trim().toUpperCase();
+      if (c === 'S') return true;
+      if (c === 'N') return false;
+    }
   }
 
   private buscarInterna(

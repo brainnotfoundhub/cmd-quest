@@ -86,9 +86,8 @@ describe('ficheros', () => {
     expect(vfs.buscar(rutaAbsoluta('E:\\f.txt'))?.mtime).toEqual(new Date(2026, 1, 1, 8, 30));
   });
 
-  it('copy con y la unión con + avisan', async () => {
+  it('copy con la unión con + avisa', async () => {
     const { shell } = crearShell();
-    expect((await ejecutar(shell, 'copy con hola.bat')).codigos).toEqual(['NO_IMPLEMENTADO']);
     expect((await ejecutar(shell, 'copy a+b c')).codigos).toEqual(['NO_SOPORTADO']);
   });
 

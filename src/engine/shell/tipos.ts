@@ -1,7 +1,9 @@
 import type { CodigoError } from '../errors/codigos';
-import type { Entrada, Lector } from '../io/io';
+import type { Editor, Entrada, Interrupcion, Lector } from '../io/io';
 import type { Letra, RutaAbs, ResultadoRuta } from '../path/rutas';
 import type { Reloj, Vfs } from '../vfs/vfs';
+import type { Entorno } from './entorno';
+import type { EstadoComando } from './politica';
 
 export interface Escritor {
   escribir(texto: string): void;
@@ -44,6 +46,36 @@ export interface ContextoOrden {
   error(codigo: CodigoError, mensaje: string): void;
   /** Resuelve una ruta escrita contra el directorio actual. */
   resolver(texto: string): ResultadoRuta;
+  /**
+   * Ejecuta una orden ya expandida en el mismo contexto (lo que va tras `do` en `for`,
+   * tras la condición en `if` o tras `call`). `eco`: se muestra con el prompt si ECHO está
+   * activado y no empieza por `@`. `llamada`: un .bat vuelve al terminar (`call`).
+   */
+  ejecutar(texto: string, opciones?: { eco?: boolean; llamada?: boolean }): Promise<void>;
+  /** Solo dentro de un .bat. */
+  lote?: AccesoLote;
+  /** Ctrl+C pedido por el alumno. */
+  interrupcion?: Interrupcion;
+  /** Ventana de `notepad` (la pone la UI). */
+  editor?: Editor;
+  /** ¿Puede usarse ya esta orden en la misión? (`copy con`). */
+  permitido(nombre: string): EstadoComando;
+  /** Avisa de que se ha guardado un fichero (`notepad`, `copy con`): dispara la validación. */
+  ficheroGuardado(ruta: RutaAbs): void;
+}
+
+/** Control del script .bat en curso (goto, call :etiqueta, exit). */
+export interface AccesoLote {
+  /** Salta a la línea siguiente a `:etiqueta`. `false` si no existe. */
+  saltar(etiqueta: string): boolean;
+  /** `marco`: acaba este script o subrutina (`exit /b`). `todo`: acaba todos (`exit`, error de sintaxis). */
+  terminar(que: 'marco' | 'todo'): void;
+  /** `call :etiqueta args`: ejecuta desde la etiqueta hasta el final y vuelve. `false` si no existe. */
+  llamarEtiqueta(etiqueta: string, args: string[]): Promise<boolean>;
+  /** Cuenta los saltos (`for` deja de iterar si un `goto` salta). */
+  readonly saltos: number;
+  /** El script sigue en marcha. */
+  activo(): boolean;
 }
 
 export interface EstadoShell {
@@ -57,6 +89,8 @@ export interface EstadoShell {
   limpiarPantalla(): void;
   /** Pide cerrar el terminal (`exit`). */
   salir(): void;
+  /** Variables definidas (con las fijas de Windows). */
+  entorno: Entorno;
 }
 
 export interface ComandoInterno {

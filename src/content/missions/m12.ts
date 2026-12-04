@@ -12,8 +12,8 @@ export const m12: MissionDef = {
     C: {
       Users: { Alumno: { Documents: {}, Pictures: {}, Desktop: {} } },
       Scripts: {
-        'notas1.txt': 'Uno',
-        'notas2.txt': 'Dos',
+        'notas1.txt': 'Uno\n',
+        'notas2.txt': 'Dos\n',
         'leeme.md': 'Este no es un .txt',
       },
     },
@@ -87,7 +87,7 @@ export const m12: MissionDef = {
             casos: [
               { salidaEsperada: ['Uno', 'Dos'], modo: 'contiene', noContiene: ['Este no es un .txt'] },
               {
-                fsAdicional: { C: { Scripts: { 'notas3.txt': 'Tres' } } },
+                fsAdicional: { C: { Scripts: { 'notas3.txt': 'Tres\n' } } },
                 salidaEsperada: ['Uno', 'Dos', 'Tres'],
                 modo: 'contiene',
               },

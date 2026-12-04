@@ -16,6 +16,7 @@ import {
   preguntarSiNoTodo,
   separarModificadores,
 } from './comun';
+import { copyCon } from './editor';
 
 // ------------------------------------------------------------------ type
 
@@ -73,9 +74,7 @@ export const copy: ComandoInterno = {
   async ejecutar(ctx) {
     const { mods, resto } = separarModificadores(ctx.args);
     if (resto.length === 0) return ctx.error('SINTAXIS', MSG.sintaxis);
-    if (resto[0].toLowerCase() === 'con') {
-      return ctx.aviso('NO_IMPLEMENTADO', MSG.noImplementado('copy con')); // Llega en la F3 (GDD 8.2)
-    }
+    if (resto[0].toLowerCase() === 'con') return copyCon(ctx, resto[1]);
     if (resto.join(' ').includes('+')) {
       return ctx.aviso('NO_SOPORTADO', MSG.noSoportado("Unir ficheros con '+'"));
     }
