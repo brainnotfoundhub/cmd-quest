@@ -1,0 +1,202 @@
+import { type MissionDef, r } from './types';
+
+// Misión 9 · Primer script (GDD 11.10)
+// [Suposición] Los validadores `script` se ejecutan con el reloj fijado en
+// 04/12/2026 10:00, para poder comprobar la salida de `date /t` (GDD v1.1: sin día de la semana).
+export const m09: MissionDef = {
+  id: 'm09',
+  numero: 9,
+  titulo: 'Primer script',
+  introduccion: 'Repetir órdenes a mano es de novatos. Vas a escribir tu primer programa: un fichero por lotes.',
+  comandosNuevos: ['nano', 'notepad', '.bat', '@echo off', 'rem', '::', 'echo.', 'pause', 'exit', 'Ctrl+C'],
+  cwdInicial: 'C:\\Scripts',
+  baseFs: {
+    C: {
+      Users: { Alumno: { Documents: {}, Pictures: {}, Desktop: {} } },
+      Scripts: {
+        'roto.bat': '@echo off\necho Iniciando sistema...\nehco Sistema listo',
+        'programa.exe': { contenido: 'MZ', exe: 'Soy programa.exe: he ganado por PATHEXT.' },
+        'programa.bat': '@echo off\necho Soy programa.bat: me has llamado con la extensión.',
+        'pausa.bat': '@echo off\necho Este script se para en el pause. Pulsa Ctrl+C.\npause\necho Si ves esto, has pulsado otra tecla.',
+      },
+    },
+  },
+  tutorial: [
+    {
+      id: 'm09-t1',
+      texto:
+        'Un fichero `.bat` es un fichero de texto con comandos, uno por línea. Ábrelo con el editor: `nano hola.bat`. Escribe la línea `echo Hola Matrix`, guarda con **Ctrl+O** (y Enter) y sal con **Ctrl+X**. En casa, el equivalente es `notepad hola.bat`.',
+      comandoSugerido: 'nano hola.bat',
+      validador: { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`(^|\n)\s*echo\s+Hola Matrix\s*(\n|$)` }] },
+    },
+    {
+      id: 'm09-t2',
+      texto:
+        'Ejecútalo escribiendo su nombre: `hola` (o `hola.bat`). Verás primero la orden con el prompt y luego su resultado: CMD te enseña cada comando antes de ejecutarlo.',
+      comandoSugerido: 'hola',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
+          { t: 'out', contiene: 'Hola Matrix', ambito: 'ultimo' },
+        ],
+      },
+    },
+    {
+      id: 'm09-t3',
+      texto:
+        'Para que no se vean los comandos, la **primera línea** del script debe ser `@echo off` (`echo off` apaga el eco; la `@` hace que no se vea ni esa misma línea). Añádela con `nano hola.bat`, guarda y vuelve a ejecutar `hola`.',
+      comandoSugerido: 'nano hola.bat',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`^\s*@echo off` }] },
+          { t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
+        ],
+      },
+    },
+    {
+      id: 'm09-t4',
+      informativo: true,
+      texto:
+        'Más piezas para tus scripts:\n- `rem texto` o `:: texto`: comentario, no se ejecuta.\n- `echo.`: línea en blanco.\n- `pause`: muestra `Presione una tecla para continuar . . .` y espera.\n\nNota: en el CMD real, las tildes de un `echo` dentro de un `.bat` pueden salir con símbolos raros según la codificación del fichero. Aquí se ven bien.',
+    },
+    {
+      id: 'm09-t5',
+      texto:
+        'Si un script se queda esperando o no acaba, **Ctrl+C** lo interrumpe y CMD pregunta `¿Desea terminar el trabajo por lotes (S/N)?`. Ejecuta `pausa`, pulsa Ctrl+C cuando se pare y responde `S`.',
+      comandoSugerido: 'pausa',
+      validador: { t: 'out', contiene: '¿Desea terminar el trabajo por lotes (S/N)?', ambito: 'cualquiera' },
+    },
+    {
+      id: 'm09-t6',
+      texto:
+        'En esta carpeta hay `programa.exe` y `programa.bat`. Si escribes solo `programa`, Windows busca en este orden: `.COM`, `.EXE`, `.BAT`, `.CMD` (variable `PATHEXT`), así que **gana el `.exe`**. Compruébalo escribiendo `programa`. (Para ejecutar el `.bat` tendrías que escribir `programa.bat`.) Por último, `exit` cierra la consola; si lo pruebas, usa el botón "Abrir terminal" para volver.',
+      comandoSugerido: 'programa',
+      validador: { t: 'out', contiene: 'Soy programa.exe', ambito: 'ultimo' },
+    },
+  ],
+  retos: [
+    {
+      id: 'm09-r1',
+      titulo: 'Hola desde un script',
+      enunciado: 'Crea `saludo.bat` que muestre `Hola Matrix`.',
+      validador: {
+        t: 'script',
+        ruta: 'C:\\Scripts\\saludo.bat',
+        casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }],
+      },
+      pista1: 'Abre el editor con `nano saludo.bat`, escribe un `echo` y guarda con Ctrl+O.',
+      pista2: 'El fichero solo necesita la línea `echo Hola Matrix`.',
+      solucion: { comandos: ['nano saludo.bat'], ficheros: { 'C:\\Scripts\\saludo.bat': 'echo Hola Matrix' } },
+    },
+    {
+      id: 'm09-r2',
+      titulo: 'Script limpio',
+      enunciado:
+        'Crea `limpio.bat` con, en este orden: `@echo off`, un comentario (con `rem` o `::`), una línea en blanco con `echo.` y el mensaje `Sistema limpio`.',
+      validador: {
+        t: 'all',
+        items: [
+          {
+            t: 'fs',
+            asserts: [
+              { contenido: 'C:\\Scripts\\limpio.bat', regex: r`^\s*@echo off` },
+              { contenido: 'C:\\Scripts\\limpio.bat', regex: r`(^|\n)\s*(rem\s|::)` },
+              { contenido: 'C:\\Scripts\\limpio.bat', regex: r`(^|\n)\s*echo\.\s*(\n|$)` },
+            ],
+          },
+          { t: 'script', ruta: 'C:\\Scripts\\limpio.bat', casos: [{ salidaEsperada: ['', 'Sistema limpio'], modo: 'igual' }] },
+        ],
+      },
+      pista1: 'Cuatro líneas: la que apaga el eco, la del comentario, la de la línea en blanco y la del mensaje.',
+      pista2: '`@echo off`, `rem Mi script`, `echo.`, `echo Sistema limpio`.',
+      solucion: {
+        comandos: ['nano limpio.bat'],
+        ficheros: { 'C:\\Scripts\\limpio.bat': '@echo off\nrem Script de limpieza\necho.\necho Sistema limpio' },
+      },
+    },
+    {
+      id: 'm09-r3',
+      titulo: 'Un momento',
+      enunciado: 'Crea `espera.bat` que muestre `Esperando al operador` y después se quede esperando a que se pulse una tecla.',
+      validador: {
+        t: 'script',
+        ruta: 'C:\\Scripts\\espera.bat',
+        casos: [
+          {
+            stdin: [''],
+            salidaEsperada: ['Esperando al operador', 'Presione una tecla para continuar . . .'],
+            modo: 'contiene',
+          },
+        ],
+      },
+      pista1: 'Hay un comando que para el script hasta que pulsas una tecla.',
+      pista2: 'Dos líneas: `echo Esperando al operador` y `pause`.',
+      solucion: {
+        comandos: ['nano espera.bat'],
+        ficheros: { 'C:\\Scripts\\espera.bat': '@echo off\necho Esperando al operador\npause' },
+      },
+    },
+    {
+      id: 'm09-r4',
+      titulo: 'Reparación',
+      enunciado: '`roto.bat` tiene un error. Ejecútalo, mira qué falla y arréglalo para que muestre `Iniciando sistema...` y `Sistema listo`.',
+      validador: {
+        t: 'script',
+        ruta: 'C:\\Scripts\\roto.bat',
+        casos: [{ salidaEsperada: ['Iniciando sistema...', 'Sistema listo'], modo: 'igual' }],
+      },
+      pista1: 'Lee con atención el error que aparece al ejecutarlo: Windows no reconoce una de las órdenes. Ábrelo con `nano roto.bat`.',
+      pista2: 'En la tercera línea, `ehco` está mal escrito: debe ser `echo`.',
+      solucion: {
+        comandos: ['roto', 'nano roto.bat'],
+        ficheros: { 'C:\\Scripts\\roto.bat': '@echo off\necho Iniciando sistema...\necho Sistema listo' },
+      },
+    },
+    {
+      id: 'm09-r5',
+      titulo: 'El otro programa',
+      enunciado: 'En esta carpeta hay `programa.exe` y `programa.bat`. Ejecuta **la versión `.bat`**.',
+      validador: { t: 'out', contiene: 'Soy programa.bat', ambito: 'ultimo' },
+      pista1: 'Si escribes solo el nombre, gana el `.exe` por el orden de `PATHEXT`.',
+      pista2: 'Escribe el nombre con su extensión: `programa.bat`.',
+      solucion: { comandos: ['programa.bat'] },
+    },
+    {
+      id: 'm09-r6',
+      titulo: 'Jefe: informe del equipo',
+      jefe: true,
+      enunciado:
+        'Crea `info.bat` que, sin mostrar los comandos, enseñe:\n1. La cabecera `=== INFORME DEL EQUIPO ===`\n2. La fecha (con `date /t`)\n3. La versión de Windows (con `ver`)\n4. Y que al final espere a que se pulse una tecla.',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\info.bat', regex: r`^\s*@echo off` }] },
+          {
+            t: 'script',
+            ruta: 'C:\\Scripts\\info.bat',
+            casos: [
+              {
+                stdin: [''],
+                salidaEsperada: [
+                  '=== INFORME DEL EQUIPO ===',
+                  '04/12/2026',
+                  'Microsoft Windows [Versión',
+                  'Presione una tecla para continuar . . .',
+                ],
+                modo: 'contiene',
+              },
+            ],
+          },
+        ],
+      },
+      pista1: 'Un `.bat` puede llevar cualquier comando que ya conoces, uno por línea. Empieza por `@echo off` y termina con `pause`.',
+      pista2: 'Cinco líneas: `@echo off`, `echo === INFORME DEL EQUIPO ===`, `date /t`, `ver`, `pause`.',
+      solucion: {
+        comandos: ['nano info.bat', 'info'],
+        ficheros: { 'C:\\Scripts\\info.bat': '@echo off\necho === INFORME DEL EQUIPO ===\ndate /t\nver\npause' },
+      },
+    },
+  ],
+};

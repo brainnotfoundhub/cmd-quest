@@ -1,0 +1,21 @@
+/* Tokens de diseño (GDD 19.2). Valores orientativos, ajustables. */
+:root {
+  --bg: #0b0f0c;
+  --panel: #111a14;
+  --borde: #1f3a28;
+  --acento: #5fbf7f;
+  --texto: #cfe8d5;
+  --texto-suave: #7fa58a;
+  --error: #e06c6c;
+  --aviso: #d9b44a;
+
+  --term-fondo: #0c0c0c;
+  --term-texto: #cccccc;
+  --term-verde: #5fdc84;
+
+  --fuente-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radio: 6px;
+  --transicion: 200ms;
+}

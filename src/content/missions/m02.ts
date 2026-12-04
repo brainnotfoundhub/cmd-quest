@@ -1,0 +1,163 @@
+import { type MissionDef, r } from './types';
+
+// Misión 2 · Orientación (GDD 11.3)
+export const m02: MissionDef = {
+  id: 'm02',
+  numero: 2,
+  titulo: 'Orientación',
+  introduccion: 'Ahora conoces el idioma. Hay que aprender a moverse por el mapa.',
+  comandosNuevos: ['dir', 'cd', 'chdir', 'cd /d', 'D:', 'E:'],
+  cwdInicial: 'C:\\Users\\Alumno',
+  baseFs: {
+    C: {
+      Users: {
+        Alumno: {
+          Documents: {
+            'Apuntes de clase': { 'tema1.txt': 'Tema 1: la consola de Windows.' },
+            'horario.txt': 'Lunes: Sistemas operativos\nMartes: Redes',
+          },
+          Pictures: { 'gato.jpg': 'JPG' },
+          Desktop: {},
+          'notas.txt': 'Recuerda: dir para mirar, cd para moverte.',
+        },
+      },
+      Matrix: {
+        Nivel1: {
+          Nivel2: {
+            Tesoro: { 'mapa.txt': 'Has encontrado el mapa. Bien hecho.', 'llave.txt': 'Llave de Zion' },
+          },
+          'pista.txt': 'Sigue bajando.',
+        },
+      },
+    },
+    D: { Datos: { Fotos: { 'playa.jpg': 'JPG', 'monte.jpg': 'JPG' }, 'lista.txt': 'Datos varios' } },
+    E: { Musica: {}, Trabajos: { 'practica1.txt': 'Práctica 1' } },
+  },
+  tutorial: [
+    {
+      id: 'm02-t1',
+      texto:
+        '`dir` lista lo que hay en la carpeta actual. Fíjate en las columnas: fecha, hora, `<DIR>` si es una carpeta o el tamaño en bytes si es un fichero, y el nombre. Escribe `dir`.',
+      comandoSugerido: 'dir',
+      validador: { t: 'ran', patron: r`^dir$`, flags: 'i' },
+    },
+    {
+      id: 'm02-t2',
+      texto:
+        '`cd` (change directory) te mueve a otra carpeta. Entra en `Documents` con `cd Documents`. Fíjate en cómo cambia el prompt. Después vuelve atrás con `cd ..` (`..` es siempre la carpeta de arriba).',
+      comandoSugerido: 'cd Documents',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents' },
+          { t: 'cwd', ruta: 'C:\\Users\\Alumno' },
+        ],
+      },
+    },
+    {
+      id: 'm02-t3',
+      texto:
+        'Una **ruta relativa** parte de donde estás (`cd Documents`). Una **ruta absoluta** empieza en la raíz de la unidad (`cd \\Matrix`). `cd \\` te lleva a la raíz. Prueba `cd \\` y luego `cd \\Users\\Alumno` para volver.',
+      comandoSugerido: 'cd \\',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'cwd', ruta: 'C:\\' },
+          { t: 'cwd', ruta: 'C:\\Users\\Alumno' },
+        ],
+      },
+    },
+    {
+      id: 'm02-t4',
+      texto:
+        'Cada unidad es un disco: `C:` sistema, `D:` datos, `E:` pendrive. Para cambiar de unidad escribe su letra y dos puntos: `D:`. Ojo: `cd D:\\Datos` **no** te cambia de unidad. Para cambiar de unidad y de carpeta a la vez usa `cd /d D:\\Datos`. Escríbelo.',
+      comandoSugerido: 'cd /d D:\\Datos',
+      validador: { t: 'cwd', ruta: 'D:\\Datos' },
+    },
+    {
+      id: 'm02-t5',
+      texto:
+        'Si un nombre tiene espacios, ponlo entre comillas: `cd /d "C:\\Users\\Alumno\\Documents\\Apuntes de clase"`. CMD a veces lo acepta sin comillas, pero con comillas nunca falla.',
+      comandoSugerido: 'cd /d "C:\\Users\\Alumno\\Documents\\Apuntes de clase"',
+      validador: { t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents\\Apuntes de clase' },
+    },
+  ],
+  retos: [
+    {
+      id: 'm02-r1',
+      titulo: 'Primer paso',
+      enunciado: 'Entra en la carpeta `Documents` usando una **ruta relativa**.',
+      cwd: 'C:\\Users\\Alumno',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents' },
+          { t: 'ran', patron: r`^(cd|chdir)\s+"?(\.\\)?documents\\?"?$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Una ruta relativa no empieza por `\\` ni por la letra de la unidad: solo el nombre de la carpeta.',
+      pista2: 'Escribe `cd` seguido del nombre de la carpeta: `cd Documents`.',
+      solucion: { comandos: ['cd Documents'] },
+    },
+    {
+      id: 'm02-r2',
+      titulo: 'Salto de unidad',
+      enunciado: 'Ve a `D:\\Datos\\Fotos` con **una sola orden**.',
+      cwd: 'C:\\Users\\Alumno',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'cwd', ruta: 'D:\\Datos\\Fotos' },
+          { t: 'ran', patron: r`^(cd|chdir)\s+/d\s+"?d:\\datos\\fotos\\?"?$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Para cambiar de unidad **y** de carpeta a la vez, `cd` necesita un modificador.',
+      pista2: 'El modificador es `/d`: `cd /d D:\\...` con la ruta completa.',
+      solucion: { comandos: ['cd /d D:\\Datos\\Fotos'] },
+    },
+    {
+      id: 'm02-r3',
+      titulo: 'Subir escaleras',
+      enunciado: 'Estás en `C:\\Matrix\\Nivel1\\Nivel2\\Tesoro`. Sube **dos niveles** con una sola orden.',
+      cwd: 'C:\\Matrix\\Nivel1\\Nivel2\\Tesoro',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'cwd', ruta: 'C:\\Matrix\\Nivel1' },
+          { t: 'ran', patron: r`^(cd|chdir)\s*\.\.\\\.\.\\?$`, flags: 'i' },
+        ],
+      },
+      pista1: '`..` es la carpeta de arriba. Puedes encadenar varios `..` separados por `\\`.',
+      pista2: 'Escribe `cd ..\\..`',
+      solucion: { comandos: ['cd ..\\..'] },
+    },
+    {
+      id: 'm02-r4',
+      titulo: 'El pendrive',
+      enunciado: 'Cambia a la unidad del pendrive, `E:`.',
+      cwd: 'C:\\Users\\Alumno',
+      validador: { t: 'cwd', ruta: 'E:\\' },
+      pista1: 'Para cambiar de unidad no hace falta `cd`: basta con la letra.',
+      pista2: 'Escribe `E:` y pulsa Enter.',
+      solucion: { comandos: ['E:'] },
+    },
+    {
+      id: 'm02-r5',
+      titulo: 'Jefe: el tesoro',
+      jefe: true,
+      enunciado:
+        'Estás en el pendrive. Llega a `C:\\Matrix\\Nivel1\\Nivel2\\Tesoro` y, una vez allí, lista su contenido.',
+      cwd: 'E:\\',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'cwd', ruta: 'C:\\Matrix\\Nivel1\\Nivel2\\Tesoro' },
+          { t: 'ran', patron: r`^dir(\s.*)?$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Estás en otra unidad. Primero tienes que volver a `C:` (o usar `cd /d`), luego llegar a la carpeta y después mirar qué hay.',
+      pista2: '`cd /d C:\\Matrix\\Nivel1\\Nivel2\\Tesoro` y después `dir`.',
+      solucion: { comandos: ['cd /d C:\\Matrix\\Nivel1\\Nivel2\\Tesoro', 'dir'] },
+    },
+  ],
+};
