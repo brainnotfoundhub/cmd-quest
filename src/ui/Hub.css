@@ -120,3 +120,9 @@
     align-items: flex-start;
   }
 }
+
+.hub__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

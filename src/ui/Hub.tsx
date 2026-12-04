@@ -1,26 +1,45 @@
-// Mapa de misiones (GDD 4.2). En la F4 no hay cuentas: el progreso se guarda en este navegador
-// y el profesor aún no desbloquea misiones (llega con Firebase en la F5).
+// Mapa de misiones (GDD 4.2). Con cuentas (F5), el profesor desbloquea las misiones y el mapa
+// se actualiza al momento. Sin Firebase configurado, modo local: progreso en el navegador.
 
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { APP_NAME } from '../config';
 import { MISIONES } from '../content/missions';
-import { cargarProgreso, guardarProgreso, progresoDe, progresoVacio, rango, xpTotal } from '../game/progreso';
+import { type Acceso, misionAccesible } from '../game/acceso';
+import { progresoDe, rango, xpTotal } from '../game/progreso';
+import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import './Hub.css';
 
 const CLAVE_TODAS = 'cmdq:local:todasAbiertas';
 
+const TEXTO_BLOQUEO: Record<Exclude<Acceso, 'ok'>, string> = {
+  profesor: 'Bloqueada por el profesor',
+  previa: 'Completa la misión anterior',
+};
+
 export function Hub() {
-  const [progreso, setProgreso] = useState(cargarProgreso);
-  const [todas, setTodas] = useState(() => localStorage.getItem(CLAVE_TODAS) === '1');
+  const { sesion, progreso, config, servicio, borrarProgresoLocal } = useDatos();
+  const local = sesion.t === 'local';
+  const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
+  const profesor = usuario?.rol === 'profesor';
+  const [todas, setTodas] = useState(() => local && localStorage.getItem(CLAVE_TODAS) === '1');
   const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
+  // Modo local: sin límite del profesor. El profesor entra en todas para revisarlas.
+  const limite = local || profesor ? 13 : (config?.desbloqueadoHasta ?? 0);
+  const acceso = (n: number): Acceso => (todas || profesor ? 'ok' : misionAccesible(n, limite, progreso));
 
   return (
     <main className="hub">
       <header className="hub__cabecera">
         <h1>{APP_NAME}</h1>
         <dl className="hub__datos">
+          {usuario && (
+            <div>
+              <dt>Alumno</dt>
+              <dd>{usuario.alias}</dd>
+            </div>
+          )}
           <div>
             <dt>Rango</dt>
             <dd>{rango(progreso, numeroDe)}</dd>
@@ -30,23 +49,40 @@ export function Hub() {
             <dd>{xpTotal(progreso)}</dd>
           </div>
         </dl>
-        <Link to="/laboratorio" className="boton boton--secundario">
-          Laboratorio
-        </Link>
+        <nav className="hub__menu">
+          {profesor && (
+            <Link to="/profesor" className="boton">
+              Panel del profesor
+            </Link>
+          )}
+          <Link to="/laboratorio" className="boton boton--secundario">
+            Laboratorio
+          </Link>
+          {servicio && (
+            <button type="button" className="boton boton--secundario" onClick={() => void servicio.salir()}>
+              Cerrar sesión
+            </button>
+          )}
+        </nav>
       </header>
 
-      <p className="hub__aviso" role="note">
-        Versión de prueba sin cuentas: el progreso se guarda solo en este navegador. Las cuentas, el desbloqueo por el
-        profesor y la Prueba final llegan en las siguientes fases.
-      </p>
+      {local && (
+        <p className="hub__aviso" role="note">
+          Versión de prueba sin cuentas: el progreso se guarda solo en este navegador.
+        </p>
+      )}
+      {profesor && (
+        <p className="hub__aviso" role="note">
+          Como profesor puedes entrar en todas las misiones. Los alumnos tienen desbloqueadas hasta la {config?.desbloqueadoHasta ?? 0}.
+        </p>
+      )}
 
       <ol className="hub__lista">
-        {MISIONES.map((m, i) => {
+        {MISIONES.map((m) => {
           const pm = progresoDe(progreso, m.id);
-          const anterior = i === 0 || progresoDe(progreso, MISIONES[i - 1].id).completada;
-          const abierta = anterior || todas;
+          const a = acceso(m.numero);
           const enCurso = !pm.completada && (pm.tutorialHecho || Object.keys(pm.retos).length > 0);
-          const estado = pm.completada ? 'completada' : !abierta ? 'bloqueada' : enCurso ? 'en-curso' : 'disponible';
+          const estado = pm.completada ? 'completada' : a !== 'ok' ? 'bloqueada' : enCurso ? 'en-curso' : 'disponible';
           return (
             <li key={m.id} className={`hub__mision hub__mision--${estado}`}>
               <span className="hub__numero">{String(m.numero).padStart(2, '0')}</span>
@@ -56,13 +92,14 @@ export function Hub() {
               </div>
               <div className="hub__estado">
                 {pm.completada && <Estrellas n={pm.estrellas} />}
-                {abierta ? (
+                {a === 'ok' ? (
                   <Link to={`/mision/${m.id}`} className="boton">
                     {pm.completada ? 'Repetir' : enCurso ? 'Continuar' : 'Empezar'}
                   </Link>
                 ) : (
                   <span className="hub__bloqueo">
-                    <span aria-hidden="true">🔒 </span>Completa la misión anterior
+                    <span aria-hidden="true">🔒 </span>
+                    {TEXTO_BLOQUEO[a]}
                   </span>
                 )}
               </div>
@@ -77,37 +114,36 @@ export function Hub() {
           </div>
           <div className="hub__estado">
             <span className="hub__bloqueo">
-              <span aria-hidden="true">🔒 </span>Bloqueada por el profesor
+              <span aria-hidden="true">🔒 </span>Todavía no disponible
             </span>
           </div>
         </li>
       </ol>
 
-      <section className="hub__profesor" aria-label="Opciones de prueba">
-        <label>
-          <input
-            type="checkbox"
-            checked={todas}
-            onChange={(e) => {
-              setTodas(e.target.checked);
-              localStorage.setItem(CLAVE_TODAS, e.target.checked ? '1' : '0');
+      {local && (
+        <section className="hub__profesor" aria-label="Opciones de prueba">
+          <label>
+            <input
+              type="checkbox"
+              checked={todas}
+              onChange={(e) => {
+                setTodas(e.target.checked);
+                localStorage.setItem(CLAVE_TODAS, e.target.checked ? '1' : '0');
+              }}
+            />{' '}
+            Abrir todas las misiones (para revisar el contenido)
+          </label>
+          <button
+            type="button"
+            className="boton boton--secundario"
+            onClick={() => {
+              if (window.confirm('¿Borrar todo el progreso guardado en este navegador?')) borrarProgresoLocal();
             }}
-          />{' '}
-          Abrir todas las misiones (para revisar el contenido)
-        </label>
-        <button
-          type="button"
-          className="boton boton--secundario"
-          onClick={() => {
-            if (!window.confirm('¿Borrar todo el progreso guardado en este navegador?')) return;
-            const vacio = progresoVacio();
-            guardarProgreso(vacio);
-            setProgreso(vacio);
-          }}
-        >
-          Borrar mi progreso
-        </button>
-      </section>
+          >
+            Borrar mi progreso
+          </button>
+        </section>
+      )}
     </main>
   );
 }

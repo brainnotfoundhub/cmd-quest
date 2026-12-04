@@ -1,0 +1,58 @@
+.acceso {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.acceso__caja {
+  width: min(26rem, 100%);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.5rem 1.8rem;
+}
+
+.acceso__caja h1 {
+  margin-top: 0;
+}
+
+.acceso__form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.acceso__form label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.acceso__form input,
+.campo {
+  font: inherit;
+  color: var(--texto);
+  background: var(--bg);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0.45rem 0.6rem;
+}
+
+.acceso__form input:focus,
+.campo:focus {
+  border-color: var(--acento);
+  outline: none;
+}
+
+.acceso__error {
+  margin: 0;
+  color: var(--error);
+}
+
+.acceso__nota {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}

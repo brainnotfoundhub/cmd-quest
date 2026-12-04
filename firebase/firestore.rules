@@ -1,0 +1,96 @@
+rules_version = '2';
+
+// Reglas de Firestore de CMD Quest (GDD 17.2). Se pegan en la consola de Firebase:
+// Firestore Database → Reglas → Publicar. Las prueban tests/reglas con el emulador.
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn()  { return request.auth != null; }
+    function userDoc(uid) { return /databases/$(db)/documents/users/$(uid); }
+    function configDoc() { return /databases/$(db)/documents/config/global; }
+    function me()        { return get(userDoc(request.auth.uid)).data; }
+    function isActive()  { return signedIn() && exists(userDoc(request.auth.uid)) && me().activo == true; }
+    function isTeacher() { return isActive() && me().rol == 'profesor'; }
+    function isOwner(uid){ return isActive() && request.auth.uid == uid; }
+
+    // Ficha de usuario válida.
+    function usuarioValido(d) {
+      return d.keys().hasAll(['usuario', 'nombre', 'apellidos', 'alias', 'rol', 'activo'])
+        && d.keys().hasOnly(['usuario', 'nombre', 'apellidos', 'alias', 'rol', 'activo', 'creadoEn', 'creadoPor', 'esInicial'])
+        && d.usuario is string && d.usuario.matches('^[a-z0-9._-]{3,20}$')
+        && d.nombre is string && d.nombre.size() > 0
+        && d.apellidos is string
+        && d.alias is string && d.alias.size() >= 2 && d.alias.size() <= 16
+        && d.rol in ['alumno', 'profesor']
+        && d.activo is bool;
+    }
+
+    // Arranque: con la base de datos vacía (sin config/global), la primera cuenta se da de alta
+    // a sí misma como profesor inicial y crea config/global en la misma escritura (GDD 3).
+    function esArranque(uid) {
+      return signedIn() && request.auth.uid == uid
+        && !exists(configDoc())
+        && existsAfter(configDoc())
+        && request.resource.data.rol == 'profesor'
+        && request.resource.data.activo == true
+        && request.resource.data.esInicial == true;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isTeacher();
+      allow create: if usuarioValido(request.resource.data) && (isTeacher() || esArranque(uid));
+      // El profesor inicial no se puede desactivar ni quitar el rol.
+      allow update: if isTeacher() && usuarioValido(request.resource.data)
+        && (resource.data.get('esInicial', false) != true
+            || (request.resource.data.activo == true && request.resource.data.rol == 'profesor'));
+      allow delete: if false;
+    }
+
+    function configValida(d) {
+      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo'])
+        && d.desbloqueadoHasta is int && d.desbloqueadoHasta >= 0 && d.desbloqueadoHasta <= 13
+        && d.rankingActivo is bool;
+    }
+
+    match /config/global {
+      // Solo dice qué misión está desbloqueada y si hay ranking. Cualquier sesión puede leerla
+      // para saber si la base de datos ya se puso en marcha (pantalla de arranque).
+      allow read: if signedIn();
+      allow create: if configValida(request.resource.data)
+        && (isTeacher()
+            || (signedIn() && !exists(configDoc())
+                && getAfter(userDoc(request.auth.uid)).data.esInicial == true
+                && getAfter(userDoc(request.auth.uid)).data.rol == 'profesor'));
+      allow update: if isTeacher() && configValida(request.resource.data);
+      allow delete: if false;
+    }
+
+    function progresoValido(d) {
+      return d.keys().hasOnly(['misiones', 'xpTotal', 'rango', 'logros', 'mejorNivelPrueba', 'ultimaActividad'])
+        && d.misiones is map
+        && d.xpTotal is int && d.xpTotal >= 0;
+    }
+
+    match /progress/{uid} {
+      allow read: if isOwner(uid) || isTeacher();
+      allow create, update: if (isOwner(uid) || isTeacher()) && progresoValido(request.resource.data);
+      allow delete: if isTeacher();
+    }
+
+    // Ranking y Prueba: se completan en la F8 y la F9 (GDD 14 y 12).
+    match /leaderboard/{uid} {
+      allow read: if isTeacher() || (isActive() && get(configDoc()).data.rankingActivo == true);
+      allow write: if isOwner(uid) || isTeacher();
+    }
+
+    match /exams/{uid} {
+      allow read: if isTeacher();
+      allow write: if isOwner(uid) || isTeacher();
+      match /attempts/{id} {
+        allow read: if isTeacher();
+        allow write: if isOwner(uid) || isTeacher();
+      }
+    }
+  }
+}

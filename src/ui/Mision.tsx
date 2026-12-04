@@ -8,18 +8,13 @@ import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
 import { type CodigoError, type Shell, formatearRuta } from '../engine';
 import { crearEscenario } from '../game/escenario';
-import {
-  type Progreso,
-  type ProgresoMision,
-  cargarProgreso,
-  guardarProgreso,
-  progresoDe,
-  xpMision,
-} from '../game/progreso';
+import { misionAccesible } from '../game/acceso';
+import { type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
 import { EXPLICACIONES } from '../game/tutor';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
+import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
@@ -58,7 +53,18 @@ const VISTA_INICIAL: Vista = {
 
 export function PantallaMision() {
   const { id } = useParams();
+  const { sesion, config, progreso } = useDatos();
   const mision = MISIONES.find((m) => m.id === id);
+  const profesor = sesion.t === 'dentro' && sesion.usuario.rol === 'profesor';
+  const acceso = mision && config && !profesor ? misionAccesible(mision.numero, config.desbloqueadoHasta, progreso) : 'ok';
+  if (mision && acceso !== 'ok') {
+    return (
+      <main className="pagina">
+        <p>{acceso === 'profesor' ? 'Esta misión está bloqueada por el profesor.' : 'Completa antes la misión anterior.'}</p>
+        <Link to="/">Volver al mapa</Link>
+      </main>
+    );
+  }
   if (!mision) {
     return (
       <main className="pagina">
@@ -77,8 +83,8 @@ function primerPendiente(m: MissionDef, pm: ProgresoMision): number | null {
 }
 
 function Mision({ m }: { m: MissionDef }) {
-  const [progreso, setProgreso] = useState<Progreso>(cargarProgreso);
-  const pm = progresoDe(progreso, m.id);
+  const datos = useDatos();
+  const pm = progresoDe(datos.progreso, m.id);
   const [fase, setFase] = useState<Fase>({ t: 'intro' });
   const [shell, setShell] = useState<Shell>(() => crearEscenario(m, null));
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
@@ -94,16 +100,8 @@ function Mision({ m }: { m: MissionDef }) {
     vistaRef.current = vista;
   });
 
-  const actualizarMision = useCallback(
-    (cambio: (p: ProgresoMision) => ProgresoMision) => {
-      setProgreso((anterior) => {
-        const nuevo: Progreso = { ...anterior, misiones: { ...anterior.misiones, [m.id]: cambio(progresoDe(anterior, m.id)) } };
-        guardarProgreso(nuevo);
-        return nuevo;
-      });
-    },
-    [m.id],
-  );
+  const guardar = datos.actualizarMision;
+  const actualizarMision = useCallback((cambio: (p: ProgresoMision) => ProgresoMision) => guardar(m.id, cambio), [guardar, m.id]);
 
   const irA = (f: Fase, nuevoEscenario: boolean) => {
     eventos.current = [];
