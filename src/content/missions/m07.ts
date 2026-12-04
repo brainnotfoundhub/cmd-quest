@@ -1,0 +1,146 @@
+import { type MissionDef, r } from './types';
+
+// Misión 7 · Copia de seguridad (GDD 11.8)
+const PROYECTO = {
+  'leeme.txt': 'Proyecto Zion v2. Versión nueva.',
+  src: { 'main.bat': '@echo off\necho Arrancando Zion', util: { 'ayuda.txt': 'Ayuda del proyecto' } },
+  docs: { 'manual.txt': 'Manual de usuario' },
+  vacia: {},
+  img: { iconos: {} },
+};
+
+export const m07: MissionDef = {
+  id: 'm07',
+  numero: 7,
+  titulo: 'Copia de seguridad',
+  introduccion: 'Un buen operador nunca trabaja sin copia. Vas a salvar el proyecto entero en el pendrive.',
+  comandosNuevos: ['xcopy', 'xcopy /s', 'xcopy /e', 'xcopy /i', 'xcopy /y'],
+  cwdInicial: 'C:\\',
+  baseFs: {
+    C: { Users: { Alumno: { Documents: {}, Pictures: {}, Desktop: {} } }, Proyecto: PROYECTO },
+    E: {},
+  },
+  tutorial: [
+    {
+      id: 'm07-t1',
+      texto: '`xcopy` copia como `copy`, pero sabe copiar carpetas enteras. Empieza con un fichero: `xcopy C:\\Proyecto\\leeme.txt E:\\`.',
+      comandoSugerido: 'xcopy C:\\Proyecto\\leeme.txt E:\\',
+      validador: { t: 'fs', asserts: [{ existe: 'E:\\leeme.txt' }] },
+    },
+    {
+      id: 'm07-t2',
+      texto:
+        'Ojo con dos detalles. (1) `xcopy Proyecto destino` copia **el contenido** de `Proyecto`, no la carpeta en sí: el destino ya debe llevar el nombre que quieras. (2) Si el destino no existe, `xcopy` pregunta si es un archivo (`F`) o un directorio (`D`). Prueba `xcopy C:\\Proyecto E:\\Prueba` y responde `D`.',
+      comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba',
+      validador: { t: 'fs', asserts: [{ existe: 'E:\\Prueba\\leeme.txt' }] },
+    },
+    {
+      id: 'm07-t3',
+      texto:
+        'Fíjate: solo ha copiado `leeme.txt`. Sin modificadores, `xcopy` no entra en subcarpetas. `/s` copia las subcarpetas **que tienen algo**; `/e` copia **también las vacías**. `/i` evita la pregunta F/D (da por hecho que es carpeta). Escribe `xcopy C:\\Proyecto E:\\Prueba2 /s /i` y mira con `tree E:\\Prueba2 /f` qué falta.',
+      comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba2 /s /i',
+      validador: { t: 'fs', asserts: [{ existe: 'E:\\Prueba2\\src\\util\\ayuda.txt' }, { noExiste: 'E:\\Prueba2\\vacia' }] },
+    },
+    {
+      id: 'm07-t4',
+      texto: 'Ahora con `/e`: `xcopy C:\\Proyecto E:\\Prueba3 /e /i`. Esta vez aparecen `vacia` e `img\\iconos`.',
+      comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba3 /e /i',
+      validador: { t: 'fs', asserts: [{ esCarpeta: 'E:\\Prueba3\\vacia' }, { esCarpeta: 'E:\\Prueba3\\img\\iconos' }] },
+    },
+    {
+      id: 'm07-t5',
+      texto:
+        'Si copias otra vez sobre el mismo destino, `xcopy` pregunta antes de sobrescribir cada fichero (`¿Sobrescribir...? (Sí/No/Todos)`). Con `/y` no pregunta. Repite la copia: `xcopy C:\\Proyecto E:\\Prueba3 /e /i /y`.',
+      comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba3 /e /i /y',
+      validador: { t: 'ran', patron: r`^xcopy\s.*/y`, flags: 'i' },
+    },
+  ],
+  retos: [
+    {
+      id: 'm07-r1',
+      titulo: 'Primera copia',
+      enunciado: 'Copia `C:\\Proyecto\\docs\\manual.txt` a la raíz del pendrive `E:\\` usando `xcopy`.',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`^xcopy\s`, flags: 'i' },
+          { t: 'fs', asserts: [{ contenido: 'E:\\manual.txt', contiene: 'Manual de usuario' }] },
+        ],
+      },
+      pista1: '`xcopy origen destino`, igual que `copy`. El destino puede ser la raíz de la unidad.',
+      pista2: 'Escribe `xcopy C:\\Proyecto\\docs\\manual.txt E:\\`.',
+      solucion: { comandos: ['xcopy C:\\Proyecto\\docs\\manual.txt E:\\'] },
+    },
+    {
+      id: 'm07-r2',
+      titulo: 'Con subcarpetas',
+      enunciado: 'Copia **el contenido** de `C:\\Proyecto` a `E:\\Backup`, incluidas sus subcarpetas con ficheros.',
+      validador: {
+        t: 'fs',
+        asserts: [
+          { existe: 'E:\\Backup\\leeme.txt' },
+          { existe: 'E:\\Backup\\src\\main.bat' },
+          { existe: 'E:\\Backup\\src\\util\\ayuda.txt' },
+          { existe: 'E:\\Backup\\docs\\manual.txt' },
+        ],
+      },
+      pista1: 'Sin modificadores, `xcopy` no entra en las subcarpetas. Y si `E:\\Backup` no existe, te preguntará si es archivo o directorio.',
+      pista2: 'Escribe `xcopy C:\\Proyecto E:\\Backup /s /i`.',
+      solucion: { comandos: ['xcopy C:\\Proyecto E:\\Backup /s /i'] },
+    },
+    {
+      id: 'm07-r3',
+      titulo: 'Nada se queda atrás',
+      enunciado: 'Haz la misma copia a `E:\\Backup`, pero esta vez deben aparecer **también las carpetas vacías** (`vacia` e `img\\iconos`).',
+      validador: {
+        t: 'fs',
+        asserts: [
+          { existe: 'E:\\Backup\\src\\util\\ayuda.txt' },
+          { esCarpeta: 'E:\\Backup\\vacia' },
+          { esCarpeta: 'E:\\Backup\\img\\iconos' },
+        ],
+      },
+      pista1: '`/s` se salta las carpetas vacías. Hay otro modificador que las incluye.',
+      pista2: 'Escribe `xcopy C:\\Proyecto E:\\Backup /e /i`.',
+      solucion: { comandos: ['xcopy C:\\Proyecto E:\\Backup /e /i'] },
+    },
+    {
+      id: 'm07-r4',
+      titulo: 'Actualizar sin preguntas',
+      enunciado:
+        'En `E:\\Backup` hay una copia antigua. Vuelve a copiar `C:\\Proyecto` encima (con subcarpetas, también vacías) **sin que `xcopy` pregunte** al sobrescribir.',
+      setup: {
+        E: { Backup: { 'leeme.txt': 'Proyecto Zion v1. Versión antigua.', docs: { 'manual.txt': 'Manual viejo' } } },
+      },
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`^xcopy\s.*/y`, flags: 'i' },
+          {
+            t: 'fs',
+            asserts: [
+              { contenido: 'E:\\Backup\\leeme.txt', contiene: 'Versión nueva' },
+              { contenido: 'E:\\Backup\\docs\\manual.txt', contiene: 'Manual de usuario' },
+              { esCarpeta: 'E:\\Backup\\vacia' },
+            ],
+          },
+        ],
+      },
+      pista1: 'Hay un modificador que responde "sí" a todas las preguntas de sobrescribir.',
+      pista2: 'Escribe `xcopy C:\\Proyecto E:\\Backup /e /i /y`.',
+      solucion: { comandos: ['xcopy C:\\Proyecto E:\\Backup /e /i /y'] },
+    },
+    {
+      id: 'm07-r5',
+      titulo: 'Jefe: copia completa',
+      jefe: true,
+      enunciado:
+        'Haz una copia de seguridad **completa** de `C:\\Proyecto` en `E:\\Backup\\Proyecto`: mismo árbol, mismos ficheros y mismas carpetas vacías. Empiezas en `C:\\Users\\Alumno`.',
+      cwd: 'C:\\Users\\Alumno',
+      validador: { t: 'fs', asserts: [{ arbolIgual: 'E:\\Backup\\Proyecto', esperado: PROYECTO }] },
+      pista1: 'Recuerda que `xcopy` copia el contenido: el destino debe terminar en `\\Proyecto`. Necesitas carpetas vacías y evitar la pregunta F/D.',
+      pista2: 'Escribe `xcopy C:\\Proyecto E:\\Backup\\Proyecto /e /i`.',
+      solucion: { comandos: ['xcopy C:\\Proyecto E:\\Backup\\Proyecto /e /i'] },
+    },
+  ],
+};

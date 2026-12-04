@@ -1,0 +1,160 @@
+import type { MissionDef } from './types';
+
+// Misión 4 · Archivos (GDD 11.5)
+export const m04: MissionDef = {
+  id: 'm04',
+  numero: 4,
+  titulo: 'Archivos',
+  introduccion: 'Las carpetas están listas. Ahora toca manejar lo que guardan: leer, copiar, renombrar, mover y borrar.',
+  comandosNuevos: ['type', 'copy', 'ren', 'rename', 'move', 'del', 'erase'],
+  cwdInicial: 'C:\\Trabajo',
+  baseFs: {
+    C: {
+      Users: { Alumno: { Documents: {}, Pictures: {}, Desktop: {} } },
+      Trabajo: {
+        'nota.txt': 'Reunión el lunes a las 10.',
+        'secreto.txt': 'La contraseña de Zion es: sigue al conejo blanco.',
+        'plano.txt': 'Plano de la nave: sala de máquinas al fondo.',
+        'viejo.txt': 'Documento del año pasado.',
+        'informe.txt': 'Informe mensual: todo en orden.',
+        'basura.txt': 'Esto no sirve para nada.',
+        'borrador.txt': 'Versión casi terminada del manual.',
+        Backup: {},
+        Archivo: {},
+      },
+    },
+  },
+  tutorial: [
+    {
+      id: 'm04-t1',
+      texto: '`type` muestra el contenido de un fichero de texto. Escribe `type nota.txt`.',
+      comandoSugerido: 'type nota.txt',
+      validador: { t: 'out', contiene: 'Reunión el lunes a las 10.', ambito: 'ultimo' },
+    },
+    {
+      id: 'm04-t2',
+      texto: '`copy origen destino` hace una copia. Escribe `copy nota.txt copia.txt` y mira el mensaje `1 archivo(s) copiado(s).`',
+      comandoSugerido: 'copy nota.txt copia.txt',
+      validador: { t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\copia.txt' }, { existe: 'C:\\Trabajo\\nota.txt' }] },
+    },
+    {
+      id: 'm04-t3',
+      texto:
+        '`ren` cambia el nombre. El nombre nuevo va **sin ruta**, solo el nombre: `ren copia.txt nuevo.txt`. `ren` también sirve para renombrar carpetas.',
+      comandoSugerido: 'ren copia.txt nuevo.txt',
+      validador: { t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\copia.txt' }] },
+    },
+    {
+      id: 'm04-t4',
+      texto:
+        '`move` lleva un fichero a otro sitio. A diferencia de `copy`, el original **desaparece** de donde estaba. Escribe `move nuevo.txt Archivo` y comprueba con `dir` y `dir Archivo`.',
+      comandoSugerido: 'move nuevo.txt Archivo',
+      validador: {
+        t: 'fs',
+        asserts: [{ existe: 'C:\\Trabajo\\Archivo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\nuevo.txt' }],
+      },
+    },
+    {
+      id: 'm04-t5',
+      texto:
+        '`del` borra ficheros (no carpetas). No pasan por la papelera. Borra el que acabas de mover: `del Archivo\\nuevo.txt`.',
+      comandoSugerido: 'del Archivo\\nuevo.txt',
+      validador: { t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\Archivo\\nuevo.txt' }] },
+    },
+  ],
+  retos: [
+    {
+      id: 'm04-r1',
+      titulo: 'Leer el secreto',
+      enunciado: 'Muestra en pantalla el contenido de `secreto.txt`.',
+      validador: { t: 'out', contiene: 'sigue al conejo blanco', ambito: 'cualquiera' },
+      pista1: 'Hay un comando que "escribe" en pantalla lo que tiene un fichero de texto.',
+      pista2: 'Escribe `type secreto.txt`.',
+      solucion: { comandos: ['type secreto.txt'] },
+    },
+    {
+      id: 'm04-r2',
+      titulo: 'Copia de seguridad',
+      enunciado: 'Copia `plano.txt` dentro de la carpeta `Backup`. El original debe seguir donde está.',
+      validador: {
+        t: 'fs',
+        asserts: [
+          { contenido: 'C:\\Trabajo\\Backup\\plano.txt', contiene: 'Plano de la nave' },
+          { existe: 'C:\\Trabajo\\plano.txt' },
+        ],
+      },
+      pista1: 'Si el destino es una carpeta, la copia se guarda dentro con el mismo nombre.',
+      pista2: 'Escribe `copy plano.txt Backup`.',
+      solucion: { comandos: ['copy plano.txt Backup'] },
+    },
+    {
+      id: 'm04-r3',
+      titulo: 'Nombre nuevo',
+      enunciado: 'Cambia el nombre de `viejo.txt` a `actual.txt`.',
+      validador: {
+        t: 'fs',
+        asserts: [{ existe: 'C:\\Trabajo\\actual.txt' }, { noExiste: 'C:\\Trabajo\\viejo.txt' }],
+      },
+      pista1: 'Hay un comando de tres letras para renombrar. Recuerda: el nombre nuevo va sin ruta.',
+      pista2: 'Escribe `ren viejo.txt actual.txt`.',
+      solucion: { comandos: ['ren viejo.txt actual.txt'] },
+    },
+    {
+      id: 'm04-r4',
+      titulo: 'Al archivo',
+      enunciado: 'Mueve `informe.txt` a la carpeta `Archivo`. No debe quedar en `C:\\Trabajo`.',
+      validador: {
+        t: 'fs',
+        asserts: [{ existe: 'C:\\Trabajo\\Archivo\\informe.txt' }, { noExiste: 'C:\\Trabajo\\informe.txt' }],
+      },
+      pista1: 'Si usas `copy`, el original se queda. Necesitas el comando que lo "traslada".',
+      pista2: 'Escribe `move informe.txt Archivo`.',
+      solucion: { comandos: ['move informe.txt Archivo'] },
+    },
+    {
+      id: 'm04-r5',
+      titulo: 'Sacar la basura',
+      enunciado: 'Elimina el fichero `basura.txt`.',
+      validador: {
+        t: 'fs',
+        asserts: [{ noExiste: 'C:\\Trabajo\\basura.txt' }, { existe: 'C:\\Trabajo\\nota.txt' }],
+      },
+      pista1: 'El comando para borrar ficheros tiene tres letras (o `erase`).',
+      pista2: 'Escribe `del basura.txt`.',
+      solucion: { comandos: ['del basura.txt'] },
+    },
+    {
+      id: 'm04-r6',
+      titulo: 'Jefe: poner orden',
+      jefe: true,
+      enunciado:
+        'Deja `C:\\Trabajo` así:\n1. En `Archivo` hay una **copia** de `plano.txt` llamada `plano_v1.txt` (el original sigue en su sitio).\n2. `borrador.txt` pasa a llamarse `final.txt` y está **dentro de `Backup`** (no queda en `C:\\Trabajo`).\n3. `basura.txt` ya no existe.',
+      validador: {
+        t: 'all',
+        items: [
+          {
+            t: 'fs',
+            asserts: [
+              { contenido: 'C:\\Trabajo\\Archivo\\plano_v1.txt', contiene: 'Plano de la nave' },
+              { existe: 'C:\\Trabajo\\plano.txt' },
+            ],
+          },
+          {
+            t: 'fs',
+            asserts: [
+              { contenido: 'C:\\Trabajo\\Backup\\final.txt', contiene: 'Versión casi terminada' },
+              { noExiste: 'C:\\Trabajo\\borrador.txt' },
+              { noExiste: 'C:\\Trabajo\\final.txt' },
+            ],
+          },
+          { t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\basura.txt' }] },
+        ],
+      },
+      pista1: 'Hazlo paso a paso: una copia con nombre nuevo, un cambio de nombre, un traslado y un borrado. Comprueba con `dir` entre medias.',
+      pista2: '`copy plano.txt Archivo\\plano_v1.txt`, `ren borrador.txt final.txt`, `move final.txt Backup`, `del basura.txt`.',
+      solucion: {
+        comandos: ['copy plano.txt Archivo\\plano_v1.txt', 'ren borrador.txt final.txt', 'move final.txt Backup', 'del basura.txt'],
+      },
+    },
+  ],
+};
