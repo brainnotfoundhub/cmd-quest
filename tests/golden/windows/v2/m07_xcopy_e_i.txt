@@ -1,0 +1,12 @@
+Documentos\informe.txt
+Documentos\Fotos\foto1.jpg
+2 archivo(s) copiado(s)
+Listado de rutas de carpetas para el volumen Windows
+El número de serie del volumen es B635-FD0E
+C:\CMDQUEST_PRUEBA\COPIA_E
+¦   informe.txt
+¦   
++---Fotos
+¦       foto1.jpg
+¦       
++---VaciaInterior

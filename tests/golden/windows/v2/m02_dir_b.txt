@@ -1,0 +1,16 @@
+carpeta con espacios
+copy_prueba
+del_prueba
+Documentos
+grande.dat
+lista.txt
+mediano.txt
+move_prueba
+notas.txt
+oculto_prueba
+rd_prueba
+ren_prueba
+scripts
+solo_lectura.txt
+type_prueba
+vacia

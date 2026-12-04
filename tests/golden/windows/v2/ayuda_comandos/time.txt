@@ -1,0 +1,10 @@
+Muestra o establece la hora del sistema.
+
+TIME  [/T | hora]
+
+Escriba TIME sin parámetros para mostrar la hora actual y poder
+especificar una nueva hora. Presione Entrar si no desea cambiar la hora.
+
+Si están habilitadas las extensiones de comandos el comando TIME admite
+el parámetro /T que indica al comando mostrar tan solo la
+hora actual, sin pedir una nueva hora.

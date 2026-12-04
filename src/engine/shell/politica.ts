@@ -1,0 +1,45 @@
+// Qué órdenes puede usar el alumno en cada momento (GDD 6.5 y 7.10).
+
+/** Misión en la que se aprende cada orden interna del temario. */
+export const MISION_DE_COMANDO: Readonly<Record<string, number>> = {
+  help: 1, cls: 1, ver: 1, prompt: 1, date: 1, time: 1,
+  dir: 2, cd: 2, chdir: 2,
+  md: 3, mkdir: 3, rd: 3, rmdir: 3, tree: 3,
+  type: 4, copy: 4, ren: 4, rename: 4, move: 4, del: 4, erase: 4,
+  attrib: 6,
+  xcopy: 7,
+  echo: 8, more: 8, sort: 8, find: 8, systeminfo: 8,
+  nano: 9, notepad: 9, rem: 9, pause: 9, exit: 9,
+  set: 10,
+  if: 11, goto: 11,
+  for: 12, call: 12,
+};
+
+/** Existen en Windows pero el simulador no los ofrece (aviso [Aula] FUERA_DE_AULA). */
+export const FUERA_DE_AULA = new Set([
+  'ping', 'ipconfig', 'color', 'title', 'shutdown', 'shift', 'else', 'tasklist', 'taskkill', 'netstat',
+  'powershell', 'pwsh', 'cmd', 'chcp', 'robocopy', 'findstr', 'where', 'whoami', 'hostname', 'start',
+  'timeout', 'choice', 'pushd', 'popd', 'setlocal', 'endlocal', 'vol', 'label', 'path', 'mode', 'assoc',
+  'ftype', 'format', 'diskpart', 'chkdsk', 'reg', 'net', 'sc', 'wmic', 'tracert', 'nslookup', 'arp',
+  'route', 'cipher', 'icacls', 'mklink', 'subst', 'fc', 'comp', 'replace', 'doskey', 'break', 'verify',
+  'curl', 'tar', 'winget', 'explorer', 'regedit', 'taskmgr', 'msconfig', 'control', 'mstsc', 'runas',
+]);
+
+export type EstadoComando = { tipo: 'disponible' } | { tipo: 'noAprendido'; mision: number };
+
+export interface Politica {
+  estado(nombre: string): EstadoComando;
+}
+
+/** Sin restricciones (Laboratorio libre, Prueba y tests). */
+export const POLITICA_LIBRE: Politica = { estado: () => ({ tipo: 'disponible' }) };
+
+/** En una misión: las órdenes de esa misión y de las anteriores. */
+export function politicaDeMision(numero: number): Politica {
+  return {
+    estado(nombre) {
+      const m = MISION_DE_COMANDO[nombre.toLowerCase()];
+      return m !== undefined && m > numero ? { tipo: 'noAprendido', mision: m } : { tipo: 'disponible' };
+    },
+  };
+}

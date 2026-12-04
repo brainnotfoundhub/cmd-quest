@@ -1,0 +1,35 @@
+Cambia el símbolo del sistema de cmd.exe.
+
+PROMPT [text]
+
+  text    Especifica un nuevo símbolo del sistema.
+
+En el símbolo del sistema se pueden escribir caracteres normales y los siguientes códigos especiales:
+
+  $A   & (Y comercial)
+  $B   | (barra vertical)
+  $C   ( (paréntesis izquierdo)
+  $D   Fecha actual
+  $E   Código de escape (código ASCII 27)
+  $F   ) (paréntesis derecho)
+  $G   > (signo mayor que)
+  $H   Retroceso (borra el carácter previo)
+  $L   < (signo menor que)
+  $N   Unidad actual
+  $P   Unidad y ruta de acceso actual
+  $Q   = (signo igual)
+  $S     (espacio)
+  $T   Hora actual
+  $V   Número de versión de Windows
+  $_   Retorno de carro y alimentación de línea
+  $$   $ (signo del dólar)
+
+Si las Extensiones de comando están habilitadas, el comando PROMPT
+admite los siguientes caracteres de formato adicionales:
+
+  $+   cero o más caracteres de signo "más" (+) en función de la
+       profundidad del directorio de pila PUSHD, un carácter por cada 
+       nivel insertado.
+
+  $M   Muestra el nombre remoto asociado a la letra de unidad actual
+       o la cadena vacía si la unidad actual no es una unidad de red.

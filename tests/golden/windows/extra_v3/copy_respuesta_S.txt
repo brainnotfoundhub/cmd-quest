@@ -1,0 +1,5 @@
+c_S\a.txt
+¿Sobrescribir c_S\destino\a.txt? (Sí/No/Todo): S 
+c_S\b.txt
+¿Sobrescribir c_S\destino\b.txt? (Sí/No/Todo): S 
+        2 archivo(s) copiado(s).

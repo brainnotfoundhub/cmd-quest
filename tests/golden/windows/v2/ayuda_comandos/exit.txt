@@ -1,0 +1,17 @@
+Abandona el programa CMD.EXE (intérprete de comandos) o el script
+por lotes actual.
+
+EXIT [/B] [código]
+
+  /B          especifica que se debe abandonar el archivo por 
+              lotes actual y no CMD.EXE.  Si se ejecuta desde fuera de un
+              archivo por lotes, abandonará CMD.EXE
+
+ código       especifica un número.  Si se ha especificado /B, establece 
+              ERRORLEVEL con este número.  Si abandona CMD.EXE, establece 
+              el código de salida del proceso con este número.
+
+Si las extensiones de comando están habilitadas, EXIT cambia de la siguiente manera:
+
+Al ejecutar EXIT /B después de una llamada con una etiqueta de destino, se devolverá el control
+a la instrucción inmediatamente después de CALL.

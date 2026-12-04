@@ -1,0 +1,2 @@
+El sistema no encuentra la etiqueta por lotes especificada: noexiste
+sigue despues del call

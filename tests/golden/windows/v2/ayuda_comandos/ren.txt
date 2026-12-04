@@ -1,0 +1,6 @@
+Cambia el nombre de uno o más archivos.
+
+RENAME [unidad:][ruta]archivo1 archivo2.
+REN [unidad:][ruta]archivo1 archivo2.
+
+No puede especificar una nueva unidad o ruta para el archivo de destino.

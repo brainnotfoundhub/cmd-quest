@@ -1,0 +1,1 @@
+El archivo oculto no se restablece: C:\CMDQUEST_PRUEBA\oculto_rl.txt

@@ -1,0 +1,20 @@
+
+HKEY_CURRENT_USER\Control Panel\International
+    LocaleName    REG_SZ    es-ES
+
+
+HKEY_CURRENT_USER\Control Panel\International
+    sShortDate    REG_SZ    dd/MM/yyyy
+
+
+HKEY_CURRENT_USER\Control Panel\International
+    sTimeFormat    REG_SZ    H:mm:ss
+
+
+HKEY_CURRENT_USER\Control Panel\International
+    sThousand    REG_SZ    .
+
+
+HKEY_CURRENT_USER\Control Panel\International
+    sDecimal    REG_SZ    ,
+

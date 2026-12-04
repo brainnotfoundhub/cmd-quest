@@ -1,0 +1,1 @@
+El archivo del sistema no se restablece: C:\CMDQUEST_PRUEBA\sistema.txt

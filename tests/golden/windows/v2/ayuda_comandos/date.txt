@@ -1,0 +1,11 @@
+Muestra o establece la fecha.
+
+DATE  [/T | fecha]
+
+Escriba DATE sin parámetros para mostrar la fecha actual y poder 
+especificar una nueva. Presione Entrar para mantener la misma fecha.
+
+Si están habilitadas las extensiones de comandos, el comando DATE admite
+el parámetro /T, que indica al comando mostrar tan solo la fecha actual
+sin pedir una nueva fecha.
+

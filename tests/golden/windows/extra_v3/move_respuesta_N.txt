@@ -1,0 +1,3 @@
+¿Sobrescribir C:\CMDQUEST_PRUEBA3\m_N\destino\a.txt? (Sí/No/Todo): N
+Se han movido         0 archivos.
+a viejo

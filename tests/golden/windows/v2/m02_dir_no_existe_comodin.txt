@@ -1,0 +1,6 @@
+ El volumen de la unidad C es Windows
+ El número de serie del volumen es: B635-FD0E
+
+ Directorio de C:\CMDQUEST_PRUEBA
+
+No se encuentra el archivo

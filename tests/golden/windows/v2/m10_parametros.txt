@@ -1,0 +1,4 @@
+0=parametros.bat
+1=uno
+2="dos con espacios"
+3=[]

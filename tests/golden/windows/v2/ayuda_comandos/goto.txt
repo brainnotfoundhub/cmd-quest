@@ -1,0 +1,18 @@
+Dirige cmd.exe a una línea con etiqueta en un programa por lotes.
+
+GOTO etiqueta
+
+ etiqueta   Especifica el texto usado como etiqueta en el programa.
+
+Debe escribir una etiqueta en una línea, empezando con dos puntos (:).
+
+Si las extensiones de comando están habilitadas, GOTO cambia de la siguiente manera:
+
+El comando GOTO ahora acepta una etiqueta de destino de :EOF que transfiere el control
+al final del archivo de script por lotes actual.  Esta es una manera fácil de
+salir de un archivo de script por lotes sin definir una etiqueta.  Escribe CALL /? para una
+descripción de las extensiones del comando CALL que hacen esta característica
+útil.
+
+Ejecutar GOTO :EOF después de CALL con una etiqueta de destino devolverá el control
+a la declaración que sigue inmediatamente a CALL.

@@ -1,0 +1,4 @@
+carpeta
+dos.bak
+tres.log
+uno.bak

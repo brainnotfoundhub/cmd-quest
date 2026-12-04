@@ -1,0 +1,5 @@
+
+---------- LISTA.TXT
+[2]Ana
+[4]ana belen
+[6]carlos

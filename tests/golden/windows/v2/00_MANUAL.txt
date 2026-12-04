@@ -1,0 +1,28 @@
+Comprobaciones que el script no puede hacer solo.
+Escribe la respuesta debajo de cada punto y guarda este fichero.
+
+1. Ctrl+C dentro de un .bat. Crea un .bat con "pause" y pulsa Ctrl+C.
+   Copia aqui el texto exacto que aparece:
+
+2. more paginando. Escribe "help | more" en una consola pequena.
+   Copia aqui el texto exacto de la linea de abajo:
+
+3. copy preguntando al sobrescribir, tecleado a mano. En una carpeta
+   tuya: echo a > a.txt, echo b > b.txt, copy a.txt b.txt.
+   Copia aqui la pregunta exacta y que letras acepta:
+
+4. Tildes en un .bat. Crea en el Bloc de notas un .bat con
+   "echo cancion con tilde" escrita con tilde, guardalo y ejecutalo.
+   Que se ve?
+
+5. Teclado espanol. Comprueba la tabla del GDD, seccion 4.6:
+   \ = AltGr + tecla a la izquierda del 1  - correcto? si/no
+   % = Mayus + 5                            - correcto? si/no
+   > = Mayus + tecla < junto a la Z         - correcto? si/no
+   | = AltGr + 1                            - correcto? si/no
+   " = Mayus + 2                            - correcto? si/no
+   : = Mayus + .                            - correcto? si/no
+   / = Mayus + 7                            - correcto? si/no
+
+6. Cambio de unidad. Solo si el equipo tiene una unidad D: o un USB:
+   desde C:\ escribe "cd D:\" y despues "cd". Copia lo que sale:
