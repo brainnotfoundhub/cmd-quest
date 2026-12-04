@@ -1,0 +1,107 @@
+.notepad__fondo {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.notepad {
+  position: relative;
+  width: min(760px, 94%);
+  height: min(520px, 90%);
+  display: flex;
+  flex-direction: column;
+  background: #f3f3f3;
+  color: #1b1b1b;
+  border: 1px solid #888;
+  border-radius: var(--radio);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+  font-family: var(--fuente-texto);
+}
+
+.notepad__titulo {
+  padding: 0.45rem 0.8rem;
+  background: #e5e5e5;
+  border-bottom: 1px solid #c8c8c8;
+  font-size: 0.9rem;
+}
+
+.notepad__texto {
+  flex: 1;
+  resize: none;
+  border: 0;
+  padding: 0.5rem 0.7rem;
+  font-family: var(--fuente-mono);
+  font-size: 15px;
+  line-height: 1.4;
+  color: #111;
+  background: #fff;
+  tab-size: 8;
+  white-space: pre;
+  overflow: auto;
+}
+
+.notepad__texto:focus {
+  outline: none;
+}
+
+.notepad__error {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  background: #fde7e7;
+  color: #8a1010;
+  font-size: 0.9rem;
+}
+
+.notepad__barra {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-top: 1px solid #c8c8c8;
+  font-size: 0.85rem;
+}
+
+.notepad__ayuda {
+  margin-left: auto;
+  color: #555;
+}
+
+.notepad button {
+  font: inherit;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+
+.notepad button:focus-visible {
+  outline: 2px solid #0b5cad;
+}
+
+.notepad__pregunta {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border: 1px solid #888;
+  border-radius: var(--radio);
+  padding: 1rem 1.2rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.notepad__pregunta p {
+  margin: 0 0 0.8rem;
+}
+
+.notepad__pregunta div {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

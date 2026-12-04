@@ -1,0 +1,54 @@
+.terminal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--term-fondo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.terminal__barra {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.3rem 0.5rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--borde);
+  font-size: 0.85rem;
+}
+
+.terminal__barra button {
+  font: inherit;
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+
+.terminal__barra button:hover {
+  border-color: var(--acento);
+}
+
+.terminal__verde {
+  margin-left: auto;
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  color: var(--texto-suave);
+}
+
+.terminal__marco {
+  flex: 1;
+  min-height: 0;
+  padding: 0.4rem 0.5rem;
+}
+
+.terminal__pantalla {
+  height: 100%;
+  overflow: hidden;
+}

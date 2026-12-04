@@ -1,0 +1,131 @@
+import { type MissionDef, r } from './types';
+
+// Misión 1 · Despertar (GDD 11.2)
+export const m01: MissionDef = {
+  id: 'm01',
+  numero: 1,
+  titulo: 'Despertar',
+  introduccion: 'El sistema te ha despertado. Lo primero es aprender a hablar con él.',
+  comandosNuevos: ['help', '/?', 'cls', 'ver', 'prompt', 'date /t', 'time /t'],
+  cwdInicial: 'C:\\Users\\Alumno',
+  baseFs: {
+    C: {
+      Users: { Alumno: { Documents: {}, Pictures: {}, Desktop: {} } },
+    },
+  },
+  tutorial: [
+    {
+      id: 'm01-t0',
+      informativo: true,
+      texto:
+        'Esto es una **consola** de Windows (CMD): escribes una orden, pulsas Enter y Windows responde. En un PC de verdad se abre con `Win+R`, escribiendo `cmd` y pulsando Enter, o buscando "cmd" en el menú Inicio. Ojo: en Windows 11 el Terminal puede abrir PowerShell; si es así, escribe `cmd` para pasar a CMD.\n\nLa línea `C:\\Users\\Alumno>` es el **prompt**: te dice en qué carpeta estás y que Windows espera una orden.',
+    },
+    {
+      id: 'm01-t1',
+      texto:
+        '`help` muestra la lista de órdenes. Escribe `help`. Después pide la ayuda de una orden concreta: `help cls` o `cls /?` (todas las órdenes tienen su ayuda con `/?`).',
+      comandoSugerido: 'help',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'ran', patron: r`^help$`, flags: 'i' },
+          { t: 'ran', patron: r`^(help\s+cls|cls\s*/\?)$`, flags: 'i' },
+        ],
+      },
+    },
+    {
+      id: 'm01-t2',
+      texto: 'La pantalla se llena enseguida. `cls` la limpia. Escribe `cls` y después `ver`, que muestra la versión de Windows.',
+      comandoSugerido: 'cls',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'ran', patron: r`^cls$`, flags: 'i' },
+          { t: 'ran', patron: r`^ver$`, flags: 'i' },
+        ],
+      },
+    },
+    {
+      id: 'm01-t3',
+      texto:
+        '`date /t` muestra la fecha y `time /t` la hora. Escribe las dos. Si escribes `date` sin `/t`, Windows te pide una fecha nueva para **cambiarla**, y eso solo lo puede hacer un administrador: pulsa Enter sin escribir nada para salir.',
+      comandoSugerido: 'date /t',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
+          { t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
+        ],
+      },
+    },
+    {
+      id: 'm01-t4',
+      texto:
+        'El **prompt** se puede cambiar. `$G` es el signo `>` y `$P` la carpeta actual. Escribe `prompt Neo$G` y mira cómo cambia. Después déjalo como estaba con `prompt $P$G` (o `prompt` solo).',
+      comandoSugerido: 'prompt Neo$G',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'prompt', igual: 'Neo>' },
+          { t: 'prompt', igual: '$P$G' },
+        ],
+      },
+    },
+  ],
+  retos: [
+    {
+      id: 'm01-r1',
+      titulo: 'Manual de instrucciones',
+      enunciado: 'Muestra la ayuda de la orden `cls`.',
+      validador: { t: 'ran', patron: r`^(help\s+cls|cls\s*/\?)$`, flags: 'i' },
+      pista1: 'Hay dos formas de pedir la ayuda de una orden: con `help` delante o con `/?` detrás.',
+      pista2: 'Escribe `help cls` o `cls /?`.',
+      solucion: { comandos: ['help cls'] },
+    },
+    {
+      id: 'm01-r2',
+      titulo: 'Versión del sistema',
+      enunciado: 'Muestra en pantalla la versión de Windows.',
+      validador: { t: 'out', regex: r`Microsoft Windows \[Versión`, ambito: 'cualquiera' },
+      pista1: 'Hay un comando de tres letras que dice qué versión de Windows usas.',
+      pista2: 'Escribe `ver` y pulsa Enter.',
+      solucion: { comandos: ['ver'] },
+    },
+    {
+      id: 'm01-r3',
+      titulo: '¿Qué hora es?',
+      enunciado: 'Muestra la hora actual **sin** intentar cambiarla.',
+      validador: { t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
+      pista1: '`time` a secas quiere cambiar la hora. Hay un modificador para que solo la muestre.',
+      pista2: 'Escribe `time /t`.',
+      solucion: { comandos: ['time /t'] },
+    },
+    {
+      id: 'm01-r4',
+      titulo: 'Identidad',
+      enunciado: 'Cambia el prompt para que sea `Neo>`.',
+      validador: { t: 'prompt', igual: 'Neo>' },
+      pista1: 'La orden `prompt` cambia el texto del prompt. El signo `>` se escribe con un código que empieza por `$`.',
+      pista2: 'Escribe `prompt Neo$G`.',
+      solucion: { comandos: ['prompt Neo$G'] },
+    },
+    {
+      id: 'm01-r5',
+      titulo: 'Jefe: vuelta a la normalidad',
+      jefe: true,
+      enunciado: 'Estás en `Neo>`. En este orden: **restaura** el prompt original (`$P$G`), **limpia** la pantalla y **muestra la fecha** sin cambiarla.',
+      promptInicial: 'Neo$G',
+      validador: {
+        t: 'seq',
+        items: [
+          { t: 'prompt', igual: '$P$G' },
+          { t: 'ran', patron: r`^cls$`, flags: 'i' },
+          { t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Son tres órdenes: `prompt` con los códigos de la carpeta y del signo `>`, la que limpia la pantalla y la que muestra la fecha.',
+      pista2: 'Escribe `prompt $P$G`, después `cls` y por último `date /t`.',
+      solucion: { comandos: ['prompt $P$G', 'cls', 'date /t'] },
+    },
+  ],
+};
