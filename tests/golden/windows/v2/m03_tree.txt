@@ -1,0 +1,23 @@
+Listado de rutas de carpetas para el volumen Windows
+El número de serie del volumen es B635-FD0E
+C:.
++---carpeta con espacios
++---copy_prueba
+¦   +---destino
++---del_prueba
++---Documentos
+¦   +---Fotos
+¦   +---VaciaInterior
++---move_prueba
+¦   +---destino
+¦   +---subcarpeta
++---nueva
+¦   +---sub
+¦       +---interior
++---oculto_prueba
++---rd_prueba
++---ren_prueba
+¦   +---carpeta
++---scripts
++---type_prueba
++---vacia

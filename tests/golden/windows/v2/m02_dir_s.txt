@@ -1,0 +1,28 @@
+ El volumen de la unidad C es Windows
+ El número de serie del volumen es: B635-FD0E
+
+ Directorio de C:\CMDQUEST_PRUEBA\Documentos
+
+04/12/2026  21:49    <DIR>          .
+04/12/2026  21:49    <DIR>          ..
+04/12/2026  21:49    <DIR>          Fotos
+04/12/2026  21:49                20 informe.txt
+04/12/2026  21:49    <DIR>          VaciaInterior
+               1 archivos             20 bytes
+
+ Directorio de C:\CMDQUEST_PRUEBA\Documentos\Fotos
+
+04/12/2026  21:49    <DIR>          .
+04/12/2026  21:49    <DIR>          ..
+04/12/2026  21:49                26 foto1.jpg
+               1 archivos             26 bytes
+
+ Directorio de C:\CMDQUEST_PRUEBA\Documentos\VaciaInterior
+
+04/12/2026  21:49    <DIR>          .
+04/12/2026  21:49    <DIR>          ..
+               0 archivos              0 bytes
+
+     Total de archivos en la lista:
+               2 archivos             46 bytes
+               8 dirs  63.386.185.728 bytes libres

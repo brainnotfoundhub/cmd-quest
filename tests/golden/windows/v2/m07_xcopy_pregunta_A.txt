@@ -1,0 +1,17 @@
+¿notas_copia2.txt especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? A
+¿notas_copia2.txt especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? 
+¿notas_copia2.txt especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? 
+
+¿notas_copia2.txt especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? 
+
+¿notas_copia2.txt especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? 

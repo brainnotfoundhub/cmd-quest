@@ -1,0 +1,3 @@
+La fecha actual es: 04/12/2026 
+Escriba la nueva fecha: (dd-mm-aa) 04/12/2026
+El cliente no dispone de un privilegio requerido.

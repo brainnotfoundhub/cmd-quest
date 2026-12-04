@@ -1,0 +1,2 @@
+Ya existe un archivo con el mismo nombre
+o no se ha encontrado el archivo.

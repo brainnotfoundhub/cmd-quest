@@ -1,0 +1,6 @@
+¿copia_d especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? D
+Documentos\informe.txt
+Documentos\Fotos\foto1.jpg
+2 archivo(s) copiado(s)

@@ -1,0 +1,5 @@
+¿notas_copia.txt especifica un archivo
+o un directorio como destino
+(F = archivo, D = directorio)? F
+C:notas.txt
+1 archivo(s) copiado(s)

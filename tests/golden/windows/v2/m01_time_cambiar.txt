@@ -1,0 +1,3 @@
+La hora actual es: 21:49:18,81
+Escriba una nueva hora: 21:49:18,79
+El cliente no dispone de un privilegio requerido.

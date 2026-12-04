@@ -1,0 +1,9 @@
+ El volumen de la unidad C es Windows
+ El número de serie del volumen es: B635-FD0E
+
+ Directorio de C:\CMDQUEST_PRUEBA\vacia
+
+04/12/2026  21:49    <DIR>          .
+04/12/2026  21:49    <DIR>          ..
+               0 archivos              0 bytes
+               2 dirs  63.386.185.728 bytes libres

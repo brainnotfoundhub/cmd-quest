@@ -1,0 +1,2 @@
+¿Desea sobrescribir C:\CMDQUEST_PRUEBA\copia_s\notas.txt (Sí/No/Todo)? N
+0 archivo(s) copiado(s)

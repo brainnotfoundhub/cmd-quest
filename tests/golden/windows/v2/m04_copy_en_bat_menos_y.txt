@@ -1,0 +1,2 @@
+¿Sobrescribir destino.txt? (Sí/No/Todo): N
+        0 archivo(s) copiado(s).

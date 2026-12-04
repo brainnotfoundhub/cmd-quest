@@ -1,0 +1,7 @@
+Muestra de forma gráfica la estructura de carpetas de una unidad o ruta.
+
+TREE [unidad:][ruta] [/F] [/A]
+
+   /F    Muestra los archivos de cada carpeta.
+   /A    Usa ASCII en lugar de caracteres extendidos.
+

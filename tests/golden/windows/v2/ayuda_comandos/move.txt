@@ -1,0 +1,34 @@
+Mueve archivos y cambia el nombre a archivos y directorios.
+
+Mover uno o más archivos:
+MOVE [/Y | /-Y] [unidad:][ruta]nombrearchivo1[,...] destino
+
+Cambiar el nombre a un directorio:
+MOVE [/Y | /-Y] [unidad:][ruta]nombredirectorio1 nombredirectorio2
+
+  [unidad:][ruta]nombrearchivo1 Especifica la ubicación y el nombre del
+archivo o archivos que quiere mover.
+                          
+  destino            Especifica la nueva ubicación del archivo. El
+                     destino puede constar de una letra de unidad y
+                     dos puntos, un nombre de directorio o una
+                     combinación. Si mueve solo un archivo, también
+                     puede incluir un nombre de archivo si quiere
+                     cambiar el nombre del archivo cuando lo mueva.
+
+  [unidad:][ruta]nombredirectorio1  Especifica el directorio al que
+                     desea cambiar el nombre.
+
+  nombredirectorio2  Especifica el nuevo nombre del directorio.
+
+  /Y                 Suprime la solicitud de confirmar si quiere
+                     sobrescribir un archivo de destino ya existente.
+
+  /-Y                Aparecerá la solicitud para confirmar si desea 
+                     sobrescribir un archivo de destino ya existente.
+
+El modificador /Y puede estar presente en la variable de entorno COPYCMD.
+Esto puede sobrescribirse con /-Y en la línea de comandos. Lo
+predeterminado es pedir la sobrescritura a no ser que el comando MOVE sea
+ejecutado dentro de un script de un archivo de proceso por 
+lotes.

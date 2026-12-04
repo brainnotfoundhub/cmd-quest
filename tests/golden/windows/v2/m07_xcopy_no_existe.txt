@@ -1,0 +1,2 @@
+No se encuentra el archivo: noexiste.txt
+0 archivo(s) copiado(s)

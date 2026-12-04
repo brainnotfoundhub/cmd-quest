@@ -1,0 +1,37 @@
+Muestra la información pantalla a pantalla.
+
+MORE [/E [/C] [/P] [/S] [/Tn] [+n]] < [drive:][path]archivo
+comando | MORE [/E [/C] [/P] [/S] [/Tn] [+n]]
+MORE /E [/C] [/P] [/S] [/Tn] [+n] [files]
+
+ [drive:][path]archivo Especifica un archivo para mostrar
+ pantalla a pantalla.
+
+ comando Especifica el comando que será
+ mostrado.
+
+ /E Habilita las opciones avanzadas
+ /C Limpia la pantalla antes de mostrar la página
+ /P Expande los caracteres de avance de línea
+ /S Compacta múltiples líneas en blanco en una sola línea
+ /Tn Expande las tabulaciones a n espacios (de forma predeterminada 8)
+
+ Se pueden usar modificadores con las variables
+ de entorno de MORE.
+
+ +n Empieza mostrando el primer archivo en la línea n
+
+ archivos Lista de archivos que se desean mostrar. Los archivos
+ de la lista están separados por espacios.
+
+ Si las opciones avanzadas están activadas, los siguientes comandos
+ son aceptados en el símbolo de -- Más --:
+
+ P n Mostrar las siguientes n líneas
+ S n Saltarse las siguientes n líneas
+ F Mostrar el siguiente archivo
+ Q Salir
+ = Mostrar el número de línea
+ ? Mostrar la línea de ayuda
+ <space> Mostrar la siguiente página
+ <ret> Mostrar la siguiente línea

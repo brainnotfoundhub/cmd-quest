@@ -1,0 +1,6 @@
+a.txt
+b.txt
+destino.txt
+nuevo.txt
+origen.txt
+        5 archivo(s) copiado(s).

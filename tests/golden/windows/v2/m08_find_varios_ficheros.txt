@@ -1,0 +1,6 @@
+
+---------- NOTAS.TXT
+Primera linea de notas
+Segunda linea de notas
+
+---------- LISTA.TXT

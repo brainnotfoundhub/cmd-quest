@@ -1,0 +1,8 @@
+Listado de rutas de carpetas para el volumen Windows
+El número de serie del volumen es B635-FD0E
+C:\CMDQUEST_PRUEBA3\ARBOL
++---tres
++---uno
+    ¦   f.txt
+    ¦   
+    +---dos

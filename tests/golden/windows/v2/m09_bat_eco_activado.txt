@@ -1,0 +1,13 @@
+
+C:\CMDQUEST_PRUEBA\scripts>echo hola 
+hola
+
+C:\CMDQUEST_PRUEBA\scripts>dir /b noexiste.txt 
+No se encuentra el archivo
+
+C:\CMDQUEST_PRUEBA\scripts>comandoraro
+"comandoraro" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+
+C:\CMDQUEST_PRUEBA\scripts>echo sigue tras los errores 
+sigue tras los errores

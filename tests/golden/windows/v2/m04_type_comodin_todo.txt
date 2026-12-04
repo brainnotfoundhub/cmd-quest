@@ -1,0 +1,10 @@
+
+type_prueba\dos.txt
+
+
+contenido de dos
+
+type_prueba\uno.txt
+
+
+contenido de uno

@@ -1,0 +1,26 @@
+Elimina uno o más archivos.
+
+DEL [/P] [/F] [/S] [/Q] [/A[[:]attributes]] names
+ERASE [/P] [/F] [/S] [/Q] [/A[[:]attributes]] names
+
+  names         Especifica una lista de uno o más archivos o directorios.
+                Se pueden usar caracteres comodín para eliminar varios archivos. Si se
+                especifica un directorio, todos los archivos de este se
+                eliminarán.
+
+  /P            Pide confirmación antes de eliminar cada archivo.
+  /F            Fuerza la eliminación de los archivos de solo lectura.
+  /S            Elimina los archivos especificados de todos los subdirectorios.
+  /Q            Modo silencioso. No pide confirmación sobre si es correcto eliminar el carácter comodín global
+  /A            Selecciona los archivos que se van a eliminar basándose en los atributos.
+  Atributos     R  Archivos de solo lectura            S  Archivos de sistema
+                H  Archivos ocultos               A  Archivos preparados para el archivado
+                I  Archivos indizados que no son de contenido  L  Puntos de reanálisis
+                O  Archivos sin conexión              -  Prefijo de exclusión
+
+Si las extensiones de comando están habilitadas, DEL y ERASE cambian
+de la siguiente manera:
+
+La semántica que se muestra para el modificador /S está invertida
+de tal modo que le muestra solamente los archivos eliminados y no
+los que no se encontraron.

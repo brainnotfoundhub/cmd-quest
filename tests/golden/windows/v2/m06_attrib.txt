@@ -1,0 +1,8 @@
+A                    C:\CMDQUEST_PRUEBA\grande.dat
+A                    C:\CMDQUEST_PRUEBA\lista.txt
+A                    C:\CMDQUEST_PRUEBA\mediano.txt
+A                    C:\CMDQUEST_PRUEBA\notas.txt
+A   H                C:\CMDQUEST_PRUEBA\oculto.txt
+A   HR               C:\CMDQUEST_PRUEBA\oculto_rl.txt
+A  SH                C:\CMDQUEST_PRUEBA\sistema.txt
+A    R               C:\CMDQUEST_PRUEBA\solo_lectura.txt

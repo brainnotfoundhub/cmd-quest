@@ -1,0 +1,62 @@
+Copia archivos y árboles de directorios.
+
+XCOPY source [destination] [/A | /M] [/D[:date]] [/P] [/S [/E]] [/V] [/W]
+                           [/C] [/I] [/-I] [/Q] [/F] [/L] [/G] [/H] [/R] [/T]
+                           [/U] [/K] [/N] [/O] [/X] [/Y] [/-Y] [/Z] [/B] [/J]
+                           [/EXCLUDE:file1[+file2][+file3]...] [/COMPRESS]
+                           [/[-]SPARSE] [/NOCLONE]
+
+  source       Especifica los archivos a copiar.
+  destination  Especifica la ubicación o el nombre de los nuevos archivos.
+  /A           Copia solo archivos con el conjunto de atributos de archivo,
+               no cambia el atributo.
+  /M           Copia solo archivos con el conjunto de atributos de archivo,
+               desactiva el atributo de archivo.
+  /D:m-d-y     Copia archivos modificados en la fecha especificada o después de esta.
+               Si no se proporciona una fecha, copia solo aquellos archivos cuya
+               hora de origen es más reciente que la hora de destino.
+  /EXCLUDE:file1[+file2][+file3]...
+               Especifica una lista de archivos que contienen cadenas.  Cada cadena
+               debe estar en una línea separada en los archivos.  Cuando cualquiera de las
+               cadenas coincide con cualquier parte de la ruta absoluta del archivo que se va a
+               copiar, ese archivo será excluido de ser copiado.  Por
+               ejemplo, especificar una cadena como \obj\ o .obj excluirá
+               todos los archivos debajo del directorio obj o todos los archivos con
+               la extensión .obj respectivamente.
+  /P           Pregunta antes de crear cada archivo de destino.
+  /S           Copia directorios y subdirectorios excepto los vacíos.
+  /E           Copia directorios y subdirectorios, incluidos los vacíos.
+               Igual que /S /E. Puede usarse para modificar /T.
+  /V           Comprueba el tamaño de cada nuevo archivo.
+  /W           Solicita presionar una tecla antes de copiar.
+  /C           Continúa copiando incluso si se producen errores.
+  /I           Si el destino no existe y se copia más de un archivo,
+               supone que el destino debe ser un directorio.
+  /-I          Si el destino no existe y se copia un solo archivo especificado,
+               supone que el destino debe ser un archivo.
+  /Q           No muestra los nombres de los archivos durante la copia.
+  /F           Muestra los nombres completos de los archivos de origen y destino durante la copia.
+  /L           Muestra los archivos que se van a copiar.
+  /G           Permite la copia de archivos cifrados a un destino que
+               no admite cifrado.
+  /H           Copia archivos ocultos y también archivos del sistema.
+  /R           Sobrescribe archivos de solo lectura.
+  /T           Crea una estructura de directorios, pero no copia archivos. No
+               incluye directorios o subdirectorios vacíos. /T /E incluye
+               directorios y subdirectorios vacíos.
+  /U           Copia solo los archivos que ya existen en el destino.
+  /K           Copia atributos. Normal Xcopy restablecerá los atributos de solo lectura.
+  /N           Copia usando los nombres cortos generados.
+  /O           Copia la propiedad del archivo y la información de ACL.
+  /X           Copia la configuración de auditoría de archivos (implica /O).
+  /Y           Suprime la solicitud para confirmar que desea sobrescribir un
+               archivo de destino existente.
+  /-Y          Hace que se le pida que confirme que desea sobrescribir un
+               archivo de destino existente.
+  /Z           Copia archivos en red en modo reiniciable.
+  /B           Copia el vínculo simbólico en sí mismo frente al destino del vínculo.
+  /J           Copia usando I/O sin búfer. Recomendado para archivos muy grandes.
+  /COMPRESS    Solicita comprimir la red durante la transferencia de archivos cuando
+               corresponda.
+  /[-]SPARSE  Habilita o deshabilita la retención del estado disperso de los archivos durante 
+               la copia. /-SP

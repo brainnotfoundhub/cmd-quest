@@ -1,0 +1,4 @@
+C:\CMDQUEST_PRUEBA\Documentos\Fotos
+C:\CMDQUEST_PRUEBA\Documentos\informe.txt
+C:\CMDQUEST_PRUEBA\Documentos\VaciaInterior
+C:\CMDQUEST_PRUEBA\Documentos\Fotos\foto1.jpg

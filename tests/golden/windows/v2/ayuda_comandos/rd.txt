@@ -1,0 +1,11 @@
+Quita (elimina) un directorio.
+
+RMDIR [/S] [/Q] [unidad:]ruta
+RD [/S] [/Q] [unidad:]ruta
+
+    /S     Quita todos los directorios y archivos del directorio además 
+           del mismo directorio. Se usa principalmente cuando se 
+           desea quitar un árbol.
+
+    /Q     Modo silencioso, no pide confirmación para quitar un árbol
+           de directorio con /S

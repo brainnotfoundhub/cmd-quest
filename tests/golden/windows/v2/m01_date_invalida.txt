@@ -1,0 +1,4 @@
+La fecha actual es: 04/12/2026 
+Escriba la nueva fecha: (dd-mm-aa) 99-99-99
+El sistema no puede aceptar la fecha que escribió.
+Escriba la nueva fecha: (dd-mm-aa) 
