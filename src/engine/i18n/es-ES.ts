@@ -17,9 +17,38 @@ export const MSG = {
   ecoActivado: 'ECHO está activado.',
   ecoDesactivado: 'ECHO está desactivado.',
 
+  noEncontradoArchivo: 'No se encuentra el archivo',
+  yaExiste: (x: string) => `Ya existe el subdirectorio o el archivo ${x}.`,
+  dirNoVacio: 'El directorio no está vacío.',
+  renDestinoExiste: 'Ya existe un archivo con el mismo nombre\no no se ha encontrado el archivo.',
+  delNoEncontrado: (ruta: string) => `No se pudo encontrar ${ruta}`,
+  privilegio: 'El cliente no dispone de un privilegio requerido.',
+  fechaNoValida: 'El sistema no puede aceptar la fecha que escribió.',
+  copiadosCopy: (n: number) => `        ${n} archivo(s) copiado(s).`,
+  copiadosXcopy: (n: number) => `${n} archivo(s) copiado(s)`,
+  copiaSobreSiMismo: 'No se puede copiar el archivo sobre sí mismo.',
+  copiaCiclica: 'No se puede realizar una copia cíclica',
+  noSeEncuentraArchivo: (x: string) => `No se encuentra el archivo: ${x}`,
+  noSeEncuentraRuta: (x: string) => `No se encuentra la ruta de acceso: ${x}`,
+  movidosArchivos: (n: number) => `Se han movido ${String(n).padStart(9)} archivos.`,
+  movidosDirs: (n: number) => `Se ha(n) movido ${String(n).padStart(9)} directorio(s).`,
+  sobrescribir: (x: string) => `¿Sobrescribir ${x}? (Sí/No/Todo): `,
+  sobrescribirXcopy: (x: string) => `¿Desea sobrescribir ${x} (Sí/No/Todo)? `,
+  xcopyFD: (x: string) => `¿${x} especifica un archivo\no un directorio como destino\n(F = archivo, D = directorio)? `,
+  estaSeguro: (x: string) => `${x}, ¿Está seguro (S/N)? `,
+  attribOculto: (x: string) => `El archivo oculto no se restablece: ${x}`,
+  attribSistema: (x: string) => `El archivo del sistema no se restablece: ${x}`,
+  findFormato: 'FIND: formato de parámetros incorrecto',
+  treeRutaNoValida: (x: string) => `Ruta de acceso no válida: ${x}`,
+  treeSinSubcarpetas: 'No existe ninguna subcarpeta \n',
+  masPaginado: '-- Más --',
+
   // [Sin captura] Necesitan una segunda unidad o un caso que no se capturó.
   unidadNoEncontrada: 'El sistema no puede encontrar la unidad especificada.',
   directorioNoValido: 'El nombre del directorio no es válido.',
+  horaNoValida: 'El sistema no puede aceptar la hora que escribió.',
+  rdEnUso: 'El proceso no tiene acceso al archivo porque está siendo utilizado por otro proceso.',
+  helpNoCompatible: (x: string) => `Este comando no es compatible con la utilidad de ayuda. Pruebe "${x} /?".`,
 
   // Avisos del simulador (GDD 6.5). No son de Windows: llevan el prefijo [Aula].
   fueraDeAula: (nombre: string) =>

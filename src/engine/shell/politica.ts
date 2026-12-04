@@ -9,7 +9,7 @@ export const MISION_DE_COMANDO: Readonly<Record<string, number>> = {
   attrib: 6,
   xcopy: 7,
   echo: 8, more: 8, sort: 8, find: 8, systeminfo: 8,
-  nano: 9, notepad: 9, rem: 9, pause: 9, exit: 9,
+  notepad: 9, rem: 9, pause: 9, exit: 9, // nano no existe en Windows: NO_RECONOCIDO
   set: 10,
   if: 11, goto: 11,
   for: 12, call: 12,

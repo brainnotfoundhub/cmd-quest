@@ -5,15 +5,10 @@
 import { MSG } from '../i18n/es-ES';
 import { formatearRuta } from '../path/rutas';
 import type { ComandoInterno } from '../shell/tipos';
-import { AYUDA, pideAyuda } from './ayuda';
 
 export const cd: ComandoInterno = {
   nombres: ['cd', 'chdir'],
   ejecutar(ctx) {
-    if (pideAyuda(ctx.args)) {
-      ctx.stdout.escribir(AYUDA.cd);
-      return;
-    }
     let texto = ctx.resto.replace(/^[ \t]+/, '');
     // Delimitador pegado al nombre: `cd..`, `cd\`. Solo se quita un separador de espacio/tab.
     let cambiarUnidad = false;

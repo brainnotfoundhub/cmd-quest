@@ -50,7 +50,7 @@ export const m07: MissionDef = {
     {
       id: 'm07-t5',
       texto:
-        'Si copias otra vez sobre el mismo destino, `xcopy` pregunta antes de sobrescribir cada fichero (`¿Sobrescribir...? (Sí/No/Todos)`). Con `/y` no pregunta. Repite la copia: `xcopy C:\\Proyecto E:\\Prueba3 /e /i /y`.',
+        'Si copias otra vez sobre el mismo destino, `xcopy` pregunta antes de sobrescribir cada fichero (`¿Desea sobrescribir C:\\ruta\\fichero (Sí/No/Todo)?`, se responde con S, N o T). Con `/y` no pregunta. Repite la copia: `xcopy C:\\Proyecto E:\\Prueba3 /e /i /y`.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba3 /e /i /y',
       validador: { t: 'ran', patron: r`^xcopy\s.*/y`, flags: 'i' },
     },

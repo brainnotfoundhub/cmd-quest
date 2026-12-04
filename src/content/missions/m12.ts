@@ -33,7 +33,7 @@ export const m12: MissionDef = {
       id: 'm12-t2',
       texto:
         'Dentro de un `.bat` la variable lleva **dos** `%`: `%%i`. Crea `colores.bat` con:\n```\n@echo off\nfor %%i in (rojo verde azul) do echo Color: %%i\n```\ny ejecútalo.',
-      comandoSugerido: 'nano colores.bat',
+      comandoSugerido: 'notepad colores.bat',
       validador: { t: 'out', contiene: 'Color: azul', ambito: 'ultimo' },
     },
     {
@@ -47,14 +47,14 @@ export const m12: MissionDef = {
       id: 'm12-t4',
       texto:
         '`call otro.bat` ejecuta otro script y, cuando acaba, **vuelve** a la línea siguiente. Sin `call`, el control pasaría al otro script y no volvería nunca. Crea `jefe.bat` con:\n```\n@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n```\ny ejecútalo.',
-      comandoSugerido: 'nano jefe.bat',
+      comandoSugerido: 'notepad jefe.bat',
       validador: { t: 'out', contiene: 'He vuelto', ambito: 'ultimo' },
     },
     {
       id: 'm12-t5',
       texto:
         'A `call` se le pueden pasar parámetros, que el otro script recibe como `%1`, `%2`… Cambia la línea por `call otro.bat Zion` y ejecuta `jefe` de nuevo.',
-      comandoSugerido: 'nano jefe.bat',
+      comandoSugerido: 'notepad jefe.bat',
       validador: { t: 'out', contiene: 'he recibido: Zion', ambito: 'ultimo' },
     },
   ],
@@ -97,7 +97,7 @@ export const m12: MissionDef = {
       },
       pista1: 'En la lista del `for` puedes poner un comodín. Recuerda que en un `.bat` la variable lleva `%%`.',
       pista2: '`@echo off` y `for %%i in (*.txt) do type %%i`.',
-      solucion: { comandos: ['nano muestra.bat'], ficheros: { 'C:\\Scripts\\muestra.bat': '@echo off\nfor %%i in (*.txt) do type %%i' } },
+      solucion: { comandos: ['notepad muestra.bat'], ficheros: { 'C:\\Scripts\\muestra.bat': '@echo off\nfor %%i in (*.txt) do type %%i' } },
     },
     {
       id: 'm12-r3',
@@ -126,7 +126,7 @@ export const m12: MissionDef = {
       },
       pista1: 'El comando que se repite es el que crea carpetas; la lista son los tres nombres.',
       pista2: '`@echo off` y `for %%i in (Rojo Verde Azul) do md %%i`.',
-      solucion: { comandos: ['nano carpetas.bat'], ficheros: { 'C:\\Scripts\\carpetas.bat': '@echo off\nfor %%i in (Rojo Verde Azul) do md %%i' } },
+      solucion: { comandos: ['notepad carpetas.bat'], ficheros: { 'C:\\Scripts\\carpetas.bat': '@echo off\nfor %%i in (Rojo Verde Azul) do md %%i' } },
     },
     {
       id: 'm12-r4',
@@ -141,7 +141,7 @@ export const m12: MissionDef = {
       },
       pista1: 'Si escribes solo `prog2.bat` dentro del script, el control no vuelve y nunca verás `Fin`.',
       pista2: '`@echo off`, `echo Inicio`, `call prog2.bat`, `echo Fin`.',
-      solucion: { comandos: ['nano prog1.bat'], ficheros: { 'C:\\Scripts\\prog1.bat': '@echo off\necho Inicio\ncall prog2.bat\necho Fin' } },
+      solucion: { comandos: ['notepad prog1.bat'], ficheros: { 'C:\\Scripts\\prog1.bat': '@echo off\necho Inicio\ncall prog2.bat\necho Fin' } },
     },
     {
       id: 'm12-r5',
@@ -157,7 +157,7 @@ export const m12: MissionDef = {
       pista1: 'Los parámetros se escriben detrás del nombre del script, igual que en la consola.',
       pista2: '`@echo off`, `call saluda.bat Neo`, `echo Fin de la llamada`.',
       solucion: {
-        comandos: ['nano llamada.bat'],
+        comandos: ['notepad llamada.bat'],
         ficheros: { 'C:\\Scripts\\llamada.bat': '@echo off\ncall saluda.bat Neo\necho Fin de la llamada' },
       },
     },
@@ -198,7 +198,7 @@ export const m12: MissionDef = {
       pista2:
         '`ficha.bat`: `@echo off` y `echo Trabajador: %1 > %1\\ficha.txt`. `alta_clase.bat`: `@echo off`, `for %%i in (Switch Apoc Dozer) do md %%i`, `for %%i in (Switch Apoc Dozer) do call ficha.bat %%i`.',
       solucion: {
-        comandos: ['nano ficha.bat', 'nano alta_clase.bat', 'alta_clase'],
+        comandos: ['notepad ficha.bat', 'notepad alta_clase.bat', 'alta_clase'],
         ficheros: {
           'C:\\Scripts\\ficha.bat': '@echo off\necho Trabajador: %1 > %1\\ficha.txt',
           'C:\\Scripts\\alta_clase.bat':

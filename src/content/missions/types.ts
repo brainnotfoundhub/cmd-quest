@@ -55,7 +55,7 @@ export interface CasoScript {
  *  (cada reto debe superarse ejecutando exactamente esto sobre su escenario). */
 export interface Solucion {
   comandos?: string[];                   // órdenes en la consola, en orden
-  ficheros?: { [ruta: string]: string }; // ficheros .bat que el alumno escribe con nano
+  ficheros?: { [ruta: string]: string }; // ficheros .bat que el alumno escribe con notepad o copy con
   respuestas?: string[];                 // respuestas a preguntas (S/N, F/D, Yes/No/All)
 }
 
