@@ -220,7 +220,7 @@ describe('resolución de órdenes', () => {
     });
     expect((await ejecutar(shell, 'programa')).salida.stdout).toBe('Soy programa.exe\n');
     expect((await ejecutar(shell, 'PROGRAMA.EXE')).salida.stdout).toBe('Soy programa.exe\n');
-    expect((await ejecutar(shell, 'programa.bat')).codigos).toEqual(['NO_IMPLEMENTADO']); // F3
+    expect((await ejecutar(shell, 'programa.bat')).salida.stdout).toBe('Soy programa.bat\n');
     expect((await ejecutar(shell, 'cd')).salida.stdout).toBe('C:\\x\n');
   });
 

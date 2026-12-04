@@ -178,6 +178,9 @@ export const systeminfo: ComandoInterno = {
 export const exit: ComandoInterno = {
   nombres: ['exit'],
   ejecutar(ctx) {
+    // `exit /b` acaba el script (o la subrutina) y sigue la consola. `exit` cierra el terminal.
+    if (ctx.lote && ctx.args[0]?.toLowerCase() === '/b') return ctx.lote.terminar('marco');
+    ctx.lote?.terminar('todo');
     ctx.estado.salir();
   },
 };

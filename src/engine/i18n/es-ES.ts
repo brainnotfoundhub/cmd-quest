@@ -42,6 +42,12 @@ export const MSG = {
   treeRutaNoValida: (x: string) => `Ruta de acceso no válida: ${x}`,
   treeSinSubcarpetas: 'No existe ninguna subcarpeta \n',
   masPaginado: '-- Más --',
+  pausa: 'Presione una tecla para continuar . . . ',
+  etiquetaNoEncontrada: (x: string) => `El sistema no encuentra la etiqueta por lotes especificada: ${x}`,
+  noSeEsperaba: (x: string) => `No se esperaba ${x} en este momento.`,
+  /** El nombre va tal como se escribió, con su espacio final si lo hay (`set x > f` da dos espacios). */
+  variableNoDefinida: (x: string) => `Variable de entorno ${x} no definida`,
+  terminarLotes: '¿Desea terminar el trabajo por lotes (S/N)? ',
 
   // [Sin captura] Necesitan una segunda unidad o un caso que no se capturó.
   unidadNoEncontrada: 'El sistema no puede encontrar la unidad especificada.',
@@ -60,5 +66,13 @@ export const MSG = {
     `[Aula] El comando '${nombre}' todavía no está implementado en el simulador.`,
   abrirFichero: (nombre: string) =>
     `[Aula] Abrir '${nombre}' con su programa no está disponible en este simulador.`,
+  demasiadosPasos:
+    '[Aula] El script ha ejecutado demasiadas líneas (¿un bucle con goto que no termina?) y se ha detenido.',
+  soloEnBatch: (que: string) => `[Aula] ${que} solo funciona dentro de un script .bat.`,
+  enBatchNo: (que: string) => `[Aula] ${que} no se puede usar dentro de un script .bat en este simulador.`,
+  notepadSinFichero: '[Aula] Escribe notepad y el nombre del fichero. Ejemplo: notepad hola.bat',
+  notepadSinCarpeta: (ruta: string) => `[Aula] No existe la carpeta ${ruta}.`,
+  notepadEsCarpeta: (ruta: string) => `[Aula] ${ruta} es una carpeta, no un fichero.`,
+  sinEditor: '[Aula] El editor no está disponible en esta pantalla.',
   salidaTruncada: '[Aula] Demasiada salida: se ha cortado para no bloquear el navegador.',
 } as const;

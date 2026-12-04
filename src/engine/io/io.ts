@@ -21,6 +21,8 @@ export interface Lector {
   leerLinea(): Promise<string | null>;
   /** Todo lo que queda (para `sort`, `more`, `find`…). */
   leerTodo(): Promise<string>;
+  /** Una tecla (`pause`). De un fichero o una tubería se consume una línea. */
+  leerTecla(): Promise<string | null>;
 }
 
 export function lectorDeTexto(texto: string): Lector {
@@ -28,6 +30,7 @@ export function lectorDeTexto(texto: string): Lector {
   let i = 0;
   return {
     leerLinea: async () => (i < lineas.length ? lineas[i++] : null),
+    leerTecla: async () => (i < lineas.length ? lineas[i++].slice(0, 1) : null),
     leerTodo: async () => {
       const resto = lineas.slice(i);
       i = lineas.length;
@@ -39,6 +42,7 @@ export function lectorDeTexto(texto: string): Lector {
 export function lectorDeEntrada(entrada: Entrada | undefined): Lector {
   return {
     leerLinea: async () => (entrada ? entrada.leerLinea() : null),
+    leerTecla: async () => (entrada ? entrada.leerTecla() : null),
     leerTodo: async () => {
       // En consola real esto espera a Ctrl+Z. Lo dejamos para F2 (sort/find sin fichero).
       return '';
@@ -110,4 +114,34 @@ export class SalidaLimitada implements Salida {
   limpiar(): void {
     this.destino.limpiar();
   }
+}
+
+/**
+ * Ctrl+C. La UI llama a `pedir()`; el intérprete Batch lo atiende entre líneas y pregunta
+ * `¿Desea terminar el trabajo por lotes (S/N)?`. Las lecturas de teclado pendientes deben
+ * devolver `null` cuando se pide.
+ */
+export class Interrupcion {
+  private pedida = false;
+  pedir(): void {
+    this.pedida = true;
+  }
+  get pendiente(): boolean {
+    return this.pedida;
+  }
+  atender(): void {
+    this.pedida = false;
+  }
+}
+
+/** Ventana del Bloc de notas del aula (GDD 8.1). La implementa la UI (F4). */
+export interface Editor {
+  /** Abre el editor y resuelve al cerrarlo. `guardar` escribe en el VFS. */
+  abrir(datos: {
+    /** Ruta completa, p. ej. `C:\Scripts\hola.bat`. */
+    ruta: string;
+    nombre: string;
+    contenido: string;
+    guardar(texto: string): 'ok' | 'ACCESO_DENEGADO';
+  }): Promise<void>;
 }

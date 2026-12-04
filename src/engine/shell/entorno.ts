@@ -40,18 +40,25 @@ export class Entorno {
 
   poner(nombre: string, valor: string): void {
     if (valor === '') this.vars.delete(nombre.toLowerCase());
-    else this.vars.set(nombre.toLowerCase(), { nombre, valor });
+    else {
+      // Como CMD, conserva cómo se escribió el nombre la primera vez (`Path`, `SystemRoot`).
+      const previa = this.vars.get(nombre.toLowerCase());
+      this.vars.set(nombre.toLowerCase(), { nombre: previa?.nombre ?? nombre, valor });
+    }
   }
 
-  /** Definidas con `set` y fijas, ordenadas sin distinguir mayúsculas. */
+  /** Definidas con `set` y fijas, ordenadas sin distinguir mayúsculas (como `set`). */
   lista(): { nombre: string; valor: string }[] {
-    return [...this.vars.values()].sort((a, b) => a.nombre.toLowerCase().localeCompare(b.nombre.toLowerCase()));
+    const k = (x: { nombre: string }) => x.nombre.toUpperCase();
+    return [...this.vars.values()].sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0));
   }
 }
 
 export interface FuenteVariables {
   /** Variables dinámicas (`cd`, `date`, `time`) o definidas. `undefined` si no existe. */
   valor(nombre: string): string | undefined;
+  /** %0 a %9 dentro de un .bat. */
+  parametro?(n: number): string;
 }
 
 export type ResultadoExpansion = { ok: true; texto: string } | { ok: false; que: string; codigo: 'FUERA_DE_AULA' | 'NO_SOPORTADO' };
@@ -79,8 +86,7 @@ export function expandirVariables(linea: string, fuente: FuenteVariables, modo: 
     if (sig === '*') return { ok: false, que: "El parámetro '%*'", codigo: 'NO_SOPORTADO' };
     if (sig === '~') return { ok: false, que: "Los modificadores '%~'", codigo: 'NO_SOPORTADO' };
     if (modo === 'batch' && sig !== undefined && /[0-9]/.test(sig)) {
-      // %0..%9: los resuelve el intérprete Batch (F3) antes de llegar aquí.
-      out += c + sig;
+      out += fuente.parametro ? fuente.parametro(+sig) : '';
       i += 2;
       continue;
     }
