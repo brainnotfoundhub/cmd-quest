@@ -74,6 +74,7 @@ export interface ChallengeDef {
   jefe?: boolean;
   cwd?: string;
   setup?: VfsSeed;
+  promptInicial?: string;                // [Ampliación] formato del prompt al empezar el reto (m01-r5 empieza en `Neo$G`)
   validador: Validator;
   pista1: string;
   pista2: string;

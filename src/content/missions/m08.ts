@@ -96,7 +96,7 @@ export const m08: MissionDef = {
       id: 'm08-r2',
       titulo: 'Sin perder nada',
       enunciado: '`saludo.txt` ya tiene la línea `Hola Matrix`. Añade una segunda línea, `Bienvenido a Zion`, **sin borrar la primera**.',
-      setup: { C: { Datos: { 'saludo.txt': 'Hola Matrix' } } },
+      setup: { C: { Datos: { 'saludo.txt': 'Hola Matrix\n' } } },
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola Matrix', 'Bienvenido a Zion'] }] },
       pista1: 'Un `>` sobrescribe. Necesitas el que añade al final.',
       pista2: 'Escribe `echo Bienvenido a Zion >> saludo.txt`.',

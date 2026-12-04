@@ -1,0 +1,492 @@
+// Pantalla de misión (GDD 4.3 y 4.4): terminal en el centro y panel del Tutor a la derecha.
+// Introducción → tutorial guiado → retos (el último es el jefe) → resultado.
+
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { TUTOR_NAME } from '../config';
+import { MISIONES } from '../content/missions';
+import type { MissionDef } from '../content/missions/types';
+import { type CodigoError, type Shell, formatearRuta } from '../engine';
+import { crearEscenario } from '../game/escenario';
+import {
+  type Progreso,
+  type ProgresoMision,
+  cargarProgreso,
+  guardarProgreso,
+  progresoDe,
+  xpMision,
+} from '../game/progreso';
+import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
+import { EXPLICACIONES } from '../game/tutor';
+import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
+import { Chuleta } from './Chuleta';
+import { Estrellas } from './Estrellas';
+import { Terminal } from './terminal/Terminal';
+import type { OrdenEjecutada } from './terminal/consola';
+import { Texto } from './Texto';
+import './Mision.css';
+
+type Fase =
+  | { t: 'intro' }
+  | { t: 'tutorial'; paso: number } // paso === tutorial.length: tutorial terminado
+  | { t: 'reto'; i: number }
+  | { t: 'resultado' };
+
+interface Vista {
+  objetivos: Objetivo[];
+  error: CodigoError | null;
+  superado: boolean;
+  xpGanada: number;
+  fallos: number;
+  pistasAbiertas: number;
+  pista1: boolean;
+  pista2: boolean;
+  profesor: boolean;
+}
+
+const VISTA_INICIAL: Vista = {
+  objetivos: [],
+  error: null,
+  superado: false,
+  xpGanada: 0,
+  fallos: 0,
+  pistasAbiertas: 0,
+  pista1: false,
+  pista2: false,
+  profesor: false,
+};
+
+export function PantallaMision() {
+  const { id } = useParams();
+  const mision = MISIONES.find((m) => m.id === id);
+  if (!mision) {
+    return (
+      <main className="pagina">
+        <p>No existe esa misión.</p>
+        <Link to="/">Volver al mapa</Link>
+      </main>
+    );
+  }
+  return <Mision key={mision.id} m={mision} />;
+}
+
+/** Primer reto sin superar, o null si están todos. */
+function primerPendiente(m: MissionDef, pm: ProgresoMision): number | null {
+  const i = m.retos.findIndex((r) => !pm.retos[r.id]);
+  return i < 0 ? null : i;
+}
+
+function Mision({ m }: { m: MissionDef }) {
+  const [progreso, setProgreso] = useState<Progreso>(cargarProgreso);
+  const pm = progresoDe(progreso, m.id);
+  const [fase, setFase] = useState<Fase>({ t: 'intro' });
+  const [shell, setShell] = useState<Shell>(() => crearEscenario(m, null));
+  const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
+  const [chuleta, setChuleta] = useState(false);
+  const eventos = useRef<EventoOrden[]>([]);
+  const seguimiento = useRef(new SeguimientoReto());
+  const faseRef = useRef(fase);
+  const shellRef = useRef(shell);
+  const vistaRef = useRef(vista);
+  useLayoutEffect(() => {
+    faseRef.current = fase;
+    shellRef.current = shell;
+    vistaRef.current = vista;
+  });
+
+  const actualizarMision = useCallback(
+    (cambio: (p: ProgresoMision) => ProgresoMision) => {
+      setProgreso((anterior) => {
+        const nuevo: Progreso = { ...anterior, misiones: { ...anterior.misiones, [m.id]: cambio(progresoDe(anterior, m.id)) } };
+        guardarProgreso(nuevo);
+        return nuevo;
+      });
+    },
+    [m.id],
+  );
+
+  const irA = (f: Fase, nuevoEscenario: boolean) => {
+    eventos.current = [];
+    setVista(VISTA_INICIAL);
+    if (f.t === 'reto') seguimiento.current = new SeguimientoReto();
+    if (nuevoEscenario) setShell(crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
+    setFase(f);
+  };
+
+  const reiniciarEscenario = () => {
+    const f = faseRef.current;
+    eventos.current = [];
+    setVista((v) => ({ ...VISTA_INICIAL, fallos: v.fallos, pistasAbiertas: v.pistasAbiertas, pista1: v.pista1, pista2: v.pista2, profesor: v.profesor }));
+    setShell(crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
+  };
+
+  // Tras cada orden: anotar, validar y contar fallos (GDD 6.3 y 10.2).
+  const alEjecutar = async (o: OrdenEjecutada) => {
+    const s = shellRef.current;
+    const f = faseRef.current;
+    eventos.current.push({
+      linea: o.linea,
+      salida: o.salida,
+      codigos: o.resultado.codigos,
+      cwd: formatearRuta(s.rutaActual()),
+      prompt: s.textoPrompt(),
+      formatoPrompt: s.formatoPrompt,
+    });
+    const error = o.resultado.codigos[0] ?? null;
+
+    if (f.t === 'tutorial') {
+      const paso = m.tutorial[f.paso];
+      if (!paso?.validador) return setVista((v) => ({ ...v, error }));
+      const r = await validar(paso.validador, { eventos: eventos.current, vfs: s.vfs });
+      if (faseRef.current !== f) return;
+      if (r.ok) {
+        const siguiente = f.paso + 1;
+        if (siguiente >= m.tutorial.length) actualizarMision((p) => ({ ...p, tutorialHecho: true }));
+        irA({ t: 'tutorial', paso: siguiente }, false);
+      } else {
+        setVista((v) => ({ ...v, error, objetivos: r.objetivos }));
+      }
+      return;
+    }
+
+    if (f.t !== 'reto') return setVista((v) => ({ ...v, error }));
+    const reto = m.retos[f.i];
+    const seg = seguimiento.current;
+    if (vistaRef.current.superado) return setVista((v) => ({ ...v, error }));
+    const r = await validar(reto.validador, { eventos: eventos.current, vfs: s.vfs });
+    if (faseRef.current !== f) return;
+    seg.registrar(error !== null && !r.ok, avance(r));
+    let xpGanada = 0;
+    if (r.ok) {
+      xpGanada = xpReto(!!reto.jefe, seg.fallos, seg.pistasAbiertas);
+      actualizarMision((p) => {
+        const previo = p.retos[reto.id];
+        // Se guarda el mejor intento.
+        if (previo && previo.xp >= xpGanada) return p;
+        return { ...p, retos: { ...p.retos, [reto.id]: { xp: xpGanada, fallos: seg.fallos, pistas: seg.pistasAbiertas } } };
+      });
+    }
+    setVista({
+      objetivos: r.objetivos,
+      error: r.ok ? null : error,
+      superado: r.ok,
+      xpGanada,
+      fallos: seg.fallos,
+      pistasAbiertas: seg.pistasAbiertas,
+      pista1: seg.pista1Desbloqueada,
+      pista2: seg.pista2Desbloqueada,
+      profesor: seg.avisoProfesor,
+    });
+  };
+  const abrirPista = (n: 1 | 2) => {
+    const seg = seguimiento.current;
+    if (!seg.abrirPista(n)) return;
+    setVista((v) => ({ ...v, pistasAbiertas: seg.pistasAbiertas, pista2: seg.pista2Desbloqueada }));
+  };
+
+  const terminarMision = () => {
+    actualizarMision((p) => {
+      const rs = m.retos.map((r) => p.retos[r.id]).filter((x) => x !== undefined);
+      const fallos = rs.reduce((s, r) => s + r.fallos, 0);
+      const pistas = rs.reduce((s, r) => s + r.pistas, 0);
+      const e = estrellas(pistas, fallos);
+      return { ...p, completada: true, estrellas: Math.max(p.estrellas, e) };
+    });
+    setFase({ t: 'resultado' });
+  };
+
+  const progresoTexto =
+    fase.t === 'tutorial'
+      ? `Tutorial · paso ${Math.min(fase.paso + 1, m.tutorial.length)} de ${m.tutorial.length}`
+      : fase.t === 'reto'
+        ? `Reto ${fase.i + 1} de ${m.retos.length}`
+        : fase.t === 'resultado'
+          ? 'Misión completada'
+          : 'Introducción';
+
+  return (
+    <div className="mision">
+      <header className="mision__barra">
+        <Link to="/" className="mision__volver">
+          ← Mapa
+        </Link>
+        <h1>
+          Misión {m.numero} · {m.titulo}
+        </h1>
+        <span className="mision__progreso">{progresoTexto}</span>
+        <div className="mision__botones">
+          <button type="button" className="boton boton--secundario" onClick={reiniciarEscenario} disabled={fase.t === 'resultado'}>
+            Reiniciar escenario
+          </button>
+          <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
+            Chuleta de teclado
+          </button>
+        </div>
+      </header>
+      <div className="mision__cuerpo">
+        <section className="mision__terminal" aria-label="Terminal">
+          <Terminal shell={shell} alEjecutar={alEjecutar} />
+        </section>
+        <aside className="tutor" aria-label={`Panel del ${TUTOR_NAME}`} aria-live="polite">
+          {fase.t === 'intro' && (
+            <Intro
+              m={m}
+              pm={pm}
+              alTutorial={() => irA({ t: 'tutorial', paso: 0 }, true)}
+              alRetos={(i) => irA({ t: 'reto', i }, true)}
+            />
+          )}
+          {fase.t === 'tutorial' && (
+            <PanelTutorial
+              m={m}
+              paso={fase.paso}
+              vista={vista}
+              alContinuar={() => {
+                const siguiente = fase.paso + 1;
+                if (siguiente >= m.tutorial.length) actualizarMision((p) => ({ ...p, tutorialHecho: true }));
+                irA({ t: 'tutorial', paso: siguiente }, false);
+              }}
+              alRetos={() => irA({ t: 'reto', i: primerPendiente(m, pm) ?? 0 }, true)}
+            />
+          )}
+          {fase.t === 'reto' && (
+            <PanelReto
+              m={m}
+              i={fase.i}
+              vista={vista}
+              alPista={abrirPista}
+              alSiguiente={() => {
+                const siguiente = fase.i + 1 < m.retos.length ? fase.i + 1 : null;
+                const pendiente = primerPendiente(m, pm);
+                if (siguiente !== null) irA({ t: 'reto', i: siguiente }, true);
+                else if (pendiente !== null) irA({ t: 'reto', i: pendiente }, true);
+                else terminarMision();
+              }}
+              hayPendientes={primerPendiente(m, pm) !== null}
+            />
+          )}
+          {fase.t === 'resultado' && <Resultado m={m} pm={pm} alRepetir={() => irA({ t: 'intro' }, true)} />}
+        </aside>
+      </div>
+      {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}
+    </div>
+  );
+}
+
+function Intro({ m, pm, alTutorial, alRetos }: { m: MissionDef; pm: ProgresoMision; alTutorial: () => void; alRetos: (i: number) => void }) {
+  const pendiente = primerPendiente(m, pm);
+  return (
+    <div className="tutor__bloque">
+      <p className="tutor__etiqueta">Misión {m.numero}</p>
+      <h2>{m.titulo}</h2>
+      <p className="tutor__ambientacion">{m.introduccion}</p>
+      <p>
+        <strong>Órdenes nuevas:</strong>{' '}
+        {m.comandosNuevos.map((c, i) => (
+          <span key={c}>
+            {i > 0 && ', '}
+            <code>{c}</code>
+          </span>
+        ))}
+      </p>
+      <p>
+        Primero un tutorial corto de {m.tutorial.length} pasos y después {m.retos.length} retos. El último es el <strong>jefe</strong>.
+      </p>
+      <div className="tutor__acciones">
+        <button type="button" className="boton" onClick={alTutorial} autoFocus>
+          {pm.tutorialHecho ? 'Repetir el tutorial' : 'Empezar el tutorial'}
+        </button>
+        {pm.tutorialHecho && (
+          <button type="button" className="boton" onClick={() => alRetos(pendiente ?? 0)}>
+            {pendiente === null ? 'Repetir los retos' : Object.keys(pm.retos).length ? `Continuar en el reto ${pendiente + 1}` : 'Ir a los retos'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
+  if (objetivos.length === 0) return null;
+  return (
+    <ul className="tutor__objetivos" aria-label="Objetivos">
+      {objetivos.map((o, i) => (
+        <li key={i} className={o.ok ? 'hecho' : ''}>
+          <span aria-hidden="true">{o.ok ? '✓' : '○'}</span> Objetivo {i + 1}
+          <span className="visualmente-oculto">{o.ok ? ': cumplido' : ': pendiente'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ExplicacionError({ codigo }: { codigo: CodigoError | null }) {
+  if (!codigo) return null;
+  const e = EXPLICACIONES[codigo];
+  return (
+    <div className="tutor__error">
+      <p className="tutor__error-titulo">{e.titulo}</p>
+      <Texto md={e.explicacion} />
+    </div>
+  );
+}
+
+function PanelTutorial({
+  m,
+  paso,
+  vista,
+  alContinuar,
+  alRetos,
+}: {
+  m: MissionDef;
+  paso: number;
+  vista: Vista;
+  alContinuar: () => void;
+  alRetos: () => void;
+}) {
+  if (paso >= m.tutorial.length) {
+    return (
+      <div className="tutor__bloque">
+        <p className="tutor__etiqueta">Tutorial</p>
+        <h2>¡Tutorial completado!</h2>
+        <p>Ahora te toca a ti. En los retos no te digo la orden exacta; si te atascas, aparecerán pistas.</p>
+        <button type="button" className="boton" onClick={alRetos} autoFocus>
+          Empezar los retos
+        </button>
+      </div>
+    );
+  }
+  const p = m.tutorial[paso];
+  return (
+    <div className="tutor__bloque">
+      <p className="tutor__etiqueta">
+        Tutorial · paso {paso + 1} de {m.tutorial.length}
+      </p>
+      <Texto md={p.texto} />
+      {p.comandoSugerido && (
+        <p className="tutor__sugerido">
+          Prueba: <code>{p.comandoSugerido}</code>
+        </p>
+      )}
+      <Objetivos objetivos={vista.objetivos} />
+      {p.informativo && (
+        <button type="button" className="boton" onClick={alContinuar} autoFocus>
+          Continuar
+        </button>
+      )}
+      <ExplicacionError codigo={vista.error} />
+    </div>
+  );
+}
+
+function PanelReto({
+  m,
+  i,
+  vista,
+  alPista,
+  alSiguiente,
+  hayPendientes,
+}: {
+  m: MissionDef;
+  i: number;
+  vista: Vista;
+  alPista: (n: 1 | 2) => void;
+  alSiguiente: () => void;
+  hayPendientes: boolean;
+}) {
+  const reto = m.retos[i];
+  const ultimo = i + 1 >= m.retos.length;
+  return (
+    <div className="tutor__bloque">
+      <p className="tutor__etiqueta">
+        Reto {i + 1} de {m.retos.length}
+        {reto.jefe && <span className="tutor__jefe">Jefe</span>}
+      </p>
+      <h2>{reto.titulo}</h2>
+      <Texto md={reto.enunciado} />
+      <Objetivos objetivos={vista.objetivos} />
+
+      {vista.superado ? (
+        <div className="tutor__exito" role="status">
+          <p>
+            <strong>¡Reto superado!</strong> +{vista.xpGanada} XP
+            {vista.fallos === 0 && vista.pistasAbiertas === 0 && ' (incluye el bonus "a la primera")'}
+          </p>
+          <button type="button" className="boton" onClick={alSiguiente} autoFocus>
+            {ultimo && !hayPendientes ? 'Ver el resultado' : 'Siguiente reto'}
+          </button>
+        </div>
+      ) : (
+        <>
+          <ExplicacionError codigo={vista.error} />
+          <div className="tutor__pistas">
+            <p className="tutor__fallos">Fallos en este reto: {vista.fallos}</p>
+            <Pista n={1} texto={reto.pista1} abierta={vista.pistasAbiertas >= 1} desbloqueada={vista.pista1} alAbrir={alPista} />
+            <Pista n={2} texto={reto.pista2} abierta={vista.pistasAbiertas >= 2} desbloqueada={vista.pista2} alAbrir={alPista} />
+            {vista.profesor && <p className="tutor__profesor">Si sigues atascado, pregunta al profesor.</p>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Pista({
+  n,
+  texto,
+  abierta,
+  desbloqueada,
+  alAbrir,
+}: {
+  n: 1 | 2;
+  texto: string;
+  abierta: boolean;
+  desbloqueada: boolean;
+  alAbrir: (n: 1 | 2) => void;
+}) {
+  if (abierta) {
+    return (
+      <div className="tutor__pista">
+        <p className="tutor__pista-titulo">Pista {n}</p>
+        <Texto md={texto} />
+      </div>
+    );
+  }
+  if (!desbloqueada) {
+    return <p className="tutor__pista-bloqueada">Pista {n}: se desbloquea con {n === 1 ? 3 : 6} fallos{n === 2 ? ' y tras abrir la pista 1' : ''}.</p>;
+  }
+  return (
+    <div className="tutor__pista tutor__pista--nueva">
+      <button type="button" className="boton boton--secundario" onClick={() => alAbrir(n)}>
+        Ver pista {n}
+      </button>
+      <p className="tutor__coste">Ver la pista quita el bonus de este reto.</p>
+    </div>
+  );
+}
+
+function Resultado({ m, pm, alRepetir }: { m: MissionDef; pm: ProgresoMision; alRepetir: () => void }) {
+  return (
+    <div className="tutor__bloque">
+      <p className="tutor__etiqueta">Resultado</p>
+      <h2>¡Misión {m.numero} completada!</h2>
+      <p className="tutor__estrellas">
+        <Estrellas n={pm.estrellas} />
+      </p>
+      <p>
+        <strong>{xpMision(pm)} XP</strong> en esta misión.
+      </p>
+      <p className="tutor__nota">
+        3 estrellas: sin abrir pistas y con 3 fallos o menos. 2 estrellas: 2 pistas o menos, u 8 fallos o menos.
+      </p>
+      <div className="tutor__acciones">
+        <Link to="/" className="boton">
+          Volver al mapa
+        </Link>
+        <button type="button" className="boton boton--secundario" onClick={alRepetir}>
+          Repetir la misión
+        </button>
+      </div>
+    </div>
+  );
+}
