@@ -1,6 +1,7 @@
 // Shell: lee una línea, la expande, la analiza y ejecuta cada orden (GDD 7.1).
 
 import { COMANDOS_INTERNOS } from '../commands';
+import { AYUDA } from '../commands/ayuda';
 import type { CodigoError } from '../errors/codigos';
 import { MSG } from '../i18n/es-ES';
 import { type Entrada, type Flujo, type Lector, type Salida, lectorDeEntrada, lectorDeTexto } from '../io/io';
@@ -30,6 +31,8 @@ export interface OpcionesShell {
   comandos?: ComandoInterno[];
   usuario?: string;
   equipo?: string;
+  /** Espera simulada. Por defecto usa setTimeout; los tests pasan una que no espera. */
+  esperar?: (ms: number) => Promise<void>;
 }
 
 export interface ResultadoLinea {
@@ -48,6 +51,13 @@ export interface OpcionesEjecucion {
   modo?: 'consola' | 'batch';
   /** Por defecto se guarda en el historial en modo consola. */
   guardarEnHistorial?: boolean;
+  /** Filas visibles del terminal, para `more`. Por defecto 25. */
+  altoTerminal?: number;
+  /**
+   * `false` si quien llama guarda la salida en vez de mostrarla (como `cmd > fichero`).
+   * Cambia los dibujos de `tree` y quita el paginado de `more`. Por defecto `true`.
+   */
+  salidaEsPantalla?: boolean;
 }
 
 const EXTENSIONES = PATHEXT.split(';')
@@ -69,6 +79,7 @@ export class Shell implements EstadoShell {
   private equipo: string;
   private peticionLimpiar = false;
   private peticionSalir = false;
+  private esperar: (ms: number) => Promise<void>;
 
   constructor(opciones: OpcionesShell) {
     this.vfs = opciones.vfs;
@@ -76,6 +87,7 @@ export class Shell implements EstadoShell {
     this.politica = opciones.politica ?? POLITICA_LIBRE;
     this.usuario = opciones.usuario ?? 'Alumno';
     this.equipo = opciones.equipo ?? 'AULA-PC';
+    this.esperar = opciones.esperar ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     for (const c of opciones.comandos ?? COMANDOS_INTERNOS) for (const n of c.nombres) this.comandos.set(n, c);
 
     const inicio = this.vfs.canonica(rutaAbsoluta(opciones.cwdInicial));
@@ -181,6 +193,7 @@ export class Shell implements EstadoShell {
         modo,
         stdin,
         codigos,
+        aPantalla: !capturada && (op.salidaEsPantalla ?? true),
         alStdout: (t) => (capturada ? (capturada.texto += t) : escribir(t, 'stdout')),
       });
       entradaSiguiente = capturada ? capturada.texto : null;
@@ -196,6 +209,7 @@ export class Shell implements EstadoShell {
       stdin: Lector;
       codigos: CodigoError[];
       alStdout: (t: string) => void;
+      aPantalla: boolean;
     },
   ): Promise<void> {
     const { op, codigos } = x;
@@ -203,7 +217,7 @@ export class Shell implements EstadoShell {
     const aula = (t: string) => op.salida.escribir(t + '\n', 'aula');
     const error = (codigo: CodigoError, mensaje: string) => {
       codigos.push(codigo);
-      stderr(mensaje + '\n');
+      if (mensaje !== '') stderr(mensaje + '\n');
     };
 
     // ---- Redirecciones: se abren antes de ejecutar la orden, como en CMD.
@@ -275,6 +289,7 @@ export class Shell implements EstadoShell {
         error,
         aula,
         codigos,
+        aPantalla: destinoSalida ? destinoSalida.ruta === 'con' : x.aPantalla,
       });
     } finally {
       if (destinoSalida && typeof destinoSalida.ruta === 'object' && bufferFichero !== '') {
@@ -295,6 +310,7 @@ export class Shell implements EstadoShell {
       error: (c: CodigoError, m: string) => void;
       aula: (t: string) => void;
       codigos: CodigoError[];
+      aPantalla: boolean;
     },
   ): Promise<void> {
     const { nombre: token, resto: restoToken } = dividirNombre(orden.cuerpo);
@@ -333,8 +349,28 @@ export class Shell implements EstadoShell {
         senal: x.op.senal,
         estado: this,
         error: x.error,
+        aviso: (codigo, texto) => {
+          x.codigos.push(codigo);
+          x.aula(texto);
+        },
         resolver: (t) => this.resolver(t),
+        salidaAPantalla: x.aPantalla,
+        altoTerminal: x.op.altoTerminal ?? 25,
+        preguntar: async (texto) => {
+          x.stdout.escribir(texto);
+          return x.op.teclado ? x.op.teclado.leerLinea() : null;
+        },
+        esperar: (ms) => this.esperar(ms),
       };
+      // `orden /?`: ayuda real de Windows.
+      if (ctx.args[0] === '/?') {
+        const clave = interna.comando.nombres[0];
+        const ayuda = AYUDA[interna.nombre.toLowerCase()] ?? AYUDA[clave];
+        if (ayuda) {
+          x.stdout.escribir(ayuda);
+          return;
+        }
+      }
       await interna.comando.ejecutar(ctx);
       return;
     }

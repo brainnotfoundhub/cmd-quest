@@ -267,6 +267,58 @@ export class Vfs {
     return ok(undefined);
   }
 
+  /**
+   * Copia un fichero (como `copy`): el destino conserva la fecha del origen y lleva el
+   * atributo A. No se puede sobrescribir uno de solo lectura, oculto o de sistema.
+   */
+  copiarFichero(origen: RutaAbs, destino: RutaAbs): Resultado {
+    const o = this.buscar(origen);
+    if (!o || o.tipo !== 'fichero') return fallo('ARCHIVO_NO_ENCONTRADO');
+    const padre = this.carpetaPadre(destino);
+    if (!padre) return fallo('RUTA_NO_ENCONTRADA');
+    const nombre = nombreFinal(destino);
+    if (!nombreValido(nombre)) return fallo('NOMBRE_INVALIDO');
+    const existente = padre.hijos.get(clave(nombre));
+    if (existente) {
+      if (existente.tipo === 'carpeta' || existente.attrs.r || existente.attrs.h || existente.attrs.s) {
+        return fallo('ACCESO_DENEGADO');
+      }
+      existente.contenido = o.contenido;
+      existente.mtime = o.mtime;
+      existente.attrs.a = true;
+      if (o.ejecutableSimulado !== undefined) existente.ejecutableSimulado = o.ejecutableSimulado;
+      return ok(undefined);
+    }
+    const copia = this.nuevoFichero(nombre, o.contenido, o.mtime);
+    if (o.ejecutableSimulado !== undefined) copia.ejecutableSimulado = o.ejecutableSimulado;
+    padre.hijos.set(clave(nombre), copia);
+    padre.mtime = this.reloj.ahora();
+    return ok(undefined);
+  }
+
+  /** Mueve (o renombra) un nodo a `destino`. Si hay un fichero, lo sustituye. */
+  mover(origen: RutaAbs, destino: RutaAbs): Resultado {
+    const padreOrigen = this.carpetaPadre(origen);
+    const n = this.buscar(origen);
+    if (!padreOrigen || !n) return fallo('ARCHIVO_NO_ENCONTRADO');
+    const padreDestino = this.carpetaPadre(destino);
+    if (!padreDestino) return fallo('RUTA_NO_ENCONTRADA');
+    const nombre = nombreFinal(destino);
+    if (!nombreValido(nombre)) return fallo('NOMBRE_INVALIDO');
+    const existente = padreDestino.hijos.get(clave(nombre));
+    if (existente && existente !== n) {
+      if (existente.tipo === 'carpeta' || existente.attrs.r) return fallo('ACCESO_DENEGADO');
+    }
+    padreOrigen.hijos.delete(clave(n.nombre));
+    if (existente && existente !== n) padreDestino.hijos.delete(clave(nombre));
+    n.nombre = nombre;
+    padreDestino.hijos.set(clave(nombre), n);
+    const ahora = this.reloj.ahora();
+    padreOrigen.mtime = ahora;
+    padreDestino.mtime = ahora;
+    return ok(undefined);
+  }
+
   /** Cambia el nombre de un nodo dentro de su carpeta. */
   renombrar(ruta: RutaAbs, nuevoNombre: string): Resultado {
     const padre = this.carpetaPadre(ruta);

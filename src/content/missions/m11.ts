@@ -33,7 +33,7 @@ export const m11: MissionDef = {
       id: 'm11-t3',
       texto:
         'Para comparar textos se usa **doble igual** `==`. Pon siempre comillas a los dos lados: si la variable está vacía, `if %1==` da error de sintaxis, pero `if "%1"==""` funciona. Crea `vacio.bat` con:\n```\n@echo off\nif "%1"=="" echo Falta el parametro\n```\ny ejecútalo **sin** parámetros: `vacio`.',
-      comandoSugerido: 'nano vacio.bat',
+      comandoSugerido: 'notepad vacio.bat',
       validador: { t: 'out', contiene: 'Falta el parametro', ambito: 'ultimo' },
     },
     {
@@ -47,7 +47,7 @@ export const m11: MissionDef = {
       id: 'm11-t5',
       texto:
         '`goto etiqueta` salta a la línea `:etiqueta` (con dos puntos al definirla, **sin** ellos en el `goto`). Crea `salta.bat` con:\n```\n@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n```\ny ejecútalo.\n\n**Bonus:** un `goto` que vuelve hacia arriba (`:inicio` … `goto inicio`) crea un bucle infinito. Si lo pruebas, páralo con Ctrl+C.',
-      comandoSugerido: 'nano salta.bat',
+      comandoSugerido: 'notepad salta.bat',
       validador: {
         t: 'all',
         items: [
@@ -80,7 +80,7 @@ export const m11: MissionDef = {
       pista1: 'Necesitas dos `if`. ¡Cuidado con el orden! Si primero borras y luego preguntas si **no** existe, el fichero ya no existirá y saldrá `No existe` aunque sí existía.',
       pista2: '`@echo off`, `if not exist %1 echo No existe`, `if exist %1 del %1`.',
       solucion: {
-        comandos: ['nano borra.bat'],
+        comandos: ['notepad borra.bat'],
         ficheros: { 'C:\\Scripts\\borra.bat': '@echo off\nif not exist %1 echo No existe\nif exist %1 del %1' },
       },
     },
@@ -100,7 +100,7 @@ export const m11: MissionDef = {
       pista1: 'Compara `"%1"` con `""`. Para el otro caso, el mismo `if` con `not`.',
       pista2: '`@echo off`, `if "%1"=="" echo Falta el parametro`, `if not "%1"=="" echo Recibido: %1`.',
       solucion: {
-        comandos: ['nano comprueba.bat'],
+        comandos: ['notepad comprueba.bat'],
         ficheros: {
           'C:\\Scripts\\comprueba.bat': '@echo off\nif "%1"=="" echo Falta el parametro\nif not "%1"=="" echo Recibido: %1',
         },
@@ -124,7 +124,7 @@ export const m11: MissionDef = {
       pista1: 'Sin ayuda, `==` distingue mayúsculas. Hay un modificador de `if` que lo evita.',
       pista2: '`@echo off`, `set /p r=¿Continuar? `, `if /i "%r%"=="si" echo Continuamos`.',
       solucion: {
-        comandos: ['nano si.bat'],
+        comandos: ['notepad si.bat'],
         ficheros: { 'C:\\Scripts\\si.bat': '@echo off\nset /p r=¿Continuar? \nif /i "%r%"=="si" echo Continuamos' },
       },
     },
@@ -150,7 +150,7 @@ export const m11: MissionDef = {
       pista1: 'Pon un `goto` justo antes de `echo Dos` y una etiqueta justo después.',
       pista2: '`@echo off`, `echo Uno`, `goto tres`, `echo Dos`, `:tres`, `echo Tres`.',
       solucion: {
-        comandos: ['nano salto.bat'],
+        comandos: ['notepad salto.bat'],
         ficheros: { 'C:\\Scripts\\salto.bat': '@echo off\necho Uno\ngoto tres\necho Dos\n:tres\necho Tres' },
       },
     },
@@ -194,7 +194,7 @@ export const m11: MissionDef = {
       pista2:
         'Esquema: `if "%opcion%"=="1" goto version`, `if "%opcion%"=="2" goto fecha`, `echo Opcion no valida`, `goto fin`, `:version`, `ver`, `goto fin`, `:fecha`, `date /t`, `:fin`.',
       solucion: {
-        comandos: ['nano menu.bat', 'menu'],
+        comandos: ['notepad menu.bat', 'menu'],
         ficheros: {
           'C:\\Scripts\\menu.bat': [
             '@echo off',

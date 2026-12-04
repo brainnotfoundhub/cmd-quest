@@ -2,7 +2,6 @@
 
 import { MSG } from '../i18n/es-ES';
 import type { ComandoInterno } from '../shell/tipos';
-import { AYUDA } from './ayuda';
 
 export const echo: ComandoInterno = {
   nombres: ['echo'],
@@ -16,10 +15,6 @@ export const echo: ComandoInterno = {
     const texto = resto.slice(1);
     if (resto[0] === ' ' || resto[0] === '\t') {
       const t = texto.trim().toLowerCase();
-      if (texto.trim() === '/?') {
-        ctx.stdout.escribir(AYUDA.echo);
-        return;
-      }
       if (t === 'on' || t === 'off') {
         ctx.estado.eco = t === 'on';
         return;

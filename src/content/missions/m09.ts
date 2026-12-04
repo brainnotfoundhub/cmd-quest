@@ -8,7 +8,7 @@ export const m09: MissionDef = {
   numero: 9,
   titulo: 'Primer script',
   introduccion: 'Repetir órdenes a mano es de novatos. Vas a escribir tu primer programa: un fichero por lotes.',
-  comandosNuevos: ['nano', 'notepad', '.bat', '@echo off', 'rem', '::', 'echo.', 'pause', 'exit', 'Ctrl+C'],
+  comandosNuevos: ['copy con', 'notepad', '.bat', '@echo off', 'rem', '::', 'echo.', 'pause', 'exit', 'Ctrl+C'],
   cwdInicial: 'C:\\Scripts',
   baseFs: {
     C: {
@@ -25,8 +25,8 @@ export const m09: MissionDef = {
     {
       id: 'm09-t1',
       texto:
-        'Un fichero `.bat` es un fichero de texto con comandos, uno por línea. Ábrelo con el editor: `nano hola.bat`. Escribe la línea `echo Hola Matrix`, guarda con **Ctrl+O** (y Enter) y sal con **Ctrl+X**. En casa, el equivalente es `notepad hola.bat`.',
-      comandoSugerido: 'nano hola.bat',
+        'Un fichero `.bat` es un fichero de texto con comandos, uno por línea. Hay varias formas de crearlo: con el Bloc de notas (`notepad`), con `copy con` o con redirecciones (`echo ... >> fichero`, misión 8). Empieza por la más rápida: escribe `copy con hola.bat`, pulsa Enter, escribe la línea `echo Hola Matrix` y Enter, y termina con **Ctrl+Z** y **Enter**. Verás `1 archivo(s) copiado(s).`',
+      comandoSugerido: 'copy con hola.bat',
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`(^|\n)\s*echo\s+Hola Matrix\s*(\n|$)` }] },
     },
     {
@@ -45,8 +45,8 @@ export const m09: MissionDef = {
     {
       id: 'm09-t3',
       texto:
-        'Para que no se vean los comandos, la **primera línea** del script debe ser `@echo off` (`echo off` apaga el eco; la `@` hace que no se vea ni esa misma línea). Añádela con `nano hola.bat`, guarda y vuelve a ejecutar `hola`.',
-      comandoSugerido: 'nano hola.bat',
+        'Con `copy con` no puedes volver a una línea ya escrita, así que para corregir o para scripts largos se usa un editor: `notepad hola.bat` abre el Bloc de notas del aula. Para que no se vean los comandos, añade **al principio** la línea `@echo off` (`echo off` apaga el eco; la `@` oculta esa misma línea). Guarda con **Ctrl+S**, cierra con **Esc** y vuelve a ejecutar `hola`.',
+      comandoSugerido: 'notepad hola.bat',
       validador: {
         t: 'seq',
         items: [
@@ -80,15 +80,17 @@ export const m09: MissionDef = {
     {
       id: 'm09-r1',
       titulo: 'Hola desde un script',
-      enunciado: 'Crea `saludo.bat` que muestre `Hola Matrix`.',
+      enunciado: 'Crea **con `copy con`** el script `saludo.bat`, que muestre `Hola Matrix`.',
       validador: {
-        t: 'script',
-        ruta: 'C:\\Scripts\\saludo.bat',
-        casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }],
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`^copy\s+con\s+"?saludo\.bat"?$`, flags: 'i' },
+          { t: 'script', ruta: 'C:\\Scripts\\saludo.bat', casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }] },
+        ],
       },
-      pista1: 'Abre el editor con `nano saludo.bat`, escribe un `echo` y guarda con Ctrl+O.',
-      pista2: 'El fichero solo necesita la línea `echo Hola Matrix`.',
-      solucion: { comandos: ['nano saludo.bat'], ficheros: { 'C:\\Scripts\\saludo.bat': 'echo Hola Matrix' } },
+      pista1: '`copy con` copia lo que escribes en la consola (CON) a un fichero. Para terminar, Ctrl+Z y Enter.',
+      pista2: 'Escribe `copy con saludo.bat`, Enter, `echo Hola Matrix`, Enter, y después Ctrl+Z y Enter.',
+      solucion: { comandos: ['copy con saludo.bat'], ficheros: { 'C:\\Scripts\\saludo.bat': 'echo Hola Matrix' } },
     },
     {
       id: 'm09-r2',
@@ -112,7 +114,7 @@ export const m09: MissionDef = {
       pista1: 'Cuatro líneas: la que apaga el eco, la del comentario, la de la línea en blanco y la del mensaje.',
       pista2: '`@echo off`, `rem Mi script`, `echo.`, `echo Sistema limpio`.',
       solucion: {
-        comandos: ['nano limpio.bat'],
+        comandos: ['notepad limpio.bat'],
         ficheros: { 'C:\\Scripts\\limpio.bat': '@echo off\nrem Script de limpieza\necho.\necho Sistema limpio' },
       },
     },
@@ -134,7 +136,7 @@ export const m09: MissionDef = {
       pista1: 'Hay un comando que para el script hasta que pulsas una tecla.',
       pista2: 'Dos líneas: `echo Esperando al operador` y `pause`.',
       solucion: {
-        comandos: ['nano espera.bat'],
+        comandos: ['notepad espera.bat'],
         ficheros: { 'C:\\Scripts\\espera.bat': '@echo off\necho Esperando al operador\npause' },
       },
     },
@@ -147,10 +149,10 @@ export const m09: MissionDef = {
         ruta: 'C:\\Scripts\\roto.bat',
         casos: [{ salidaEsperada: ['Iniciando sistema...', 'Sistema listo'], modo: 'igual' }],
       },
-      pista1: 'Lee con atención el error que aparece al ejecutarlo: Windows no reconoce una de las órdenes. Ábrelo con `nano roto.bat`.',
+      pista1: 'Lee con atención el error que aparece al ejecutarlo: Windows no reconoce una de las órdenes. Ábrelo con `notepad roto.bat`.',
       pista2: 'En la tercera línea, `ehco` está mal escrito: debe ser `echo`.',
       solucion: {
-        comandos: ['roto', 'nano roto.bat'],
+        comandos: ['roto', 'notepad roto.bat'],
         ficheros: { 'C:\\Scripts\\roto.bat': '@echo off\necho Iniciando sistema...\necho Sistema listo' },
       },
     },
@@ -194,7 +196,7 @@ export const m09: MissionDef = {
       pista1: 'Un `.bat` puede llevar cualquier comando que ya conoces, uno por línea. Empieza por `@echo off` y termina con `pause`.',
       pista2: 'Cinco líneas: `@echo off`, `echo === INFORME DEL EQUIPO ===`, `date /t`, `ver`, `pause`.',
       solucion: {
-        comandos: ['nano info.bat', 'info'],
+        comandos: ['notepad info.bat', 'info'],
         ficheros: { 'C:\\Scripts\\info.bat': '@echo off\necho === INFORME DEL EQUIPO ===\ndate /t\nver\npause' },
       },
     },

@@ -21,7 +21,7 @@ export const m10: MissionDef = {
       id: 'm10-t1',
       texto:
         'Un script puede recibir datos al ejecutarlo: lo que escribes detrás de su nombre son sus **parámetros**. Dentro, `%1` es el primero. Crea `param.bat` con:\n```\n@echo off\necho Primer parametro: %1\n```\ny ejecútalo con `param Zion`.',
-      comandoSugerido: 'nano param.bat',
+      comandoSugerido: 'notepad param.bat',
       validador: { t: 'out', contiene: 'Primer parametro: Zion', ambito: 'cualquiera' },
     },
     {
@@ -74,7 +74,7 @@ export const m10: MissionDef = {
       },
       pista1: 'Dentro del script, el primer parámetro se escribe con `%` y un número.',
       pista2: 'Dos líneas: `@echo off` y `echo %1`.',
-      solucion: { comandos: ['nano eco.bat', 'eco Zion'], ficheros: { 'C:\\Fabrica\\eco.bat': '@echo off\necho %1' } },
+      solucion: { comandos: ['notepad eco.bat', 'eco Zion'], ficheros: { 'C:\\Fabrica\\eco.bat': '@echo off\necho %1' } },
     },
     {
       id: 'm10-r2',
@@ -90,7 +90,7 @@ export const m10: MissionDef = {
       },
       pista1: 'Usa `%1` y `%2` en una sola línea de `echo`, pero en otro orden.',
       pista2: 'Dos líneas: `@echo off` y `echo %2 %1`.',
-      solucion: { comandos: ['nano invierte.bat'], ficheros: { 'C:\\Fabrica\\invierte.bat': '@echo off\necho %2 %1' } },
+      solucion: { comandos: ['notepad invierte.bat'], ficheros: { 'C:\\Fabrica\\invierte.bat': '@echo off\necho %2 %1' } },
     },
     {
       id: 'm10-r3',
@@ -112,7 +112,7 @@ export const m10: MissionDef = {
       pista1: 'Primero `set nombre=valor` y luego usa la variable rodeada de `%`.',
       pista2: '`@echo off`, `set nombre=Neo`, `echo Hola, %nombre%`.',
       solucion: {
-        comandos: ['nano saludo.bat'],
+        comandos: ['notepad saludo.bat'],
         ficheros: { 'C:\\Fabrica\\saludo.bat': '@echo off\nset nombre=Neo\necho Hola, %nombre%' },
       },
     },
@@ -131,7 +131,7 @@ export const m10: MissionDef = {
       pista1: 'Para pedir un dato al usuario se usa `set` con un modificador. Lo que va tras el `=` es la pregunta.',
       pista2: '`@echo off`, `set /p nombre=¿Cómo te llamas? `, `echo Encantado, %nombre%`.',
       solucion: {
-        comandos: ['nano pregunta.bat'],
+        comandos: ['notepad pregunta.bat'],
         ficheros: { 'C:\\Fabrica\\pregunta.bat': '@echo off\nset /p nombre=¿Cómo te llamas? \necho Encantado, %nombre%' },
       },
     },
@@ -160,7 +160,7 @@ export const m10: MissionDef = {
       },
       pista1: 'Es un `copy` normal, pero en lugar de nombres fijos usas los parámetros.',
       pista2: '`@echo off` y `copy %1 %2`.',
-      solucion: { comandos: ['nano copia.bat'], ficheros: { 'C:\\Fabrica\\copia.bat': '@echo off\ncopy %1 %2' } },
+      solucion: { comandos: ['notepad copia.bat'], ficheros: { 'C:\\Fabrica\\copia.bat': '@echo off\ncopy %1 %2' } },
     },
     {
       id: 'm10-r6',
@@ -195,7 +195,7 @@ export const m10: MissionDef = {
       pista1: 'Dos órdenes que ya conoces: una crea la carpeta y otra escribe un texto en un fichero con `>`. En las dos usas `%1`.',
       pista2: '`@echo off`, `md %1`, `echo Trabajador: %1 > %1\\ficha.txt`.',
       solucion: {
-        comandos: ['nano alta.bat', 'alta Switch'],
+        comandos: ['notepad alta.bat', 'alta Switch'],
         ficheros: { 'C:\\Fabrica\\alta.bat': '@echo off\nmd %1\necho Trabajador: %1 > %1\\ficha.txt' },
       },
     },
