@@ -143,6 +143,8 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
 
   // Listeners solo con la sesión dentro (GDD 16.4).
   const uid = sesion.t === 'dentro' ? sesion.uid : null;
+  // Solo los alumnos tienen fila en el ranking.
+  const aliasRanking = sesion.t === 'dentro' && sesion.usuario.rol === 'alumno' ? sesion.usuario.alias : null;
   useEffect(() => {
     if (!uid) return;
     const a = srv.escucharConfig(setConfig, alErrorPropio);
@@ -170,9 +172,9 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       if (!uid) return;
       // Se ve al momento; Firestore confirma después con su copia.
       setProgreso(cambio);
-      srv.actualizarProgreso(uid, cambio).catch(alErrorPropio);
+      srv.actualizarProgreso(uid, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch(alErrorPropio);
     },
-    [srv, uid, alErrorPropio],
+    [srv, uid, aliasRanking, alErrorPropio],
   );
   const actualizarMision = useCallback(
     (id: string, cambio: (p: ProgresoMision) => ProgresoMision) => actualizarProgreso(conMision(id, cambio)),

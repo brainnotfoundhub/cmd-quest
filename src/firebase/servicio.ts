@@ -33,18 +33,37 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { MISIONES } from '../content/missions';
-import type { Progreso } from '../game/progreso';
+import { type Progreso, xpTotal } from '../game/progreso';
 import { rangoDe } from '../game/rangos';
 import type { ConfigFirebase } from './config';
 import {
   CONFIG_INICIAL,
   type ConfigGlobal,
   type ProgresoDoc,
+  type Rol,
   type UsuarioDoc,
   emailDe,
   progresoADoc,
   progresoDesdeDoc,
 } from './modelo';
+
+export interface FilaRanking {
+  uid: string;
+  alias: string;
+  xp: number;
+  rango: string;
+  misionesCompletadas: number;
+}
+
+function filaRanking(alias: string, p: Progreso, rango: string) {
+  return {
+    alias,
+    xp: xpTotal(p),
+    rango,
+    misionesCompletadas: Object.values(p.misiones).filter((m) => m.completada).length,
+    actualizadoEn: serverTimestamp(),
+  };
+}
 
 export type ErrorLogin = 'credenciales' | 'red' | 'demasiados' | 'otro';
 
@@ -184,13 +203,76 @@ export class ServicioFirebase {
 
   /** Cambia el progreso de una misión en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
   /** Cambia el progreso en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
-  async actualizarProgreso(uid: string, cambio: (p: Progreso) => Progreso): Promise<void> {
+  /**
+   * `ranking`: alias del alumno para su fila del ranking (GDD 14), que se escribe en la misma
+   * transacción. Los profesores no salen en el ranking.
+   */
+  async actualizarProgreso(uid: string, cambio: (p: Progreso) => Progreso, ranking?: { alias: string }): Promise<void> {
     const ref = doc(this.db, 'progress', uid);
     await runTransaction(this.db, async (tx) => {
       const actual = progresoDesdeDoc((await tx.get(ref)).data() as Partial<ProgresoDoc> | undefined);
       const nuevo = cambio(actual);
-      tx.set(ref, { ...progresoADoc(nuevo, rangoDe(nuevo, numeroDe).id), ultimaActividad: serverTimestamp() });
+      const d = progresoADoc(nuevo, rangoDe(nuevo, numeroDe).id);
+      tx.set(ref, { ...d, ultimaActividad: serverTimestamp() });
+      if (ranking) tx.set(doc(this.db, 'leaderboard', uid), filaRanking(ranking.alias, nuevo, d.rango));
     });
+  }
+
+  /** Ranking en tiempo real (GDD 14). Solo si está activo, o para el profesor. */
+  escucharRanking(cb: (filas: FilaRanking[]) => void, alError: (e: unknown) => void): Unsubscribe {
+    return onSnapshot(
+      collection(this.db, 'leaderboard'),
+      (s) => cb(s.docs.map((d) => ({ uid: d.id, ...(d.data() as Omit<FilaRanking, 'uid'>) }))),
+      alError,
+    );
+  }
+
+  /** Progreso de todos los alumnos (panel del profesor). */
+  async listarProgresos(): Promise<Record<string, { progreso: Progreso; ultimaActividad: number | null }>> {
+    const s = await getDocs(collection(this.db, 'progress'));
+    const r: Record<string, { progreso: Progreso; ultimaActividad: number | null }> = {};
+    for (const d of s.docs) {
+      const datos = d.data() as Partial<ProgresoDoc> & { ultimaActividad?: { toMillis?: () => number } };
+      r[d.id] = { progreso: progresoDesdeDoc(datos), ultimaActividad: datos.ultimaActividad?.toMillis?.() ?? null };
+    }
+    return r;
+  }
+
+  /** Nota oficial e intentos de la Prueba de cada alumno (GDD 12). */
+  async listarExamenes(): Promise<Record<string, { notaOficial: number; intentos: number }>> {
+    const s = await getDocs(collection(this.db, 'exams'));
+    const r: Record<string, { notaOficial: number; intentos: number }> = {};
+    for (const d of s.docs) {
+      const x = d.data() as { notaOficial?: number; intentos?: number };
+      r[d.id] = { notaOficial: Number(x.notaOficial) || 0, intentos: Number(x.intentos) || 0 };
+    }
+    return r;
+  }
+
+  cambiarRol(uid: string, rol: Rol): Promise<void> {
+    return updateDoc(doc(this.db, 'users', uid), { rol });
+  }
+
+  /**
+   * Migrar progreso (GDD 15.3): copia progreso, fila del ranking y Prueba (con sus intentos) de la
+   * cuenta antigua a la nueva y desactiva la antigua. Lo que ya tuviera la nueva se sobrescribe.
+   */
+  async migrarProgreso(viejo: string, nuevo: string, aliasNuevo: string): Promise<void> {
+    const lote = writeBatch(this.db);
+    const progreso = await getDoc(doc(this.db, 'progress', viejo));
+    if (progreso.exists()) {
+      const p = progresoDesdeDoc(progreso.data() as Partial<ProgresoDoc>);
+      const d = progresoADoc(p, rangoDe(p, numeroDe).id);
+      lote.set(doc(this.db, 'progress', nuevo), { ...d, ultimaActividad: serverTimestamp() });
+      lote.set(doc(this.db, 'leaderboard', nuevo), filaRanking(aliasNuevo, p, d.rango));
+      lote.delete(doc(this.db, 'leaderboard', viejo));
+    }
+    const examen = await getDoc(doc(this.db, 'exams', viejo));
+    if (examen.exists()) lote.set(doc(this.db, 'exams', nuevo), examen.data());
+    const intentos = await getDocs(collection(this.db, 'exams', viejo, 'attempts'));
+    for (const a of intentos.docs) lote.set(doc(this.db, 'exams', nuevo, 'attempts', a.id), a.data());
+    lote.update(doc(this.db, 'users', viejo), { activo: false });
+    await lote.commit();
   }
 
   /** Fichas de todos los usuarios (solo profesores). */
@@ -199,8 +281,12 @@ export class ServicioFirebase {
     return s.docs.map((d) => ({ uid: d.id, ...(d.data() as UsuarioDoc) })).sort((a, b) => a.usuario.localeCompare(b.usuario));
   }
 
-  cambiarActivo(uid: string, activo: boolean): Promise<void> {
-    return updateDoc(doc(this.db, 'users', uid), { activo });
+  /** Al desactivar una cuenta, su fila sale del ranking (vuelve con su siguiente avance). */
+  async cambiarActivo(uid: string, activo: boolean): Promise<void> {
+    const lote = writeBatch(this.db);
+    lote.update(doc(this.db, 'users', uid), { activo });
+    if (!activo) lote.delete(doc(this.db, 'leaderboard', uid));
+    await lote.commit();
   }
 
   /**
