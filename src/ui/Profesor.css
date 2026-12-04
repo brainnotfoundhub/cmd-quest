@@ -187,3 +187,8 @@
   align-items: center;
   font-weight: 600;
 }
+
+.profesor__tabla--historial td:first-child {
+  white-space: nowrap;
+  color: var(--texto-suave);
+}

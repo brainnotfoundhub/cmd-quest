@@ -1,0 +1,43 @@
+.prueba__reglas {
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.prueba__niveles {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+}
+
+.prueba__barra {
+  display: block;
+  height: 0.45rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.prueba__barra span {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+}
+
+.prueba__nivel {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--fuente-mono);
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.prueba__finalizar {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--borde);
+}

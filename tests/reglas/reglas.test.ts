@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { arrayUnion, collectionGroup, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 let env: RulesTestEnvironment;
@@ -148,5 +148,49 @@ describe('ranking', () => {
     await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { rankingActivo: true }));
     await assertSucceeds(getDoc(doc(como('ana'), 'leaderboard/ana')));
     await assertFails(getDoc(doc(como('luis'), 'leaderboard/ana')));
+  });
+});
+
+describe('la Prueba', () => {
+  beforeEach(sembrar);
+  const intento = {
+    inicio: 1,
+    fin: null,
+    estado: 'en_curso',
+    tareaActual: '1.1',
+    tareasCompletadas: [],
+    nivelAlcanzado: 0,
+    puntos: 0,
+    nota: 0,
+    historial: [],
+    reinicios: 0,
+  };
+
+  it('el alumno crea y avanza su intento, pero no lo lee', async () => {
+    const ref = doc(como('ana'), 'exams/ana/attempts/i1');
+    await assertSucceeds(setDoc(ref, intento));
+    await assertSucceeds(updateDoc(ref, { tareasCompletadas: ['1.1'], nota: 0.1, historial: arrayUnion({ t: 2, tarea: '1.1', cmd: 'ver', ok: true }) }));
+    await assertFails(getDoc(ref));
+    await assertFails(setDoc(doc(como('ana'), 'exams/luis/attempts/i1'), intento));
+    await assertFails(setDoc(doc(como('ana'), 'exams/ana/attempts/i2'), { ...intento, nota: 11 }));
+    await assertFails(setDoc(doc(como('ana'), 'exams/ana'), { notaOficial: 10 }));
+  });
+
+  it('un intento terminado ya no se puede cambiar', async () => {
+    const ref = doc(como('ana'), 'exams/ana/attempts/i1');
+    await assertSucceeds(setDoc(ref, intento));
+    await assertSucceeds(updateDoc(ref, { estado: 'finalizado', fin: 5 }));
+    await assertFails(updateDoc(ref, { nota: 10 }));
+  });
+
+  it('el profesor lee todos los intentos; un alumno no', async () => {
+    await assertSucceeds(setDoc(doc(como('ana'), 'exams/ana/attempts/i1'), intento));
+    await assertSucceeds(getDocs(collectionGroup(como('prof'), 'attempts')));
+    await assertFails(getDocs(collectionGroup(como('ana'), 'attempts')));
+  });
+
+  it('el progreso guarda la prueba en curso', async () => {
+    const p = { misiones: {}, xpTotal: 0, rango: 'novato', mejorNivelPrueba: 2, pruebaEnCurso: { intento: 'i1', inicio: 1, tareasCompletadas: ['1.1'], reinicios: 0, historial: 1 } };
+    await assertSucceeds(setDoc(doc(como('ana'), 'progress/ana'), p));
   });
 });

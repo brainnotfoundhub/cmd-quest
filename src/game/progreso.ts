@@ -23,12 +23,23 @@ export interface Progreso {
   logros?: Record<string, number>;
   /** Mejor nivel alcanzado en la Prueba (0..5), lo ve el alumno (F8). */
   mejorNivelPrueba?: number;
+  /** Intento de la Prueba sin terminar, para retomarlo en otro PC (GDD 12.1). */
+  pruebaEnCurso?: PruebaEnCurso | null;
+}
+
+export interface PruebaEnCurso {
+  intento: string;
+  inicio: number;
+  tareasCompletadas: string[];
+  reinicios: number;
+  /** Entradas de historial ya guardadas (máximo 500 por intento). */
+  historial: number;
 }
 
 const CLAVE = 'cmdq:local:progreso';
 
 export function progresoVacio(): Progreso {
-  return { version: 1, misiones: {}, logros: {}, mejorNivelPrueba: 0 };
+  return { version: 1, misiones: {}, logros: {}, mejorNivelPrueba: 0, pruebaEnCurso: null };
 }
 
 export function cargarProgreso(almacen: Pick<Storage, 'getItem'> | null = almacenLocal()): Progreso {
