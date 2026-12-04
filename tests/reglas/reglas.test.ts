@@ -1,0 +1,131 @@
+// Reglas de Firestore (GDD 17.2) contra el emulador. Se lanzan con `npm run test:reglas`.
+
+import { readFileSync } from 'node:fs';
+import {
+  type RulesTestEnvironment,
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+
+let env: RulesTestEnvironment;
+
+const ficha = (usuario: string, rol: 'alumno' | 'profesor', extra: Record<string, unknown> = {}) => ({
+  usuario,
+  nombre: 'Nombre',
+  apellidos: 'Apellido',
+  alias: usuario.slice(0, 10),
+  rol,
+  activo: true,
+  ...extra,
+});
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-cmdquest',
+    firestore: { rules: readFileSync('firebase/firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+  });
+});
+
+afterAll(async () => {
+  await env?.cleanup();
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+});
+
+/** Base de datos puesta en marcha: profesor inicial, un alumno activo y uno inactivo. */
+async function sembrar() {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'users/prof'), ficha('prof.marta', 'profesor', { esInicial: true }));
+    await setDoc(doc(db, 'users/ana'), ficha('ana.garcia', 'alumno'));
+    await setDoc(doc(db, 'users/luis'), ficha('luis.perez', 'alumno', { activo: false }));
+    await setDoc(doc(db, 'config/global'), { desbloqueadoHasta: 1, rankingActivo: false });
+    await setDoc(doc(db, 'progress/ana'), { misiones: {}, xpTotal: 0, rango: 'novato' });
+  });
+}
+
+const como = (uid: string) => env.authenticatedContext(uid).firestore();
+
+describe('arranque', () => {
+  it('con la base vacía, la primera cuenta se hace profesor inicial y crea config/global', async () => {
+    const db = como('nuevo');
+    const lote = writeBatch(db);
+    lote.set(doc(db, 'users/nuevo'), ficha('prof.rodrigo', 'profesor', { esInicial: true }));
+    lote.set(doc(db, 'config/global'), { desbloqueadoHasta: 1, rankingActivo: false });
+    await assertSucceeds(lote.commit());
+  });
+
+  it('una vez puesta en marcha, nadie más puede hacerse profesor', async () => {
+    await sembrar();
+    const db = como('intruso');
+    await assertFails(setDoc(doc(db, 'users/intruso'), ficha('intruso', 'profesor', { esInicial: true })));
+  });
+
+  it('el arranque no vale sin crear config/global a la vez, ni como alumno', async () => {
+    const db = como('nuevo');
+    await assertFails(setDoc(doc(db, 'users/nuevo'), ficha('prof.rodrigo', 'profesor', { esInicial: true })));
+    const lote = writeBatch(db);
+    lote.set(doc(db, 'users/nuevo'), ficha('prof.rodrigo', 'alumno', { esInicial: true }));
+    lote.set(doc(db, 'config/global'), { desbloqueadoHasta: 13, rankingActivo: false });
+    await assertFails(lote.commit());
+  });
+});
+
+describe('usuarios', () => {
+  beforeEach(sembrar);
+
+  it('cada alumno lee su ficha y no la de otros', async () => {
+    await assertSucceeds(getDoc(doc(como('ana'), 'users/ana')));
+    await assertFails(getDoc(doc(como('ana'), 'users/prof')));
+  });
+
+  it('una cuenta inactiva no lee ni su propia ficha (GDD 15.4)', async () => {
+    await assertFails(getDoc(doc(como('luis'), 'users/luis')));
+    await assertFails(getDoc(doc(como('luis'), 'progress/luis')));
+  });
+
+  it('un alumno no puede cambiarse el rol ni crear cuentas', async () => {
+    await assertFails(updateDoc(doc(como('ana'), 'users/ana'), { rol: 'profesor' }));
+    await assertFails(setDoc(doc(como('ana'), 'users/otro'), ficha('otro.alumno', 'alumno')));
+  });
+
+  it('el profesor crea y desactiva alumnos; el usuario debe ser válido', async () => {
+    const db = como('prof');
+    await assertSucceeds(setDoc(doc(db, 'users/nuevo'), ficha('nuevo.alumno', 'alumno')));
+    await assertSucceeds(updateDoc(doc(db, 'users/ana'), { activo: false }));
+    await assertFails(setDoc(doc(db, 'users/malo'), ficha('Mal Usuario', 'alumno')));
+  });
+
+  it('el profesor inicial no se puede desactivar', async () => {
+    await assertFails(updateDoc(doc(como('prof'), 'users/prof'), { activo: false }));
+  });
+});
+
+describe('config y progreso', () => {
+  beforeEach(sembrar);
+
+  it('solo el profesor desbloquea misiones, y dentro de 0..13', async () => {
+    await assertSucceeds(getDoc(doc(como('ana'), 'config/global')));
+    await assertFails(updateDoc(doc(como('ana'), 'config/global'), { desbloqueadoHasta: 12 }));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { desbloqueadoHasta: 3 }));
+    await assertFails(updateDoc(doc(como('prof'), 'config/global'), { desbloqueadoHasta: 14 }));
+  });
+
+  it('cada alumno escribe su progreso; no el de otros', async () => {
+    const p = { misiones: { m01: { completada: true } }, xpTotal: 85, rango: 'novato' };
+    await assertSucceeds(setDoc(doc(como('ana'), 'progress/ana'), p));
+    await assertFails(setDoc(doc(como('ana'), 'progress/luis'), p));
+    await assertFails(setDoc(doc(como('luis'), 'progress/luis'), p));
+    await assertSucceeds(getDoc(doc(como('prof'), 'progress/ana')));
+    await assertFails(setDoc(doc(como('ana'), 'progress/ana'), { ...p, trampa: 1 }));
+  });
+
+  it('un alumno no lee los exámenes (no ve su nota)', async () => {
+    await assertFails(getDoc(doc(como('ana'), 'exams/ana')));
+  });
+});

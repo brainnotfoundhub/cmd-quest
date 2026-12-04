@@ -1,0 +1,89 @@
+// Documentos de Firestore (GDD 17.1) y su conversión al modelo del juego. Sin dependencias
+// de Firebase para poder probarlo sin red.
+
+import { EMAIL_DOMAIN } from '../config';
+import type { Progreso, ProgresoMision } from '../game/progreso';
+
+export type Rol = 'alumno' | 'profesor';
+
+export interface UsuarioDoc {
+  usuario: string;
+  nombre: string;
+  apellidos: string;
+  alias: string;
+  rol: Rol;
+  activo: boolean;
+  esInicial?: boolean;
+}
+
+export interface ConfigGlobal {
+  desbloqueadoHasta: number;
+  rankingActivo: boolean;
+}
+
+export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false };
+
+interface RetoDoc {
+  xp: number;
+  errores: number;
+  pistas: number;
+}
+
+interface MisionDoc {
+  tutorialHecho: boolean;
+  retos: Record<string, RetoDoc>;
+  completada: boolean;
+  estrellas: number;
+  erroresTotales: number;
+  pistasTotales: number;
+}
+
+export interface ProgresoDoc {
+  misiones: Record<string, MisionDoc>;
+  xpTotal: number;
+  rango: string;
+}
+
+/** `usuario` válido: minúsculas, dígitos, `.`, `_` y `-`; de 3 a 20 caracteres (GDD 3). */
+export const PATRON_USUARIO = /^[a-z0-9._-]{3,20}$/;
+
+/** Email interno de Firebase Auth: el alumno nunca lo ve. */
+export function emailDe(usuario: string): string {
+  return `${usuario.trim().toLowerCase()}@${EMAIL_DOMAIN}`;
+}
+
+/** Alias por defecto: nombre + inicial del apellido (GDD 15.1), de 2 a 16 caracteres. */
+export function aliasPorDefecto(nombre: string, apellidos: string): string {
+  const a = (nombre.trim() + (apellidos.trim()[0] ?? '')).replace(/\s+/g, '');
+  return a.slice(0, 16).padEnd(2, '_');
+}
+
+const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
+
+export function progresoDesdeDoc(d: Partial<ProgresoDoc> | undefined): Progreso {
+  const misiones: Progreso['misiones'] = {};
+  for (const [id, m] of Object.entries(d?.misiones ?? {})) {
+    const retos: ProgresoMision['retos'] = {};
+    for (const [rid, r] of Object.entries(m?.retos ?? {})) retos[rid] = { xp: num(r?.xp), fallos: num(r?.errores), pistas: num(r?.pistas) };
+    misiones[id] = { tutorialHecho: m?.tutorialHecho === true, retos, completada: m?.completada === true, estrellas: num(m?.estrellas) };
+  }
+  return { version: 1, misiones };
+}
+
+export function progresoADoc(p: Progreso, rango: string): ProgresoDoc {
+  const misiones: Record<string, MisionDoc> = {};
+  let xpTotal = 0;
+  for (const [id, m] of Object.entries(p.misiones)) {
+    const retos: Record<string, RetoDoc> = {};
+    let erroresTotales = 0;
+    let pistasTotales = 0;
+    for (const [rid, r] of Object.entries(m.retos)) {
+      retos[rid] = { xp: r.xp, errores: r.fallos, pistas: r.pistas };
+      xpTotal += r.xp;
+      erroresTotales += r.fallos;
+      pistasTotales += r.pistas;
+    }
+    misiones[id] = { tutorialHecho: m.tutorialHecho, retos, completada: m.completada, estrellas: m.estrellas, erroresTotales, pistasTotales };
+  }
+  return { misiones, xpTotal, rango };
+}
