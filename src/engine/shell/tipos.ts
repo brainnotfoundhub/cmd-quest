@@ -12,6 +12,15 @@ export interface Escritor {
 }
 
 /** Lo que recibe cada orden interna. */
+/**
+ * Algo que pasó durante una línea y que interesa al juego (logros, GDD 5.4):
+ * un .bat lanzado desde la consola, una respuesta a `¿Está seguro (S/N)?` o un Ctrl+C que termina un .bat.
+ */
+export type HechoLinea =
+  | { t: 'script'; ruta: string }
+  | { t: 'confirmacion'; orden: string; si: boolean }
+  | { t: 'interrupcion' };
+
 export interface ContextoOrden {
   /** Nombre tal como lo escribió el alumno (`CD`, `chdir`…). */
   nombre: string;
@@ -36,6 +45,8 @@ export interface ContextoOrden {
    * `null` si no hay más entrada. La UI se encarga de mostrar lo que teclea el alumno.
    */
   preguntar(texto: string): Promise<string | null>;
+  /** Anota un hecho de la línea para el juego. */
+  anotar(h: HechoLinea): void;
   /** Espera simulada (p. ej. `systeminfo`). En los tests no espera. */
   esperar(ms: number): Promise<void>;
   senal?: AbortSignal;

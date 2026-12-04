@@ -6,9 +6,11 @@ import { Link } from 'react-router';
 import { APP_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import { type Acceso, misionAccesible } from '../game/acceso';
-import { progresoDe, rango, xpTotal } from '../game/progreso';
+import { progresoDe, xpTotal } from '../game/progreso';
+import { rangoDe } from '../game/rangos';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
+import { Insignia } from './Insignia';
 import './Hub.css';
 
 const CLAVE_TODAS = 'cmdq:local:todasAbiertas';
@@ -42,7 +44,10 @@ export function Hub() {
           )}
           <div>
             <dt>Rango</dt>
-            <dd>{rango(progreso, numeroDe)}</dd>
+            <dd className="hub__rango">
+              <Insignia rango={rangoDe(progreso, numeroDe)} tamano={20} />
+              {rangoDe(progreso, numeroDe).nombre}
+            </dd>
           </div>
           <div>
             <dt>XP</dt>
@@ -55,6 +60,9 @@ export function Hub() {
               Panel del profesor
             </Link>
           )}
+          <Link to="/perfil" className="boton boton--secundario">
+            Perfil
+          </Link>
           <Link to="/laboratorio" className="boton boton--secundario">
             Laboratorio
           </Link>

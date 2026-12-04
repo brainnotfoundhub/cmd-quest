@@ -1,0 +1,72 @@
+.avisos {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  z-index: 50;
+  max-width: 20rem;
+}
+
+.aviso {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--acento);
+  border-radius: var(--radio);
+  padding: 0.7rem 2rem 0.7rem 0.9rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+  animation: aviso-entra var(--transicion) ease-out;
+}
+
+.aviso p {
+  margin: 0;
+}
+
+.aviso__titulo {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.aviso__nombre {
+  color: var(--acento);
+  font-family: var(--fuente-mono);
+  font-weight: 700;
+}
+
+.aviso__texto {
+  font-size: 0.85rem;
+}
+
+.aviso__cerrar {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.4rem;
+  background: none;
+  border: 0;
+  color: var(--texto-suave);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso {
+    animation: none;
+  }
+}
+
+.insignia {
+  color: var(--acento);
+  flex: none;
+}
+
+.insignia--apagada {
+  color: var(--borde);
+}

@@ -34,6 +34,7 @@ export const m11: MissionDef = {
       texto:
         'Para comparar textos se usa **doble igual** `==`. Pon siempre comillas a los dos lados: si la variable está vacía, `if %1==` da error de sintaxis, pero `if "%1"==""` funciona. Crea `vacio.bat` con:\n```\n@echo off\nif "%1"=="" echo Falta el parametro\n```\ny ejecútalo **sin** parámetros: `vacio`.',
       comandoSugerido: 'notepad vacio.bat',
+      solucion: { comandos: ["notepad vacio.bat", "vacio"], ficheros: { "C:\\Scripts\\vacio.bat": "@echo off\nif \"%1\"==\"\" echo Falta el parametro\n" } },
       validador: { t: 'out', contiene: 'Falta el parametro', ambito: 'ultimo' },
     },
     {
@@ -41,6 +42,7 @@ export const m11: MissionDef = {
       texto:
         'Los nombres de comandos y ficheros no distinguen mayúsculas, pero `==` **sí**: `"SI"=="si"` es falso. Con `if /i` se ignoran las mayúsculas. Prueba en la consola `set r=SI` y después `if /i "%r%"=="si" echo Coincide`.',
       comandoSugerido: 'if /i "%r%"=="si" echo Coincide',
+      solucion: { comandos: ["set r=SI", "if /i \"%r%\"==\"si\" echo Coincide"] },
       validador: { t: 'out', contiene: 'Coincide', ambito: 'ultimo' },
     },
     {
@@ -48,6 +50,7 @@ export const m11: MissionDef = {
       texto:
         '`goto etiqueta` salta a la línea `:etiqueta` (con dos puntos al definirla, **sin** ellos en el `goto`). Crea `salta.bat` con:\n```\n@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n```\ny ejecútalo.\n\n**Bonus:** un `goto` que vuelve hacia arriba (`:inicio` … `goto inicio`) crea un bucle infinito. Si lo pruebas, páralo con Ctrl+C.',
       comandoSugerido: 'notepad salta.bat',
+      solucion: { comandos: ["notepad salta.bat", "salta"], ficheros: { "C:\\Scripts\\salta.bat": "@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n" } },
       validador: {
         t: 'all',
         items: [

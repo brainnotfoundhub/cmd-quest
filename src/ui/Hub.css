@@ -126,3 +126,9 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.hub__rango {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

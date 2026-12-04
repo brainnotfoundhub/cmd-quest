@@ -27,6 +27,7 @@ export const m09: MissionDef = {
       texto:
         'Un fichero `.bat` es un fichero de texto con comandos, uno por línea. Hay varias formas de crearlo: con el Bloc de notas (`notepad`), con `copy con` o con redirecciones (`echo ... >> fichero`, misión 8). Empieza por la más rápida: escribe `copy con hola.bat`, pulsa Enter, escribe la línea `echo Hola Matrix` y Enter, y termina con **Ctrl+Z** y **Enter**. Verás `1 archivo(s) copiado(s).`',
       comandoSugerido: 'copy con hola.bat',
+      solucion: { comandos: ["copy con hola.bat"], ficheros: { "C:\\Scripts\\hola.bat": "echo Hola Matrix\n" } },
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`(^|\n)\s*echo\s+Hola Matrix\s*(\n|$)` }] },
     },
     {
@@ -47,6 +48,7 @@ export const m09: MissionDef = {
       texto:
         'Con `copy con` no puedes volver a una línea ya escrita, así que para corregir o para scripts largos se usa un editor: `notepad hola.bat` abre el Bloc de notas del aula. Para que no se vean los comandos, añade **al principio** la línea `@echo off` (`echo off` apaga el eco; la `@` oculta esa misma línea). Guarda con **Ctrl+S**, cierra con **Esc** y vuelve a ejecutar `hola`.',
       comandoSugerido: 'notepad hola.bat',
+      solucion: { comandos: ["notepad hola.bat", "hola"], ficheros: { "C:\\Scripts\\hola.bat": "@echo off\necho Hola Matrix\n" } },
       validador: {
         t: 'seq',
         items: [
@@ -66,6 +68,7 @@ export const m09: MissionDef = {
       texto:
         'Si un script se queda esperando o no acaba, **Ctrl+C** lo interrumpe y CMD pregunta `¿Desea terminar el trabajo por lotes (S/N)?`. Ejecuta `pausa`, pulsa Ctrl+C cuando se pare y responde `S`.',
       comandoSugerido: 'pausa',
+      solucion: { comandos: ["pausa"], respuestas: ["^C", "S"] },
       validador: { t: 'out', contiene: '¿Desea terminar el trabajo por lotes (S/N)?', ambito: 'cualquiera' },
     },
     {

@@ -37,6 +37,7 @@ export const m03: MissionDef = {
       texto:
         '`rd` (remove directory) borra una carpeta **vacía**. Borra `Prueba` con `rd Prueba`. Después intenta `rd a`: verás `El directorio no está vacío.`, porque `a` tiene cosas dentro.',
       comandoSugerido: 'rd Prueba',
+      solucion: { comandos: ["rd Prueba", "rd a"] },
       validador: {
         t: 'seq',
         items: [
@@ -50,6 +51,7 @@ export const m03: MissionDef = {
       texto:
         'Para borrar una carpeta **con todo lo que tiene dentro** usa `rd /s a`. CMD te pregunta `¿Está seguro (S/N)?`: responde `S`. Con `rd /s /q` no pregunta, así que úsalo con mucho cuidado: no hay papelera.',
       comandoSugerido: 'rd /s a',
+      solucion: { comandos: ["rd /s a"], respuestas: ["S"] },
       validador: { t: 'fs', asserts: [{ noExiste: 'C:\\Taller\\a' }] },
     },
     {

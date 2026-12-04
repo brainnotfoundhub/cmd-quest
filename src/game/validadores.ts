@@ -62,9 +62,9 @@ export async function validar(v: Validator, ctx: Contexto): Promise<ResultadoVal
     let desde = 0;
     let roto = false;
     for (const item of v.items) {
-      const m = roto ? -1 : await momento(item, ctx, desde);
+      const m = roto ? -1 : await momento(item, ctx, esEstado(item) ? 0 : desde);
       if (m < 0) roto = true;
-      else desde = m + 1;
+      else if (!esEstado(item)) desde = m + 1;
       objetivos.push({ ok: m >= 0 });
     }
     return { ok: !roto, objetivos };
@@ -127,13 +127,23 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
       let d = desde;
       let m = -1;
       for (const item of v.items) {
-        m = await momento(item, { ...ctx }, d);
-        if (m < 0) return -1;
-        d = m + 1;
+        const estado = esEstado(item);
+        const mi = await momento(item, ctx, estado ? 0 : d);
+        if (mi < 0) return -1;
+        m = Math.max(m, mi);
+        if (!estado) d = mi + 1;
       }
       return m;
     }
   }
+}
+
+/**
+ * Validadores de estado (`fs`, `script`): miran cómo está el disco ahora, no el historial.
+ * En un `seq` no ocupan posición: si no, un `out` posterior nunca podría ir "después".
+ */
+function esEstado(v: Validator): boolean {
+  return v.t === 'fs' || v.t === 'script';
 }
 
 function mismaRuta(a: string, b: string): boolean {

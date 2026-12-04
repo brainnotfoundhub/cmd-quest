@@ -1,11 +1,12 @@
 // Datos del alumno para toda la interfaz: sesión, progreso y misión desbloqueada.
 // Con Firebase configurado (F5) vienen de Firestore; sin configurar, del navegador (modo local).
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CONFIG_FIREBASE } from '../firebase/config';
 import type { ConfigGlobal } from '../firebase/modelo';
 import { ServicioFirebase, esPermisoDenegado } from '../firebase/servicio';
-import { Contexto, type Datos, type EstadoSesion } from './contexto';
+import { logro } from '../game/logros';
+import { type AvisoLogro, Contexto, type Datos, type EstadoSesion } from './contexto';
 import { type Progreso, type ProgresoMision, cargarProgreso, guardarProgreso, progresoDe, progresoVacio } from '../game/progreso';
 
 let servicioUnico: ServicioFirebase | null = null;
@@ -20,21 +21,65 @@ export function ProveedorDatos({ children }: { children: ReactNode }) {
   return srv ? <ProveedorFirebase srv={srv}>{children}</ProveedorFirebase> : <ProveedorLocal>{children}</ProveedorLocal>;
 }
 
+/** Cambia una misión dentro del progreso. */
+function conMision(id: string, cambio: (p: ProgresoMision) => ProgresoMision) {
+  return (p: Progreso): Progreso => ({ ...p, misiones: { ...p.misiones, [id]: cambio(progresoDe(p, id)) } });
+}
+
+/** Logros: se apuntan en el progreso y se anuncian con un aviso (GDD 5.4). */
+function useLogros(progreso: Progreso, actualizarProgreso: (cambio: (p: Progreso) => Progreso) => void) {
+  const actual = useRef(progreso);
+  useLayoutEffect(() => {
+    actual.current = progreso;
+  });
+  const [avisos, setAvisos] = useState<AvisoLogro[]>([]);
+  const siguiente = useRef(1);
+  const ganarLogros = useCallback(
+    (ids: readonly string[]) => {
+      const nuevos = [...new Set(ids)].filter((id) => !actual.current.logros?.[id] && logro(id));
+      if (!nuevos.length) return [];
+      const ahora = Date.now();
+      // Se marca ya para no anunciarlo dos veces antes de que llegue el progreso nuevo.
+      actual.current = { ...actual.current, logros: { ...actual.current.logros, ...Object.fromEntries(nuevos.map((id) => [id, ahora])) } };
+      actualizarProgreso((p) => {
+        const logros = { ...p.logros };
+        for (const id of nuevos) logros[id] ??= ahora;
+        return { ...p, logros };
+      });
+      setAvisos((a) => [...a, ...nuevos.map((id) => ({ clave: siguiente.current++, logro: logro(id)! }))]);
+      return nuevos;
+    },
+    [actualizarProgreso],
+  );
+  const quitarAviso = useCallback((clave: number) => setAvisos((a) => a.filter((x) => x.clave !== clave)), []);
+  return { ganarLogros, avisos, quitarAviso };
+}
+
 function ProveedorLocal({ children }: { children: ReactNode }) {
   const [progreso, setProgreso] = useState<Progreso>(cargarProgreso);
-  const actualizarMision = useCallback((id: string, cambio: (p: ProgresoMision) => ProgresoMision) => {
+  const actualizarProgreso = useCallback((cambio: (p: Progreso) => Progreso) => {
     setProgreso((anterior) => {
-      const nuevo: Progreso = { ...anterior, misiones: { ...anterior.misiones, [id]: cambio(progresoDe(anterior, id)) } };
+      const nuevo = cambio(anterior);
       guardarProgreso(nuevo);
       return nuevo;
     });
   }, []);
+  const actualizarMision = useCallback(
+    (id: string, cambio: (p: ProgresoMision) => ProgresoMision) => actualizarProgreso(conMision(id, cambio)),
+    [actualizarProgreso],
+  );
+  const { ganarLogros, avisos, quitarAviso } = useLogros(progreso, actualizarProgreso);
   const valor = useMemo<Datos>(
     () => ({
       sesion: { t: 'local' },
       progreso,
       config: null,
       actualizarMision,
+      actualizarProgreso,
+      ganarLogros,
+      avisos,
+      quitarAviso,
+      claveLocal: 'local',
       borrarProgresoLocal: () => {
         const vacio = progresoVacio();
         guardarProgreso(vacio);
@@ -43,7 +88,7 @@ function ProveedorLocal({ children }: { children: ReactNode }) {
       servicio: null,
       recargar: () => {},
     }),
-    [progreso, actualizarMision],
+    [progreso, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
@@ -120,15 +165,20 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     };
   }, [srv, uid, alErrorPropio]);
 
-  const actualizarMision = useCallback(
-    (id: string, cambio: (p: ProgresoMision) => ProgresoMision) => {
+  const actualizarProgreso = useCallback(
+    (cambio: (p: Progreso) => Progreso) => {
       if (!uid) return;
       // Se ve al momento; Firestore confirma después con su copia.
-      setProgreso((p) => ({ ...p, misiones: { ...p.misiones, [id]: cambio(progresoDe(p, id)) } }));
-      srv.actualizarMision(uid, id, cambio).catch(alErrorPropio);
+      setProgreso(cambio);
+      srv.actualizarProgreso(uid, cambio).catch(alErrorPropio);
     },
     [srv, uid, alErrorPropio],
   );
+  const actualizarMision = useCallback(
+    (id: string, cambio: (p: ProgresoMision) => ProgresoMision) => actualizarProgreso(conMision(id, cambio)),
+    [actualizarProgreso],
+  );
+  const { ganarLogros, avisos, quitarAviso } = useLogros(progreso, actualizarProgreso);
 
   const valor = useMemo<Datos>(
     () => ({
@@ -136,11 +186,16 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       progreso,
       config: config ?? { desbloqueadoHasta: 0, rankingActivo: false },
       actualizarMision,
+      actualizarProgreso,
+      ganarLogros,
+      avisos,
+      quitarAviso,
+      claveLocal: uid ?? 'fuera',
       borrarProgresoLocal: () => {},
       servicio: srv,
       recargar: () => setVuelta((v) => v + 1),
     }),
-    [sesion, progreso, config, actualizarMision, srv],
+    [sesion, progreso, config, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso, uid, srv],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

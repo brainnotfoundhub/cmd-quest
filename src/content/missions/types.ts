@@ -56,7 +56,7 @@ export interface CasoScript {
 export interface Solucion {
   comandos?: string[];                   // órdenes en la consola, en orden
   ficheros?: { [ruta: string]: string }; // ficheros .bat que el alumno escribe con notepad o copy con
-  respuestas?: string[];                 // respuestas a preguntas (S/N, F/D, Yes/No/All)
+  respuestas?: string[];                 // respuestas a preguntas (S/N, F/D, Yes/No/All); '^C' = pulsar Ctrl+C
 }
 
 export interface TutorialStep {
@@ -65,6 +65,7 @@ export interface TutorialStep {
   informativo?: boolean;
   comandoSugerido?: string;
   validador?: Validator;
+  solucion?: Solucion;                   // [Ampliación] órdenes del paso cuando no basta con comandoSugerido (pruebas)
 }
 
 export interface ChallengeDef {

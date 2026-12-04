@@ -34,6 +34,7 @@ export const m08: MissionDef = {
       texto:
         '`>` manda la salida de un comando a un fichero en vez de a la pantalla. Escribe `echo Hola > saludo.txt` y luego `type saludo.txt`.',
       comandoSugerido: 'echo Hola > saludo.txt',
+      solucion: { comandos: ["echo Hola > saludo.txt", "type saludo.txt"] },
       validador: {
         t: 'seq',
         items: [
@@ -60,6 +61,7 @@ export const m08: MissionDef = {
       texto:
         '`<` hace lo contrario: el comando **lee** de un fichero. `sort < nombres.txt` muestra los nombres ordenados. Para ficheros largos usa `more largo.txt` (Espacio avanza una página, Enter una línea, `q` sale). Prueba los dos.',
       comandoSugerido: 'sort < nombres.txt',
+      solucion: { comandos: ["sort < nombres.txt", "more largo.txt"], respuestas: ["q"] },
       validador: {
         t: 'all',
         items: [
@@ -73,6 +75,7 @@ export const m08: MissionDef = {
       texto:
         '`find "texto" fichero` muestra solo las líneas que contienen ese texto (distingue mayúsculas; con `/i` no). La tubería `|` pasa la salida de un comando a otro: `systeminfo | find "Windows"`. Y `> nul` tira la salida a la basura. Prueba `find /i "madrid" agenda.txt` y `systeminfo | find "Windows"`.',
       comandoSugerido: 'systeminfo | find "Windows"',
+      solucion: { comandos: ["find /i \"madrid\" agenda.txt", "systeminfo | find \"Windows\""] },
       validador: {
         t: 'all',
         items: [

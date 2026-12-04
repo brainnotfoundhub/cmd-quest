@@ -51,6 +51,7 @@ export const m06: MissionDef = {
       texto:
         'Ahora quítale el oculto y ponle solo lectura: `attrib -h +r prueba.txt`. Después intenta `del prueba.txt`: verás `Acceso denegado.` porque `del` no borra ficheros de solo lectura.',
       comandoSugerido: 'attrib -h +r prueba.txt',
+      solucion: { comandos: ["attrib -h +r prueba.txt", "del prueba.txt"] },
       validador: {
         t: 'seq',
         items: [
@@ -64,6 +65,7 @@ export const m06: MissionDef = {
       texto:
         'Para borrarlo, primero quítale la protección: `attrib -r prueba.txt` y luego `del prueba.txt`. Con un virus harás lo mismo, pero quitando también `S` y `H` (`attrib -r -h -s`).',
       comandoSugerido: 'attrib -r prueba.txt',
+      solucion: { comandos: ["attrib -r prueba.txt", "del prueba.txt"] },
       validador: { t: 'fs', asserts: [{ noExiste: 'E:\\prueba.txt' }] },
     },
   ],

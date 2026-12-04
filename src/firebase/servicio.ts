@@ -4,14 +4,17 @@ import { type FirebaseApp, deleteApp, initializeApp } from 'firebase/app';
 import {
   type Auth,
   type User,
+  EmailAuthProvider,
   browserLocalPersistence,
   connectAuthEmulator,
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
+  updatePassword,
 } from 'firebase/auth';
 import {
   type Firestore,
@@ -30,7 +33,8 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { MISIONES } from '../content/missions';
-import { type Progreso, type ProgresoMision, progresoDe, rango } from '../game/progreso';
+import type { Progreso } from '../game/progreso';
+import { rangoDe } from '../game/rangos';
 import type { ConfigFirebase } from './config';
 import {
   CONFIG_INICIAL,
@@ -51,13 +55,6 @@ export function esPermisoDenegado(e: unknown): boolean {
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 
-/** Rango guardado en Firestore: en minúsculas y sin tildes (`oraculo`). */
-function rangoId(p: Progreso): string {
-  return rango(p, numeroDe)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
-}
 
 export class ServicioFirebase {
   readonly app: FirebaseApp;
@@ -90,6 +87,28 @@ export class ServicioFirebase {
       if (/invalid-credential|wrong-password|user-not-found|invalid-email|user-disabled/.test(code)) return 'credenciales';
       if (/too-many-requests/.test(code)) return 'demasiados';
       if (/network/.test(code)) return 'red';
+      console.error(e);
+      return 'otro';
+    }
+  }
+
+  /** Cambio de contraseña desde el Perfil (GDD 19.4). Pide la actual para volver a autenticar. */
+  async cambiarContrasena(actual: string, nueva: string): Promise<'ok' | 'actual' | 'debil' | 'otro'> {
+    const u = this.auth.currentUser;
+    if (!u?.email) return 'otro';
+    try {
+      await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, actual));
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? '';
+      if (/invalid-credential|wrong-password/.test(code)) return 'actual';
+      console.error(e);
+      return 'otro';
+    }
+    try {
+      await updatePassword(u, nueva);
+      return 'ok';
+    } catch (e) {
+      if (/weak-password/.test((e as { code?: string }).code ?? '')) return 'debil';
       console.error(e);
       return 'otro';
     }
@@ -164,12 +183,13 @@ export class ServicioFirebase {
   }
 
   /** Cambia el progreso de una misión en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
-  async actualizarMision(uid: string, id: string, cambio: (p: ProgresoMision) => ProgresoMision): Promise<void> {
+  /** Cambia el progreso en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
+  async actualizarProgreso(uid: string, cambio: (p: Progreso) => Progreso): Promise<void> {
     const ref = doc(this.db, 'progress', uid);
     await runTransaction(this.db, async (tx) => {
       const actual = progresoDesdeDoc((await tx.get(ref)).data() as Partial<ProgresoDoc> | undefined);
-      const nuevo: Progreso = { ...actual, misiones: { ...actual.misiones, [id]: cambio(progresoDe(actual, id)) } };
-      tx.set(ref, { ...progresoADoc(nuevo, rangoId(nuevo)), ultimaActividad: serverTimestamp() });
+      const nuevo = cambio(actual);
+      tx.set(ref, { ...progresoADoc(nuevo, rangoDe(nuevo, numeroDe).id), ultimaActividad: serverTimestamp() });
     });
   }
 

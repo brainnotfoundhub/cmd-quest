@@ -4,7 +4,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Shell, Vfs } from '../engine';
+import { guardarContadores, leerContadores, logrosDeOrden } from '../game/logros';
 import { Chuleta } from './Chuleta';
+import { useDatos } from './contexto';
+import type { OrdenEjecutada } from './terminal/consola';
 import { Terminal } from './terminal/Terminal';
 import './Mision.css';
 
@@ -29,6 +32,19 @@ function crearLaboratorio(): Shell {
 export function Laboratorio() {
   const [shell, setShell] = useState(crearLaboratorio);
   const [chuleta, setChuleta] = useState(false);
+  const { claveLocal, ganarLogros } = useDatos();
+  // En el Laboratorio todo lo que se ejecuta es propio; las órdenes cuentan para Explorador.
+  const alEjecutar = (o: OrdenEjecutada) => {
+    const c = leerContadores(claveLocal);
+    const ordenes = o.linea.trim() ? c.laboratorio + 1 : c.laboratorio;
+    guardarContadores(claveLocal, { ...c, laboratorio: ordenes });
+    ganarLogros(
+      logrosDeOrden(
+        { linea: o.linea, codigos: o.resultado.codigos, hechos: o.resultado.hechos },
+        { laboratorio: { ordenes }, scriptPropio: () => true },
+      ),
+    );
+  };
   return (
     <div className="mision">
       <header className="mision__barra">
@@ -48,7 +64,7 @@ export function Laboratorio() {
       </header>
       <div className="mision__cuerpo mision__cuerpo--solo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} />
+          <Terminal shell={shell} alEjecutar={alEjecutar} />
         </section>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}

@@ -239,7 +239,7 @@ export class Consola {
     } catch (e) {
       console.error(e);
       salida.escribir('[Aula] Error interno del simulador. Avisa al profesor.\n', 'aula');
-      resultado = { codigos: [], limpiar: false, salir: false };
+      resultado = { codigos: [], limpiar: false, salir: false, hechos: [] };
     }
     if (generacion !== this.generacion) return;
     if (resultado.limpiar) this.limpiar();
