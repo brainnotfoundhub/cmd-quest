@@ -56,3 +56,23 @@
   color: var(--texto-suave);
   font-size: 0.85rem;
 }
+
+.codigo-cayendo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.acceso__caja {
+  position: relative;
+  z-index: 1;
+}
+
+.acceso__form .acceso__casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}

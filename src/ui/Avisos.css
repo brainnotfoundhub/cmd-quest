@@ -70,3 +70,17 @@
 .insignia--apagada {
   color: var(--borde);
 }
+
+.aviso-conexion {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: var(--aviso);
+  color: #1a1400;
+  font-weight: 600;
+  border-radius: 0 0 var(--radio) var(--radio);
+}

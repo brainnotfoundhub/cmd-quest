@@ -19,11 +19,13 @@ import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
 import './Mision.css';
 import './Prueba.css';
+import { useTitulo } from './titulo';
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 
 export function PantallaPrueba() {
   const { sesion, config, progreso } = useDatos();
+  useTitulo('La Prueba');
   const profesor = sesion.t === 'dentro' && sesion.usuario.rol === 'profesor';
   const local = sesion.t === 'local';
   const todasLocal = local && localStorage.getItem('cmdq:local:todasAbiertas') === '1';

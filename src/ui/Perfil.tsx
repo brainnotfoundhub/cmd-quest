@@ -10,12 +10,14 @@ import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
 import { guardarPreferencias, leerPreferencias } from './preferencias';
 import './Perfil.css';
+import { useTitulo } from './titulo';
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function Perfil() {
   const { sesion, progreso, claveLocal, servicio } = useDatos();
+  useTitulo('Perfil');
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const actual = rangoDe(progreso, numeroDe);
   const [prefs, setPrefs] = useState(() => leerPreferencias(claveLocal));
