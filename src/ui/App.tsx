@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { Puerta } from './Acceso';
 import { Avisos } from './Avisos';
+import { AvisoConexion } from './Conexion';
 import { ProveedorDatos } from './datos';
 import { Hub } from './Hub';
 
@@ -29,6 +30,7 @@ export function App() {
           </Routes>
         </Suspense>
         <Avisos />
+        <AvisoConexion />
       </Puerta>
     </ProveedorDatos>
   );

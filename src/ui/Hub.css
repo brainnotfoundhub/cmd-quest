@@ -132,3 +132,8 @@
   align-items: center;
   gap: 0.35rem;
 }
+
+.hub__desactivado {
+  opacity: 0.55;
+  cursor: default;
+}

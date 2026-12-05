@@ -12,6 +12,7 @@ import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Insignia } from './Insignia';
 import './Hub.css';
+import { useTitulo } from './titulo';
 
 const CLAVE_TODAS = 'cmdq:local:todasAbiertas';
 
@@ -22,6 +23,7 @@ const TEXTO_BLOQUEO: Record<Exclude<Acceso, 'ok'>, string> = {
 
 export function Hub() {
   const { sesion, progreso, config, servicio, borrarProgresoLocal } = useDatos();
+  useTitulo('Mapa');
   const local = sesion.t === 'local';
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const profesor = usuario?.rol === 'profesor';
@@ -68,9 +70,15 @@ export function Hub() {
           <Link to="/perfil" className="boton boton--secundario">
             Perfil
           </Link>
-          <Link to="/laboratorio" className="boton boton--secundario">
-            Laboratorio
-          </Link>
+          {profesor || todas || progreso.misiones.m01?.completada ? (
+            <Link to="/laboratorio" className="boton boton--secundario">
+              Laboratorio
+            </Link>
+          ) : (
+            <span className="boton boton--secundario hub__desactivado" title="Se abre al completar la misión 1">
+              <span aria-hidden="true">🔒 </span>Laboratorio
+            </span>
+          )}
           {servicio && (
             <button type="button" className="boton boton--secundario" onClick={() => void servicio.salir()}>
               Cerrar sesión

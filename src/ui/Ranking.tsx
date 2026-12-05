@@ -9,9 +9,11 @@ import { ordenarRanking } from '../profesor/estadisticas';
 import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
 import './Ranking.css';
+import { useTitulo } from './titulo';
 
 export function Ranking() {
   const { sesion, config, servicio } = useDatos();
+  useTitulo('Ranking');
   const profesor = sesion.t === 'dentro' && sesion.usuario.rol === 'profesor';
   const visible = !!servicio && sesion.t === 'dentro' && (profesor || config?.rankingActivo === true);
   const [filas, setFilas] = useState<FilaRanking[] | null>(null);

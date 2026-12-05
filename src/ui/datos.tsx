@@ -184,14 +184,41 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     };
   }, [srv, uid, alErrorPropio]);
 
+  // Cambios que no llegaron a Firestore (sin conexión): se reintentan al volver la red. Una
+  // transacción no funciona sin conexión, así que la cola es nuestra.
+  const pendientes = useRef<((p: Progreso) => Progreso)[]>([]);
+  const enviar = useCallback(
+    (cambio: (p: Progreso) => Progreso) => {
+      if (!uid) return;
+      srv.actualizarProgreso(uid, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch((e: unknown) => {
+        if (esPermisoDenegado(e)) return alErrorPropio(e);
+        console.warn('Progreso pendiente de guardar', e);
+        pendientes.current.push(cambio);
+      });
+    },
+    [srv, uid, aliasRanking, alErrorPropio],
+  );
+  useEffect(() => {
+    const reintentar = () => {
+      if (!navigator.onLine || !pendientes.current.length) return;
+      for (const c of pendientes.current.splice(0)) enviar(c);
+    };
+    window.addEventListener('online', reintentar);
+    const t = setInterval(reintentar, 30_000);
+    return () => {
+      window.removeEventListener('online', reintentar);
+      clearInterval(t);
+    };
+  }, [enviar]);
+
   const actualizarProgreso = useCallback(
     (cambio: (p: Progreso) => Progreso) => {
       if (!uid) return;
       // Se ve al momento; Firestore confirma después con su copia.
       setProgreso(cambio);
-      srv.actualizarProgreso(uid, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch(alErrorPropio);
+      enviar(cambio);
     },
-    [srv, uid, aliasRanking, alErrorPropio],
+    [uid, enviar],
   );
   const actualizarMision = useCallback(
     (id: string, cambio: (p: ProgresoMision) => ProgresoMision) => actualizarProgreso(conMision(id, cambio)),

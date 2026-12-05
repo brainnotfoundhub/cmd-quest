@@ -12,6 +12,7 @@ import { PruebaPanel } from './profesor/PruebaPanel';
 import { Resumen } from './profesor/Resumen';
 import { Usuarios } from './profesor/Usuarios';
 import './Profesor.css';
+import { useTitulo } from './titulo';
 
 export type Fila = UsuarioDoc & { uid: string };
 
@@ -33,6 +34,7 @@ type Seccion = (typeof SECCIONES)[number][0];
 
 export function Profesor() {
   const { sesion, config, servicio } = useDatos();
+  useTitulo('Panel del profesor');
   const [datos, setDatos] = useState<DatosPanel | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [seccion, setSeccion] = useState<Seccion>('resumen');

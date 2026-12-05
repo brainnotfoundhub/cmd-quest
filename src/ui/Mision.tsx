@@ -24,6 +24,7 @@ import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
 import './Mision.css';
+import { useTitulo } from './titulo';
 
 type Fase =
   | { t: 'intro' }
@@ -89,6 +90,7 @@ function primerPendiente(m: MissionDef, pm: ProgresoMision): number | null {
 function Mision({ m }: { m: MissionDef }) {
   const datos = useDatos();
   const pm = progresoDe(datos.progreso, m.id);
+  useTitulo(`Misión ${m.numero} · ${m.titulo}`);
   const [fase, setFase] = useState<Fase>({ t: 'intro' });
   const [shell, setShell] = useState<Shell>(() => crearEscenario(m, null));
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);

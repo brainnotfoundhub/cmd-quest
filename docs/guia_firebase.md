@@ -25,6 +25,7 @@ Tiempo: unos 15 minutos. Plan gratuito (Spark): no hace falta tarjeta.
 3. Modo: **producción**.
 4. Cuando esté creada, pestaña **Reglas**: borra lo que haya, pega el contenido completo del fichero
    [`firebase/firestore.rules`](../firebase/firestore.rules) del repositorio y pulsa **Publicar**.
+   Si más adelante cambian las reglas (se avisa en la PR), repite este paso.
 
 ## 4. Registrar la app web y copiar su configuración
 

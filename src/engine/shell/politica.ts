@@ -44,3 +44,17 @@ export function politicaDeMision(numero: number): Politica {
     },
   };
 }
+
+/**
+ * Laboratorio (GDD 13): las órdenes de la misión 1 y las de las misiones completadas.
+ * `.bat`, `notepad` y `copy con`, solo con la misión 9 completada.
+ */
+export function politicaDeLaboratorio(completadas: readonly number[]): Politica {
+  const hechas = new Set(completadas);
+  return {
+    estado(nombre) {
+      const m = MISION_DE_COMANDO[nombre.toLowerCase()];
+      return m === undefined || m === 1 || hechas.has(m) ? { tipo: 'disponible' } : { tipo: 'noAprendido', mision: m };
+    },
+  };
+}
