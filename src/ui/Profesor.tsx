@@ -74,7 +74,6 @@ export function Profesor() {
   return (
     <main className="profesor">
       <header className="profesor__cabecera">
-        <Link to="/">← Mapa</Link>
         <h1>Panel del profesor</h1>
         <button type="button" className="boton boton--secundario" onClick={() => void cargar()} disabled={cargando}>
           {cargando ? 'Actualizando…' : 'Actualizar'}

@@ -1,7 +1,6 @@
 // Perfil del alumno (GDD 19.4): rango e insignias, logros, estadísticas, contraseña y preferencias.
 
 import { type FormEvent, useState } from 'react';
-import { Link } from 'react-router';
 import { MISIONES } from '../content/missions';
 import { LOGROS, leerContadores } from '../game/logros';
 import { xpTotal } from '../game/progreso';
@@ -41,9 +40,6 @@ export function Perfil() {
 
   return (
     <main className="pagina perfil">
-      <p>
-        <Link to="/">← Mapa</Link>
-      </p>
       <header className="perfil__cabecera">
         <Insignia rango={actual} tamano={64} />
         <div>

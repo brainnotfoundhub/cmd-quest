@@ -1,39 +1,13 @@
 .hub {
-  max-width: 56rem;
+  max-width: 60rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 0.5rem 1rem 3rem;
 }
 
-.hub__cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2rem;
-}
 
-.hub__cabecera h1 {
-  margin: 0;
-  margin-right: auto;
-}
 
-.hub__datos {
-  display: flex;
-  gap: 1.5rem;
-  margin: 0;
-}
 
-.hub__datos dt {
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-}
 
-.hub__datos dd {
-  margin: 0;
-  font-family: var(--fuente-mono);
-  color: var(--acento);
-  font-size: 1.1rem;
-}
 
 .hub__aviso {
   margin: 1rem 0;
@@ -121,19 +95,5 @@
   }
 }
 
-.hub__menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
 
-.hub__rango {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
 
-.hub__desactivado {
-  opacity: 0.55;
-  cursor: default;
-}
