@@ -1,7 +1,6 @@
 // Ranking (GDD 14): alias, insignia de rango y XP, en tiempo real. Lo activa el profesor.
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import type { FilaRanking } from '../firebase/servicio';
 import { esPermisoDenegado } from '../firebase/servicio';
 import { RANGOS } from '../game/rangos';
@@ -36,9 +35,6 @@ export function Ranking() {
   const uid = sesion.t === 'dentro' ? sesion.uid : null;
   return (
     <main className="pagina ranking">
-      <p>
-        <Link to="/">← Mapa</Link>
-      </p>
       <h1>Ranking</h1>
       {!servicio ? (
         <p>El ranking necesita cuentas: en esta versión de prueba no hay.</p>

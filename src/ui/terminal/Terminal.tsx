@@ -13,25 +13,25 @@ const CLAVE_PREFS = 'cmdq:local:terminal';
 
 interface Preferencias {
   fuente: number;
-  verde: boolean;
 }
 
 function leerPrefs(): Preferencias {
   try {
     const p = JSON.parse(localStorage.getItem(CLAVE_PREFS) ?? '{}') as Partial<Preferencias>;
-    return { fuente: p.fuente ?? 16, verde: p.verde ?? false };
+    return { fuente: p.fuente ?? 16 };
   } catch {
-    return { fuente: 16, verde: false };
+    return { fuente: 16 };
   }
 }
 
-const colores = (verde: boolean) => ({
+// El terminal siempre es verde (decisión del profesor, 05/12/2026).
+const COLORES = {
   background: '#0c0c0c',
-  foreground: verde ? '#5fdc84' : '#cccccc',
-  cursor: verde ? '#5fdc84' : '#cccccc',
+  foreground: '#5fdc84',
+  cursor: '#5fdc84',
   selectionBackground: '#3a5a46',
   yellow: '#d9b44a',
-});
+};
 
 export interface PropsTerminal {
   /** Escenario. Al cambiar (otro objeto), el terminal empieza de nuevo. */
@@ -73,7 +73,7 @@ export function Terminal({ shell, alEjecutar }: PropsTerminal) {
       cursorBlink: true,
       cursorStyle: 'underline',
       scrollback: 3000,
-      theme: colores(leerPrefs().verde),
+      theme: COLORES,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
@@ -125,7 +125,6 @@ export function Terminal({ shell, alEjecutar }: PropsTerminal) {
     const term = xterm.current;
     if (!term) return;
     term.options.fontSize = prefs.fuente;
-    term.options.theme = colores(prefs.verde);
     ajuste.current?.fit();
     try {
       localStorage.setItem(CLAVE_PREFS, JSON.stringify(prefs));
@@ -134,50 +133,15 @@ export function Terminal({ shell, alEjecutar }: PropsTerminal) {
     }
   }, [prefs]);
 
-  const copiar = () => {
-    const t = xterm.current;
-    if (t?.hasSelection()) void navigator.clipboard?.writeText(t.getSelection());
-    t?.focus();
-  };
-  const pegar = async () => {
-    try {
-      const texto = await navigator.clipboard.readText();
-      consola.current?.teclear(texto);
-    } catch {
-      // El navegador no deja leer el portapapeles: Ctrl+V sí funciona.
-    }
-    xterm.current?.focus();
-  };
-
   return (
     <div className="terminal">
       <div className="terminal__barra" role="toolbar" aria-label="Herramientas del terminal">
-        <button type="button" onClick={copiar} title="Copiar la selección (Ctrl+C)">
-          Copiar
-        </button>
-        <button type="button" onClick={() => void pegar()} title="Pegar (Ctrl+V)">
-          Pegar
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            consola.current?.limpiarPantalla();
-            xterm.current?.focus();
-          }}
-          title="Limpiar la pantalla"
-        >
-          Limpiar
-        </button>
         <button type="button" onClick={() => setPrefs((p) => ({ ...p, fuente: Math.max(10, p.fuente - 1) }))} aria-label="Reducir la letra">
           A−
         </button>
         <button type="button" onClick={() => setPrefs((p) => ({ ...p, fuente: Math.min(28, p.fuente + 1) }))} aria-label="Aumentar la letra">
           A+
         </button>
-        <label className="terminal__verde">
-          <input type="checkbox" checked={prefs.verde} onChange={(e) => setPrefs((p) => ({ ...p, verde: e.target.checked }))} />
-          Terminal verde
-        </label>
       </div>
       <div className="terminal__marco" onClick={() => xterm.current?.focus()}>
         <div className="terminal__pantalla" ref={contenedor} />

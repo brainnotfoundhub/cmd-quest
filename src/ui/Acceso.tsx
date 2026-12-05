@@ -4,7 +4,6 @@ import { useState, type ReactNode } from 'react';
 import { APP_NAME } from '../config';
 import { PATRON_USUARIO, aliasPorDefecto } from '../firebase/modelo';
 import { CodigoCayendo } from './CodigoCayendo';
-import { useEfectoLogin } from './efectoLogin';
 import { useDatos } from './contexto';
 import './Acceso.css';
 
@@ -62,10 +61,9 @@ function Login() {
     if (r) setError(MENSAJES_LOGIN[r]);
   };
 
-  const [efecto, setEfecto] = useEfectoLogin();
   return (
     <>
-      {efecto && <CodigoCayendo />}
+      <CodigoCayendo />
       <Caja>
       <form className="acceso__form" onSubmit={(e) => void enviar(e)}>
         <label>
@@ -85,9 +83,6 @@ function Login() {
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
         <p className="acceso__nota">Las cuentas las crea el profesor. Si has olvidado la contraseña, habla con él.</p>
-        <label className="acceso__casilla">
-          <input type="checkbox" checked={efecto} onChange={(e) => setEfecto(e.target.checked)} /> Efecto de fondo
-        </label>
       </form>
       </Caja>
     </>
