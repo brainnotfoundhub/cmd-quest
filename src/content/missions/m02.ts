@@ -46,6 +46,7 @@ export const m02: MissionDef = {
       texto:
         '`cd` (change directory) te mueve a otra carpeta. Entra en `Documents` con `cd Documents`. Fíjate en cómo cambia el prompt. Después vuelve atrás con `cd ..` (`..` es siempre la carpeta de arriba).',
       comandoSugerido: 'cd Documents',
+      solucion: { comandos: ["cd Documents", "cd .."] },
       validador: {
         t: 'seq',
         items: [
@@ -59,6 +60,7 @@ export const m02: MissionDef = {
       texto:
         'Una **ruta relativa** parte de donde estás (`cd Documents`). Una **ruta absoluta** empieza en la raíz de la unidad (`cd \\Matrix`). `cd \\` te lleva a la raíz. Prueba `cd \\` y luego `cd \\Users\\Alumno` para volver.',
       comandoSugerido: 'cd \\',
+      solucion: { comandos: ["cd \\", "cd Users\\Alumno"] },
       validador: {
         t: 'seq',
         items: [

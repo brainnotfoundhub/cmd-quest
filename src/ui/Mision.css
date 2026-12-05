@@ -204,3 +204,55 @@
   font-size: 2rem;
   margin: 0.3rem 0;
 }
+
+.resultado__rango {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1rem 0;
+  padding: 0.8rem;
+  border: 1px solid var(--acento);
+  border-radius: var(--radio);
+}
+
+.resultado__rango p {
+  margin: 0;
+}
+
+.resultado__rango-nombre {
+  font-family: var(--fuente-mono);
+  font-size: 1.4rem;
+  color: var(--acento);
+}
+
+/* Subida de rango: 1,2 s como máximo (GDD 19.3), desactivable en el Perfil. */
+.resultado__rango--animado {
+  animation: subida-rango 1.2s ease-out;
+}
+
+@keyframes subida-rango {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+    box-shadow: 0 0 0 0 rgb(95 191 127 / 0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+    box-shadow: 0 0 0 10px rgb(95 191 127 / 0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resultado__rango--animado {
+    animation: none;
+  }
+}
+
+.resultado__logros ul {
+  margin: 0.3rem 0 0.8rem;
+  padding-left: 1.2rem;
+}

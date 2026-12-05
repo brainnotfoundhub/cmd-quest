@@ -32,6 +32,7 @@ export const m07: MissionDef = {
       texto:
         'Ojo con dos detalles. (1) `xcopy Proyecto destino` copia **el contenido** de `Proyecto`, no la carpeta en sí: el destino ya debe llevar el nombre que quieras. (2) Si el destino no existe, `xcopy` pregunta si es un archivo (`F`) o un directorio (`D`). Prueba `xcopy C:\\Proyecto E:\\Prueba` y responde `D`.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba',
+      solucion: { comandos: ["xcopy C:\\Proyecto E:\\Prueba"], respuestas: ["D"] },
       validador: { t: 'fs', asserts: [{ existe: 'E:\\Prueba\\leeme.txt' }] },
     },
     {

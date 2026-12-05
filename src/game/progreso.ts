@@ -1,6 +1,8 @@
 // Progreso del alumno guardado en el navegador (F4, sin cuentas). En la F5 pasa a Firestore
 // (GDD 17); aquí se guarda en localStorage con la clave `cmdq:local:progreso` (GDD 18).
 
+import { rangoDe } from './rangos';
+
 export interface RetoSuperado {
   xp: number;
   fallos: number;
@@ -17,12 +19,16 @@ export interface ProgresoMision {
 export interface Progreso {
   version: 1;
   misiones: Record<string, ProgresoMision>;
+  /** Logros conseguidos: id → fecha (ms desde 1970). GDD 5.4. */
+  logros?: Record<string, number>;
+  /** Mejor nivel alcanzado en la Prueba (0..5), lo ve el alumno (F8). */
+  mejorNivelPrueba?: number;
 }
 
 const CLAVE = 'cmdq:local:progreso';
 
 export function progresoVacio(): Progreso {
-  return { version: 1, misiones: {} };
+  return { version: 1, misiones: {}, logros: {}, mejorNivelPrueba: 0 };
 }
 
 export function cargarProgreso(almacen: Pick<Storage, 'getItem'> | null = almacenLocal()): Progreso {
@@ -64,14 +70,7 @@ export function xpTotal(p: Progreso): number {
   return Object.values(p.misiones).reduce((s, m) => s + xpMision(m), 0);
 }
 
-/** Rango por misiones completadas (GDD 5.3). Neo llega con la Prueba (F8). */
+/** Nombre del rango por misiones completadas (GDD 5.3). */
 export function rango(p: Progreso, numeroDe: (id: string) => number): string {
-  const hechas = Object.entries(p.misiones).filter(([, m]) => m.completada).map(([id]) => numeroDe(id));
-  const max = (n: number) => hechas.includes(n);
-  if (max(12)) return 'Oráculo';
-  if (max(10)) return 'Hacker';
-  if (max(8)) return 'Operador';
-  if (max(5)) return 'Aprendiz';
-  if (max(2)) return 'Despierto';
-  return 'Novato';
+  return rangoDe(p, numeroDe).nombre;
 }

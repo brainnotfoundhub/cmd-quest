@@ -6,16 +6,20 @@ import { Link, useParams } from 'react-router';
 import { TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
-import { type CodigoError, type Shell, formatearRuta } from '../engine';
+import { type CodigoError, type Shell, formatearRuta, rutaAbsoluta } from '../engine';
 import { crearEscenario } from '../game/escenario';
 import { misionAccesible } from '../game/acceso';
-import { type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
+import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
+import { type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
+import { type Rango, rangoDe } from '../game/rangos';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
 import { EXPLICACIONES } from '../game/tutor';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
+import { Insignia } from './Insignia';
+import { leerPreferencias } from './preferencias';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
@@ -25,7 +29,7 @@ type Fase =
   | { t: 'intro' }
   | { t: 'tutorial'; paso: number } // paso === tutorial.length: tutorial terminado
   | { t: 'reto'; i: number }
-  | { t: 'resultado' };
+  | { t: 'resultado'; subida: Rango | null };
 
 interface Vista {
   objetivos: Objetivo[];
@@ -89,6 +93,8 @@ function Mision({ m }: { m: MissionDef }) {
   const [shell, setShell] = useState<Shell>(() => crearEscenario(m, null));
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
   const [chuleta, setChuleta] = useState(false);
+  /** Logros conseguidos desde que se abrió la misión (para el resultado). */
+  const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
   const seguimiento = useRef(new SeguimientoReto());
   const faseRef = useRef(fase);
@@ -100,6 +106,10 @@ function Mision({ m }: { m: MissionDef }) {
     vistaRef.current = vista;
   });
 
+  const ganar = (ids: readonly string[]) => {
+    const nuevos = datos.ganarLogros(ids);
+    if (nuevos.length) setLogrosMision((l) => [...l, ...nuevos]);
+  };
   const guardar = datos.actualizarMision;
   const actualizarMision = useCallback((cambio: (p: ProgresoMision) => ProgresoMision) => guardar(m.id, cambio), [guardar, m.id]);
 
@@ -131,6 +141,12 @@ function Mision({ m }: { m: MissionDef }) {
       formatoPrompt: s.formatoPrompt,
     });
     const error = o.resultado.codigos[0] ?? null;
+    ganar(
+      logrosDeOrden(
+        { linea: o.linea, codigos: o.resultado.codigos, hechos: o.resultado.hechos },
+        { scriptPropio: (ruta) => scriptPropio(m, f.t === 'reto' ? m.retos[f.i] : null, s, ruta) },
+      ),
+    );
 
     if (f.t === 'tutorial') {
       const paso = m.tutorial[f.paso];
@@ -157,6 +173,10 @@ function Mision({ m }: { m: MissionDef }) {
     let xpGanada = 0;
     if (r.ok) {
       xpGanada = xpReto(!!reto.jefe, seg.fallos, seg.pistasAbiertas);
+      const c = leerContadores(datos.claveLocal);
+      const racha = rachaTrasReto(c.racha, seg.fallos === 0 && seg.pistasAbiertas === 0);
+      guardarContadores(datos.claveLocal, { ...c, racha: racha.racha });
+      ganar(racha.logros);
       actualizarMision((p) => {
         const previo = p.retos[reto.id];
         // Se guarda el mejor intento.
@@ -183,14 +203,22 @@ function Mision({ m }: { m: MissionDef }) {
   };
 
   const terminarMision = () => {
-    actualizarMision((p) => {
+    const cambio = (p: ProgresoMision): ProgresoMision => {
       const rs = m.retos.map((r) => p.retos[r.id]).filter((x) => x !== undefined);
       const fallos = rs.reduce((s, r) => s + r.fallos, 0);
       const pistas = rs.reduce((s, r) => s + r.pistas, 0);
       const e = estrellas(pistas, fallos);
       return { ...p, completada: true, estrellas: Math.max(p.estrellas, e) };
-    });
-    setFase({ t: 'resultado' });
+    };
+    const antes = datos.progreso;
+    const nueva = cambio(progresoDe(antes, m.id));
+    const despues: Progreso = { ...antes, misiones: { ...antes.misiones, [m.id]: nueva } };
+    actualizarMision(cambio);
+    const pistas = m.retos.reduce((s, r) => s + (nueva.retos[r.id]?.pistas ?? 0), 0);
+    ganar(logrosDeMision(m.numero, pistas, nueva.estrellas));
+    const rangoAntes = rangoDe(antes, numeroDe);
+    const rangoDespues = rangoDe(despues, numeroDe);
+    setFase({ t: 'resultado', subida: rangoDespues !== rangoAntes ? rangoDespues : null });
   };
 
   const progresoTexto =
@@ -263,7 +291,16 @@ function Mision({ m }: { m: MissionDef }) {
               hayPendientes={primerPendiente(m, pm) !== null}
             />
           )}
-          {fase.t === 'resultado' && <Resultado m={m} pm={pm} alRepetir={() => irA({ t: 'intro' }, true)} />}
+          {fase.t === 'resultado' && (
+            <Resultado
+              m={m}
+              pm={pm}
+              subida={fase.subida}
+              logros={logrosMision}
+              efectos={leerPreferencias(datos.claveLocal).efectos}
+              alRepetir={() => irA({ t: 'intro' }, true)}
+            />
+          )}
         </aside>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}
@@ -463,7 +500,21 @@ function Pista({
   );
 }
 
-function Resultado({ m, pm, alRepetir }: { m: MissionDef; pm: ProgresoMision; alRepetir: () => void }) {
+function Resultado({
+  m,
+  pm,
+  subida,
+  logros,
+  efectos,
+  alRepetir,
+}: {
+  m: MissionDef;
+  pm: ProgresoMision;
+  subida: Rango | null;
+  logros: string[];
+  efectos: boolean;
+  alRepetir: () => void;
+}) {
   return (
     <div className="tutor__bloque">
       <p className="tutor__etiqueta">Resultado</p>
@@ -474,6 +525,27 @@ function Resultado({ m, pm, alRepetir }: { m: MissionDef; pm: ProgresoMision; al
       <p>
         <strong>{xpMision(pm)} XP</strong> en esta misión.
       </p>
+      {subida && (
+        <div className={`resultado__rango${efectos ? ' resultado__rango--animado' : ''}`}>
+          <Insignia rango={subida} tamano={56} />
+          <div>
+            <p className="tutor__etiqueta">Nuevo rango</p>
+            <p className="resultado__rango-nombre">{subida.nombre}</p>
+          </div>
+        </div>
+      )}
+      {logros.length > 0 && (
+        <div className="resultado__logros">
+          <p className="tutor__etiqueta">Logros nuevos</p>
+          <ul>
+            {logros.map((id) => (
+              <li key={id}>
+                <strong>{logro(id)?.nombre}</strong>: {logro(id)?.descripcion}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="tutor__nota">
         3 estrellas: sin abrir pistas y con 3 fallos o menos. 2 estrellas: 2 pistas o menos, u 8 fallos o menos.
       </p>
@@ -487,4 +559,13 @@ function Resultado({ m, pm, alRepetir }: { m: MissionDef; pm: ProgresoMision; al
       </div>
     </div>
   );
+}
+
+const numeroDe = (id: string) => MISIONES.find((x) => x.id === id)?.numero ?? 0;
+
+/** Un .bat es "propio" si no venía en el escenario o el alumno lo ha cambiado (logro Escritor). */
+function scriptPropio(m: MissionDef, reto: MissionDef['retos'][number] | null, s: Shell, ruta: string): boolean {
+  const original = crearEscenario(m, reto).vfs.leerFichero(rutaAbsoluta(ruta));
+  const ahora = s.vfs.leerFichero(rutaAbsoluta(ruta));
+  return !original.ok || !ahora.ok || original.valor !== ahora.valor;
 }

@@ -1,12 +1,14 @@
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { Puerta } from './Acceso';
+import { Avisos } from './Avisos';
 import { ProveedorDatos } from './datos';
 import { Hub } from './Hub';
 
 // El terminal (xterm.js y el motor) se carga solo al entrar en una misión o en el Laboratorio.
 const PantallaMision = lazy(() => import('./Mision').then((m) => ({ default: m.PantallaMision })));
 const Laboratorio = lazy(() => import('./Laboratorio').then((m) => ({ default: m.Laboratorio })));
+const Perfil = lazy(() => import('./Perfil').then((m) => ({ default: m.Perfil })));
 const Profesor = lazy(() => import('./Profesor').then((m) => ({ default: m.Profesor })));
 
 export function App() {
@@ -18,9 +20,11 @@ export function App() {
             <Route path="/mision/:id" element={<PantallaMision />} />
             <Route path="/laboratorio" element={<Laboratorio />} />
             <Route path="/profesor" element={<Profesor />} />
+            <Route path="/perfil" element={<Perfil />} />
             <Route path="*" element={<Hub />} />
           </Routes>
         </Suspense>
+        <Avisos />
       </Puerta>
     </ProveedorDatos>
   );

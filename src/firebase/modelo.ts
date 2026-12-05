@@ -42,6 +42,9 @@ export interface ProgresoDoc {
   misiones: Record<string, MisionDoc>;
   xpTotal: number;
   rango: string;
+  /** id → fecha en ms (GDD 17.1 habla de timestamp; un número es más simple de fusionar). */
+  logros?: Record<string, number>;
+  mejorNivelPrueba?: number;
 }
 
 /** `usuario` válido: minúsculas, dígitos, `.`, `_` y `-`; de 3 a 20 caracteres (GDD 3). */
@@ -67,7 +70,16 @@ export function progresoDesdeDoc(d: Partial<ProgresoDoc> | undefined): Progreso 
     for (const [rid, r] of Object.entries(m?.retos ?? {})) retos[rid] = { xp: num(r?.xp), fallos: num(r?.errores), pistas: num(r?.pistas) };
     misiones[id] = { tutorialHecho: m?.tutorialHecho === true, retos, completada: m?.completada === true, estrellas: num(m?.estrellas) };
   }
-  return { version: 1, misiones };
+  const logros: Record<string, number> = {};
+  for (const [id, t] of Object.entries(d?.logros ?? {})) logros[id] = fecha(t);
+  return { version: 1, misiones, logros, mejorNivelPrueba: num(d?.mejorNivelPrueba) };
+}
+
+/** Número o Timestamp de Firestore (si alguien lo escribe a mano en la consola). */
+function fecha(t: unknown): number {
+  if (typeof t === 'number') return num(t);
+  const ms = (t as { toMillis?: () => number } | null)?.toMillis?.();
+  return typeof ms === 'number' ? ms : 0;
 }
 
 export function progresoADoc(p: Progreso, rango: string): ProgresoDoc {
@@ -85,5 +97,5 @@ export function progresoADoc(p: Progreso, rango: string): ProgresoDoc {
     }
     misiones[id] = { tutorialHecho: m.tutorialHecho, retos, completada: m.completada, estrellas: m.estrellas, erroresTotales, pistasTotales };
   }
-  return { misiones, xpTotal, rango };
+  return { misiones, xpTotal, rango, logros: { ...p.logros }, mejorNivelPrueba: p.mejorNivelPrueba ?? 0 };
 }

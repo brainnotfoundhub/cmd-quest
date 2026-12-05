@@ -30,7 +30,7 @@ import { Entorno, PATHEXT, expandirVariables, formatoFecha, formatoHoraLarga } f
 import { Historial } from './historial';
 import { FUERA_DE_AULA, POLITICA_LIBRE, type Politica } from './politica';
 import { PROMPT_POR_DEFECTO, renderizarPrompt } from './prompt';
-import type { AccesoLote, ComandoInterno, ContextoOrden, Escritor, EstadoShell } from './tipos';
+import type { AccesoLote, ComandoInterno, ContextoOrden, Escritor, EstadoShell, HechoLinea } from './tipos';
 
 export interface OpcionesShell {
   vfs: Vfs;
@@ -56,6 +56,8 @@ export interface ResultadoLinea {
   limpiar: boolean;
   /** La línea pidió cerrar el terminal (`exit`). */
   salir: boolean;
+  /** Hechos de la línea para el juego (logros). */
+  hechos: HechoLinea[];
 }
 
 export interface OpcionesEjecucion {
@@ -132,6 +134,7 @@ export class Shell implements EstadoShell {
   /** Salida de la línea en curso y scripts abiertos (`cls` dentro de un .bat limpia en el acto). */
   private salidaActual: Salida | null = null;
   private scriptsAbiertos = 0;
+  private hechos: HechoLinea[] = [];
 
   constructor(opciones: OpcionesShell) {
     this.vfs = opciones.vfs;
@@ -223,13 +226,17 @@ export class Shell implements EstadoShell {
     op.interrupcion?.atender(); // un Ctrl+C anterior ya no cuenta
     const codigos: CodigoError[] = [];
     const anterior = this.salidaActual;
+    const hechosPrevios = this.hechos;
+    const hechos: HechoLinea[] = [];
     this.salidaActual = op.salida;
+    this.hechos = hechos;
     try {
       await this.procesarLinea(linea, { op, codigos, consola: op.salida });
     } finally {
       this.salidaActual = anterior;
+      this.hechos = hechosPrevios;
     }
-    return { codigos, limpiar: this.peticionLimpiar, salir: this.peticionSalir };
+    return { codigos, limpiar: this.peticionLimpiar, salir: this.peticionSalir, hechos };
   }
 
   private modo(ej: Ejec): 'consola' | 'batch' {
@@ -486,6 +493,7 @@ export class Shell implements EstadoShell {
           x.stdout.escribir(texto);
           return ej.op.teclado ? ej.op.teclado.leerLinea() : null;
         },
+        anotar: (h) => this.hechos.push(h),
         esperar: (ms) => this.esperar(ms),
         ejecutar: (texto, o = {}) =>
           this.procesarExpandida(texto, { ...ej, op: hijas(), stdinBase: x.stdin, llamada: o.llamada }, o.eco ?? false),
@@ -594,6 +602,7 @@ export class Shell implements EstadoShell {
     const lineas = leido.valor.replace(/\r/g, '').split('\n');
     if (lineas[lineas.length - 1] === '') lineas.pop();
     const desdeConsola = !ej.lote;
+    if (desdeConsola) this.hechos.push({ t: 'script', ruta: formatearRuta(ruta) });
     const lote = ej.lote ?? { terminado: false, pasos: 0, saltos: 0 };
     const ecoPrevio = this.eco;
     const marco: MarcoBatch = { ruta, lineas, pc: 0, params, fin: false };
@@ -636,10 +645,14 @@ export class Shell implements EstadoShell {
       const r = ej.op.teclado ? await ej.op.teclado.leerLinea() : null;
       if (r === null) {
         ej.consola.escribir('\n', 'stdout');
+        this.hechos.push({ t: 'interrupcion' });
         return true;
       }
       const c = r.trim().toUpperCase();
-      if (c === 'S') return true;
+      if (c === 'S') {
+        this.hechos.push({ t: 'interrupcion' });
+        return true;
+      }
       if (c === 'N') return false;
     }
   }

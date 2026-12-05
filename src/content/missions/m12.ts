@@ -34,6 +34,7 @@ export const m12: MissionDef = {
       texto:
         'Dentro de un `.bat` la variable lleva **dos** `%`: `%%i`. Crea `colores.bat` con:\n```\n@echo off\nfor %%i in (rojo verde azul) do echo Color: %%i\n```\ny ejecútalo.',
       comandoSugerido: 'notepad colores.bat',
+      solucion: { comandos: ["notepad colores.bat", "colores"], ficheros: { "C:\\Scripts\\colores.bat": "@echo off\nfor %%i in (rojo verde azul) do echo Color: %%i\n" } },
       validador: { t: 'out', contiene: 'Color: azul', ambito: 'ultimo' },
     },
     {
@@ -48,6 +49,7 @@ export const m12: MissionDef = {
       texto:
         '`call otro.bat` ejecuta otro script y, cuando acaba, **vuelve** a la línea siguiente. Sin `call`, el control pasaría al otro script y no volvería nunca. Crea `jefe.bat` con:\n```\n@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n```\ny ejecútalo.',
       comandoSugerido: 'notepad jefe.bat',
+      solucion: { comandos: ["notepad jefe.bat", "jefe"], ficheros: { "C:\\Scripts\\jefe.bat": "@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n" } },
       validador: { t: 'out', contiene: 'He vuelto', ambito: 'ultimo' },
     },
     {
@@ -55,6 +57,7 @@ export const m12: MissionDef = {
       texto:
         'A `call` se le pueden pasar parámetros, que el otro script recibe como `%1`, `%2`… Cambia la línea por `call otro.bat Zion` y ejecuta `jefe` de nuevo.',
       comandoSugerido: 'notepad jefe.bat',
+      solucion: { comandos: ["notepad jefe.bat", "jefe"], ficheros: { "C:\\Scripts\\jefe.bat": "@echo off\necho Empiezo\ncall otro.bat Zion\necho He vuelto\n" } },
       validador: { t: 'out', contiene: 'he recibido: Zion', ambito: 'ultimo' },
     },
   ],

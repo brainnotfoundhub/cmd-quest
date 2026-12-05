@@ -135,7 +135,9 @@ export async function preguntarSiNo(ctx: ContextoOrden, pregunta: string): Promi
       return false;
     }
     const c = r.trim().toUpperCase();
-    if (c === 'S') return true;
-    if (c === 'N') return false;
+    if (c === 'S' || c === 'N') {
+      ctx.anotar({ t: 'confirmacion', orden: ctx.nombre.toLowerCase(), si: c === 'S' });
+      return c === 'S';
+    }
   }
 }

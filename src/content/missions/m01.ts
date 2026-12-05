@@ -25,6 +25,7 @@ export const m01: MissionDef = {
       texto:
         '`help` muestra la lista de órdenes. Escribe `help`. Después pide la ayuda de una orden concreta: `help cls` o `cls /?` (todas las órdenes tienen su ayuda con `/?`).',
       comandoSugerido: 'help',
+      solucion: { comandos: ["help", "help cls"] },
       validador: {
         t: 'seq',
         items: [
@@ -37,6 +38,7 @@ export const m01: MissionDef = {
       id: 'm01-t2',
       texto: 'La pantalla se llena enseguida. `cls` la limpia. Escribe `cls` y después `ver`, que muestra la versión de Windows.',
       comandoSugerido: 'cls',
+      solucion: { comandos: ["cls", "ver"] },
       validador: {
         t: 'seq',
         items: [
@@ -50,6 +52,7 @@ export const m01: MissionDef = {
       texto:
         '`date /t` muestra la fecha y `time /t` la hora. Escribe las dos. Si escribes `date` sin `/t`, Windows te pide una fecha nueva para **cambiarla**, y eso solo lo puede hacer un administrador: pulsa Enter sin escribir nada para salir.',
       comandoSugerido: 'date /t',
+      solucion: { comandos: ["date /t", "time /t"] },
       validador: {
         t: 'all',
         items: [
@@ -63,6 +66,7 @@ export const m01: MissionDef = {
       texto:
         'El **prompt** se puede cambiar. `$G` es el signo `>` y `$P` la carpeta actual. Escribe `prompt Neo$G` y mira cómo cambia. Después déjalo como estaba con `prompt $P$G` (o `prompt` solo).',
       comandoSugerido: 'prompt Neo$G',
+      solucion: { comandos: ["prompt Neo$G", "prompt $P$G"] },
       validador: {
         t: 'seq',
         items: [

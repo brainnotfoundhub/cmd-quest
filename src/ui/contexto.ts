@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 import type { ConfigGlobal, UsuarioDoc } from '../firebase/modelo';
 import type { ServicioFirebase } from '../firebase/servicio';
+import type { Logro } from '../game/logros';
 import type { Progreso, ProgresoMision } from '../game/progreso';
 
 export type EstadoSesion =
@@ -20,11 +21,24 @@ export interface Datos {
   /** Misión desbloqueada por el profesor. En modo local, `null` (sin límite del profesor). */
   config: ConfigGlobal | null;
   actualizarMision(id: string, cambio: (p: ProgresoMision) => ProgresoMision): void;
+  actualizarProgreso(cambio: (p: Progreso) => Progreso): void;
+  /** Apunta logros; devuelve los que son nuevos y los anuncia. */
+  ganarLogros(ids: readonly string[]): string[];
+  /** Avisos de logro en pantalla. */
+  avisos: AvisoLogro[];
+  quitarAviso(clave: number): void;
+  /** Clave del usuario para datos locales (`cmdq:{clave}:…`): uid o `local`. */
+  claveLocal: string;
   /** Borra el progreso (solo modo local). */
   borrarProgresoLocal(): void;
   servicio: ServicioFirebase | null;
   /** Vuelve a leer la ficha tras el arranque. */
   recargar(): void;
+}
+
+export interface AvisoLogro {
+  clave: number;
+  logro: Logro;
 }
 
 export const Contexto = createContext<Datos | null>(null);
