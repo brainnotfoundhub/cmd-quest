@@ -73,3 +73,113 @@ export function completadasPorMision(progresos: (Progreso | undefined)[]): Recor
 export function ordenarRanking<T extends { xp: number; misionesCompletadas: number; alias: string }>(filas: T[]): T[] {
   return [...filas].sort((a, b) => b.xp - a.xp || b.misionesCompletadas - a.misionesCompletadas || a.alias.localeCompare(b.alias, 'es'));
 }
+
+// ── Estadísticas (fallos y tiempos) ─────────────────────────────────────────────────────────
+
+/** Media de los valores que hay; null si no hay ninguno. */
+export function media(valores: readonly number[]): number | null {
+  return valores.length ? valores.reduce((s, v) => s + v, 0) / valores.length : null;
+}
+
+/** «45 s», «12 min», «1 h 05 min»; «—» sin dato. */
+export function duracion(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined) return '—';
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s} s`;
+  const min = Math.round(s / 60);
+  if (min < 60) return `${min} min`;
+  return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+}
+
+export interface CeldaAlumnoMision {
+  /** Fallos en el tutorial y en los retos superados. */
+  fallos: number;
+  pistas: number;
+  /** Tiempo de trabajo (tutorial + retos superados); null si no hay datos de tiempo. */
+  ms: number | null;
+  completada: boolean;
+  /** Ha hecho algo en la misión. */
+  empezada: boolean;
+}
+
+/** Fallos y tiempo de un alumno en una misión. */
+export function celdaAlumnoMision(p: Progreso | undefined, misionId: string): CeldaAlumnoMision {
+  const pm = p?.misiones[misionId];
+  const retos = Object.values(pm?.retos ?? {});
+  const pasos = Object.values(pm?.pasos ?? {});
+  const tiempos = [...retos.map((r) => r.ms), ...pasos.map((x) => x.ms)].filter((x): x is number => x !== undefined);
+  return {
+    fallos: retos.reduce((s, r) => s + r.fallos, 0) + pasos.reduce((s, x) => s + x.fallos, 0),
+    pistas: retos.reduce((s, r) => s + r.pistas, 0),
+    ms: tiempos.length ? tiempos.reduce((s, v) => s + v, 0) : null,
+    completada: pm?.completada ?? false,
+    empezada: !!pm && (pm.tutorialHecho || retos.length > 0 || pasos.length > 0),
+  };
+}
+
+export interface FilaEtapa {
+  id: string;
+  /** «Paso 3 · dir», «Reto 2 · …». */
+  nombre: string;
+  tipo: 'paso' | 'reto';
+  /** Alumnos con dato (hechos). */
+  hechos: number;
+  fallosMedios: number | null;
+  pistasMedias: number | null;
+  msMedio: number | null;
+}
+
+export interface EstadisticaMision {
+  id: string;
+  numero: number;
+  titulo: string;
+  completadas: number;
+  alumnos: number;
+  /** Medias entre los alumnos que la han completado. */
+  fallosMedios: number | null;
+  pistasMedias: number | null;
+  msMedio: number | null;
+  etapas: FilaEtapa[];
+}
+
+/** Resumen por misión y desglose por paso del tutorial y por reto. */
+export function estadisticasMisiones(progresos: (Progreso | undefined)[], titulosPaso: (pasoId: string) => string): EstadisticaMision[] {
+  return MISIONES.map((m) => {
+    const celdas = progresos.map((p) => celdaAlumnoMision(p, m.id)).filter((c) => c.completada);
+    const pasos: FilaEtapa[] = m.tutorial.map((t, k) => {
+      const datos = progresos.map((p) => p?.misiones[m.id]?.pasos?.[t.id]).filter((x) => x !== undefined);
+      return {
+        id: t.id,
+        nombre: `Paso ${k + 1} · ${titulosPaso(t.id)}`,
+        tipo: 'paso',
+        hechos: datos.length,
+        fallosMedios: media(datos.map((x) => x.fallos)),
+        pistasMedias: null,
+        msMedio: media(datos.map((x) => x.ms)),
+      };
+    });
+    const retos: FilaEtapa[] = m.retos.map((r, k) => {
+      const datos = progresos.map((p) => p?.misiones[m.id]?.retos[r.id]).filter((x) => x !== undefined);
+      return {
+        id: r.id,
+        nombre: `Reto ${k + 1} · ${r.titulo}${r.jefe ? ' (jefe)' : ''}`,
+        tipo: 'reto',
+        hechos: datos.length,
+        fallosMedios: media(datos.map((x) => x.fallos)),
+        pistasMedias: media(datos.map((x) => x.pistas)),
+        msMedio: media(datos.map((x) => x.ms).filter((x): x is number => x !== undefined)),
+      };
+    });
+    return {
+      id: m.id,
+      numero: m.numero,
+      titulo: m.titulo,
+      completadas: celdas.length,
+      alumnos: progresos.length,
+      fallosMedios: media(celdas.map((c) => c.fallos)),
+      pistasMedias: media(celdas.map((c) => c.pistas)),
+      msMedio: media(celdas.map((c) => c.ms).filter((x): x is number => x !== null)),
+      etapas: [...pasos, ...retos],
+    };
+  });
+}

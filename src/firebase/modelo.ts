@@ -27,6 +27,7 @@ interface RetoDoc {
   xp: number;
   errores: number;
   pistas: number;
+  ms?: number;
 }
 
 interface MisionDoc {
@@ -36,6 +37,8 @@ interface MisionDoc {
   estrellas: number;
   erroresTotales: number;
   pistasTotales: number;
+  /** Pasos del tutorial: id → { f: fallos, ms } (claves cortas: ocupa poco). */
+  pasos?: Record<string, { f: number; ms: number }>;
 }
 
 export interface ProgresoDoc {
@@ -68,8 +71,16 @@ export function progresoDesdeDoc(d: Partial<ProgresoDoc> | undefined): Progreso 
   const misiones: Progreso['misiones'] = {};
   for (const [id, m] of Object.entries(d?.misiones ?? {})) {
     const retos: ProgresoMision['retos'] = {};
-    for (const [rid, r] of Object.entries(m?.retos ?? {})) retos[rid] = { xp: num(r?.xp), fallos: num(r?.errores), pistas: num(r?.pistas) };
+    for (const [rid, r] of Object.entries(m?.retos ?? {})) {
+      retos[rid] = { xp: num(r?.xp), fallos: num(r?.errores), pistas: num(r?.pistas) };
+      if (typeof r?.ms === 'number') retos[rid].ms = num(r.ms);
+    }
     misiones[id] = { tutorialHecho: m?.tutorialHecho === true, retos, completada: m?.completada === true, estrellas: num(m?.estrellas) };
+    if (m?.pasos && typeof m.pasos === 'object') {
+      const pasos: NonNullable<ProgresoMision['pasos']> = {};
+      for (const [pid, x] of Object.entries(m.pasos)) pasos[pid] = { fallos: num(x?.f), ms: num(x?.ms) };
+      misiones[id].pasos = pasos;
+    }
   }
   const logros: Record<string, number> = {};
   for (const [id, t] of Object.entries(d?.logros ?? {})) logros[id] = fecha(t);
@@ -103,11 +114,17 @@ export function progresoADoc(p: Progreso, rango: string): ProgresoDoc {
     let pistasTotales = 0;
     for (const [rid, r] of Object.entries(m.retos)) {
       retos[rid] = { xp: r.xp, errores: r.fallos, pistas: r.pistas };
+      if (r.ms !== undefined) retos[rid].ms = Math.round(r.ms);
       xpTotal += r.xp;
       erroresTotales += r.fallos;
       pistasTotales += r.pistas;
     }
     misiones[id] = { tutorialHecho: m.tutorialHecho, retos, completada: m.completada, estrellas: m.estrellas, erroresTotales, pistasTotales };
+    if (m.pasos) {
+      const pasos: Record<string, { f: number; ms: number }> = {};
+      for (const [pid, x] of Object.entries(m.pasos)) pasos[pid] = { f: x.fallos, ms: Math.round(x.ms) };
+      misiones[id].pasos = pasos;
+    }
   }
   return { misiones, xpTotal, rango, logros: { ...p.logros }, mejorNivelPrueba: p.mejorNivelPrueba ?? 0, pruebaEnCurso: p.pruebaEnCurso ?? null };
 }

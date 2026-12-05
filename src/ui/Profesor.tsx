@@ -1,4 +1,4 @@
-// Panel del profesor (GDD 15): resumen, alumnos, misiones y ranking, la Prueba y usuarios.
+// Panel del profesor (GDD 15): resumen, alumnos, estadísticas, misiones y ranking, la Prueba y usuarios.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -7,6 +7,7 @@ import type { ExamenAlumno } from '../firebase/servicio';
 import type { Progreso } from '../game/progreso';
 import { useDatos } from './contexto';
 import { Alumnos } from './profesor/Alumnos';
+import { Estadisticas } from './profesor/Estadisticas';
 import { Misiones } from './profesor/Misiones';
 import { PruebaPanel } from './profesor/PruebaPanel';
 import { Resumen } from './profesor/Resumen';
@@ -26,6 +27,7 @@ export interface DatosPanel {
 const SECCIONES = [
   ['resumen', 'Resumen'],
   ['alumnos', 'Alumnos'],
+  ['estadisticas', 'Estadísticas'],
   ['misiones', 'Misiones y ranking'],
   ['prueba', 'La Prueba'],
   ['usuarios', 'Usuarios'],
@@ -104,6 +106,7 @@ export function Profesor() {
         <div role="tabpanel">
           {seccion === 'resumen' && <Resumen datos={datos} config={config} />}
           {seccion === 'alumnos' && <Alumnos datos={datos} />}
+          {seccion === 'estadisticas' && <Estadisticas datos={datos} config={config} />}
           {seccion === 'misiones' && <Misiones datos={datos} config={config} servicio={servicio} />}
           {seccion === 'prueba' && <PruebaPanel datos={datos} />}
           {seccion === 'usuarios' && <Usuarios datos={datos} servicio={servicio} uidProfesor={sesion.uid} recargar={cargar} />}

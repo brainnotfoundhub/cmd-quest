@@ -12,8 +12,9 @@ import { type CodigoError, type Shell, formatearRuta, rutaAbsoluta } from '../en
 import { crearEscenario } from '../game/escenario';
 import { misionAccesible } from '../game/acceso';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
-import { type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
+import { type PasoTutorialHecho, type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
 import { type Rango, rangoDe } from '../game/rangos';
+import { Cronometro } from '../game/cronometro';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
 import { EXPLICACIONES } from '../game/tutor';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
@@ -111,6 +112,11 @@ function Mision({ m }: { m: MissionDef }) {
   const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
   const seguimiento = useRef(new SeguimientoReto());
+  // Estadísticas para el profesor: tiempo de trabajo y fallos del paso o reto actual.
+  const crono = useRef(new Cronometro());
+  const fallosPaso = useRef(0);
+  /** Pasos del tutorial hechos en esta pasada (se guardan juntos al terminar el tutorial). */
+  const pasosHechos = useRef<Record<string, PasoTutorialHecho>>({});
   const faseRef = useRef(fase);
   const shellRef = useRef(shell);
   const vistaRef = useRef(vista);
@@ -128,12 +134,29 @@ function Mision({ m }: { m: MissionDef }) {
   const actualizarMision = useCallback((cambio: (p: ProgresoMision) => ProgresoMision) => guardar(m.id, cambio), [guardar, m.id]);
 
   const irA = (f: Fase, nuevoEscenario: boolean) => {
+    crono.current = new Cronometro(Date.now());
+    fallosPaso.current = 0;
+    if (f.t === 'tutorial' && f.paso === 0) pasosHechos.current = {};
     eventos.current = [];
     setVista(VISTA_INICIAL);
     if (f.t === 'reto') seguimiento.current = new SeguimientoReto();
     if (f.t === 'tutorial') setEscuchando(true);
     if (nuevoEscenario) setShell(crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
     setFase(f);
+  };
+
+  /** Paso del tutorial terminado: se anota y, si era el último, se guarda todo de una vez. */
+  const completarPaso = (paso: number) => {
+    const id = m.tutorial[paso]?.id;
+    crono.current.marcar(Date.now());
+    if (id) pasosHechos.current[id] = { fallos: fallosPaso.current, ms: crono.current.ms };
+    const siguiente = paso + 1;
+    if (siguiente >= m.tutorial.length) {
+      const nuevos = pasosHechos.current;
+      // Cuenta la primera vez que se hace el tutorial (repetirlo no cambia las estadísticas).
+      actualizarMision((p) => ({ ...p, tutorialHecho: true, pasos: { ...nuevos, ...p.pasos } }));
+    }
+    irA({ t: 'tutorial', paso: siguiente }, false);
   };
 
   const reiniciarEscenario = () => {
@@ -145,6 +168,7 @@ function Mision({ m }: { m: MissionDef }) {
 
   // Tras cada orden: anotar, validar y contar fallos (GDD 6.3 y 10.2).
   const alEjecutar = async (o: OrdenEjecutada) => {
+    crono.current.marcar(Date.now());
     const s = shellRef.current;
     const f = faseRef.current;
     eventos.current.push({
@@ -171,10 +195,9 @@ function Mision({ m }: { m: MissionDef }) {
       if (r.ok) {
         // El paso que enseña `exit` (misión 1): esta vez no se sale de la misión.
         if (o.resultado.salir) exitEnsenado.current = true;
-        const siguiente = f.paso + 1;
-        if (siguiente >= m.tutorial.length) actualizarMision((p) => ({ ...p, tutorialHecho: true }));
-        irA({ t: 'tutorial', paso: siguiente }, false);
+        completarPaso(f.paso);
       } else {
+        if (error !== null) fallosPaso.current++;
         setVista((v) => ({ ...v, error, objetivos: r.objetivos }));
       }
       return;
@@ -197,8 +220,9 @@ function Mision({ m }: { m: MissionDef }) {
       actualizarMision((p) => {
         const previo = p.retos[reto.id];
         // Se guarda el mejor intento.
-        if (previo && previo.xp >= xpGanada) return p;
-        return { ...p, retos: { ...p.retos, [reto.id]: { xp: xpGanada, fallos: seg.fallos, pistas: seg.pistasAbiertas } } };
+        const ms = crono.current.ms;
+        if (previo && previo.xp >= xpGanada) return previo.ms === undefined ? { ...p, retos: { ...p.retos, [reto.id]: { ...previo, ms } } } : p;
+        return { ...p, retos: { ...p.retos, [reto.id]: { xp: xpGanada, fallos: seg.fallos, pistas: seg.pistasAbiertas, ms } } };
       });
     }
     setVista({
@@ -253,10 +277,11 @@ function Mision({ m }: { m: MissionDef }) {
   const botonBocadillo = bocadillo?.informativo ? 'Continuar' : '¡A practicar!';
   const seguirBocadillo = () => {
     if (fase.t !== 'tutorial') return;
-    if (!m.tutorial[fase.paso]?.informativo) return setEscuchando(false);
-    const siguiente = fase.paso + 1;
-    if (siguiente >= m.tutorial.length) actualizarMision((p) => ({ ...p, tutorialHecho: true }));
-    irA({ t: 'tutorial', paso: siguiente }, false);
+    if (!m.tutorial[fase.paso]?.informativo) {
+      crono.current.marcar(Date.now());
+      return setEscuchando(false);
+    }
+    completarPaso(fase.paso);
   };
 
   return (
