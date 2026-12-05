@@ -39,9 +39,10 @@ export interface PropsTerminal {
   alEjecutar?: (orden: OrdenEjecutada) => void | Promise<void>;
   /**
    * `exit` en el prompt: salir de la pantalla. Devuelve `false` si la pantalla se queda abierta
-   * (p. ej. pide confirmación); entonces vuelve el prompt.
+   * (p. ej. pide confirmación); entonces vuelve el prompt. Si devuelve un texto, se queda abierta
+   * y el texto sale como aviso [Aula].
    */
-  alSalir?: () => void | boolean;
+  alSalir?: () => void | boolean | string;
 }
 
 export function Terminal({ shell, alEjecutar, alSalir }: PropsTerminal) {
@@ -103,7 +104,9 @@ export function Terminal({ shell, alEjecutar, alSalir }: PropsTerminal) {
       alEjecutar: (o) => callback.current?.(o),
       alSalir: () => {
         if (!salir.current) return 'sin-salida';
-        return salir.current() === false ? 'sigue' : 'cerrada';
+        const r = salir.current();
+        if (typeof r === 'string') return { aviso: r };
+        return r === false ? 'sigue' : 'cerrada';
       },
     });
     term.onData((d) => c.recibir(d));

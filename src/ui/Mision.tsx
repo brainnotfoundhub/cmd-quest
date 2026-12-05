@@ -97,6 +97,8 @@ function Mision({ m }: { m: MissionDef }) {
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
   const [chuleta, setChuleta] = useState(false);
   const navegar = useNavigate();
+  /** `exit` acaba de completar un paso del tutorial: no se sale (se está aprendiendo). */
+  const exitEnsenado = useRef(false);
   /** Logros conseguidos desde que se abrió la misión (para el resultado). */
   const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
@@ -158,6 +160,8 @@ function Mision({ m }: { m: MissionDef }) {
       const r = await validar(paso.validador, { eventos: eventos.current, vfs: s.vfs });
       if (faseRef.current !== f) return;
       if (r.ok) {
+        // El paso que enseña `exit` (misión 1): esta vez no se sale de la misión.
+        if (o.resultado.salir) exitEnsenado.current = true;
         const siguiente = f.paso + 1;
         if (siguiente >= m.tutorial.length) actualizarMision((p) => ({ ...p, tutorialHecho: true }));
         irA({ t: 'tutorial', paso: siguiente }, false);
@@ -255,7 +259,17 @@ function Mision({ m }: { m: MissionDef }) {
       </header>
       <div className="mision__cuerpo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={alEjecutar} alSalir={() => void navegar('/')} />
+          <Terminal
+            shell={shell}
+            alEjecutar={alEjecutar}
+            alSalir={() => {
+              if (exitEnsenado.current) {
+                exitEnsenado.current = false;
+                return '[Aula] ¡Bien! Esta vez sigues aquí para hacer los retos. A partir de ahora, exit cerrará la misión y te devolverá al mapa (tu avance queda guardado).';
+              }
+              void navegar('/');
+            }}
+          />
         </section>
         <aside className="tutor" aria-label={`Panel del ${TUTOR_NAME}`} aria-live="polite">
           {fase.t === 'intro' && (

@@ -78,7 +78,7 @@ export const m01: MissionDef = {
     {
       id: 'm01-t5',
       texto:
-        'Por último, `exit` **cierra la consola**. En Windows se cierra la ventana de CMD; aquí, `exit` cierra la misión (o el Laboratorio) y te devuelve al mapa, con tu avance guardado. Escribe `exit` ahora y, desde el mapa, pulsa **Continuar** para hacer los retos.',
+        'Por último, `exit` **cierra la consola**. En Windows se cierra la ventana de CMD; aquí, `exit` cierra la misión (o el Laboratorio) y te devuelve al mapa, con tu avance guardado. Escríbelo ahora para practicar: esta vez **no sales**, porque aún te quedan los retos. A partir de aquí, sí te sacará.',
       comandoSugerido: 'exit',
       solucion: { comandos: ['exit'] },
       validador: { t: 'ran', patron: r`^exit$`, flags: 'i' },
