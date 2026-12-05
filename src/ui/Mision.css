@@ -288,8 +288,10 @@
   opacity: 0.6;
 }
 
-/* Los ejemplos del tutorial no deben quedar cortados en un panel estrecho. */
+/* Ejemplos del tutorial: una orden o una ruta nunca se parte en dos líneas.
+   Letra algo menor para que quepan en el panel; si aun así no caben, se desplazan. */
 .tutor__bloque pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
+  font-size: 0.82rem;
 }

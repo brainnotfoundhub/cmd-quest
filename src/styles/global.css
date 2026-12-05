@@ -219,3 +219,21 @@ pre {
     transform: translateY(6px);
   }
 }
+
+/* Código en línea de los textos (Texto.tsx): nunca se parte por dentro; pasa entero a la
+   línea siguiente. Solo en pantallas muy estrechas una ruta larga puede cortarse tras una `\`. */
+.codigo,
+.codigo__trozo {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .codigo:has(.codigo__trozo) {
+    white-space: normal;
+  }
+
+  /* Espacio de anchura cero tras cada `\`: el único sitio donde se puede cortar. */
+  .codigo__trozo:not(:last-child)::after {
+    content: '\200B';
+  }
+}
