@@ -8,6 +8,7 @@ import { progresoDe } from '../game/progreso';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import './Hub.css';
+import { Tecleado } from './Tecleado';
 import { cambiarTodasAbiertas, useTodasAbiertas } from './todasAbiertas';
 import { useTitulo } from './titulo';
 
@@ -27,8 +28,21 @@ export function Hub() {
   const limite = local || profesor ? 13 : (config?.desbloqueadoHasta ?? 0);
   const acceso = (n: number): Acceso => (todas || profesor ? 'ok' : misionAccesible(n, limite, progreso));
 
+  const hechas = MISIONES.filter((m) => progresoDe(progreso, m.id).completada).length;
+  const siguiente = MISIONES.find((m) => acceso(m.numero) === 'ok' && !progresoDe(progreso, m.id).completada);
+  const saludo = usuario ? `Conexión establecida. Hola, ${usuario.alias}.` : 'Conexión establecida. Hola, operador.';
+  const objetivo = siguiente
+    ? `Siguiente objetivo: misión ${String(siguiente.numero).padStart(2, '0')} · ${siguiente.titulo}.`
+    : hechas === MISIONES.length
+      ? 'Todas las misiones completadas. Te espera La Prueba.'
+      : 'Esperando a que el profesor abra la siguiente misión.';
+
   return (
     <main className="hub">
+      <section className="hub__consola" aria-label="Estado">
+        <Tecleado lineas={[saludo, objetivo]} />
+        <BarraProgreso hechas={hechas} total={MISIONES.length} />
+      </section>
 
       {local && (
         <p className="hub__aviso" role="note">
@@ -42,22 +56,32 @@ export function Hub() {
       )}
 
       <ol className="hub__lista">
-        {MISIONES.map((m) => {
+        {MISIONES.map((m, i) => {
           const pm = progresoDe(progreso, m.id);
           const a = acceso(m.numero);
           const enCurso = !pm.completada && (pm.tutorialHecho || Object.keys(pm.retos).length > 0);
           const estado = pm.completada ? 'completada' : a !== 'ok' ? 'bloqueada' : enCurso ? 'en-curso' : 'disponible';
           return (
-            <li key={m.id} className={`hub__mision hub__mision--${estado}`}>
+            <li
+              key={m.id}
+              className={`hub__mision hub__mision--${estado}${m === siguiente ? ' hub__mision--siguiente' : ''}`}
+              style={{ animationDelay: `${i * 40}ms` }}
+            >
               <span className="hub__numero">{String(m.numero).padStart(2, '0')}</span>
               <div className="hub__info">
                 <h2>{m.titulo}</h2>
                 <p>{m.introduccion}</p>
               </div>
               <div className="hub__estado">
-                {pm.completada && <Estrellas n={pm.estrellas} />}
+                {(pm.completada || m === siguiente) && (
+                  <span className="hub__marcas">
+                    {pm.completada && <span className="hub__etiqueta">Completada</span>}
+                    {m === siguiente && <span className="hub__etiqueta hub__etiqueta--siguiente">▶ Siguiente</span>}
+                    {pm.completada && <Estrellas n={pm.estrellas} />}
+                  </span>
+                )}
                 {a === 'ok' ? (
-                  <Link to={`/mision/${m.id}`} className="boton">
+                  <Link to={`/mision/${m.id}`} className={pm.completada ? 'boton boton--secundario' : 'boton'}>
                     {pm.completada ? 'Repetir' : enCurso ? 'Continuar' : 'Empezar'}
                   </Link>
                 ) : (
@@ -95,6 +119,20 @@ export function Hub() {
         </section>
       )}
     </main>
+  );
+}
+
+/** Barra de progreso de estilo consola: [██████░░░░░░] 5/12 */
+function BarraProgreso({ hechas, total }: { hechas: number; total: number }) {
+  const ancho = 24;
+  const llenos = Math.round((hechas / total) * ancho);
+  return (
+    <p className="hub__barra" role="img" aria-label={`Progreso: ${hechas} de ${total} misiones`}>
+      <span aria-hidden="true">
+        PROGRESO [<span className="hub__barra-llena">{'█'.repeat(llenos)}</span>
+        <span className="hub__barra-vacia">{'░'.repeat(ancho - llenos)}</span>] {hechas}/{total}
+      </span>
+    </p>
   );
 }
 

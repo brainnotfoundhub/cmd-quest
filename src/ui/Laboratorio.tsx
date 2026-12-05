@@ -15,6 +15,7 @@ import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import './Mision.css';
 import { useTitulo } from './titulo';
+import { TextoDescifrado } from './TextoDescifrado';
 
 export function Laboratorio() {
   const { sesion, progreso } = useDatos();
@@ -83,7 +84,9 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
         <Link to="/" className="mision__volver">
           ← Mapa
         </Link>
-        <h1>Laboratorio</h1>
+        <h1>
+          <TextoDescifrado texto="Laboratorio" />
+        </h1>
         <span className="mision__progreso">Terminal libre: aquí no hay retos ni fallos. Tu disco se guarda en este navegador.</span>
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={() => descargar('laboratorio_cmdquest.json', JSON.stringify(estadoDe(shell)), 'application/json')}>

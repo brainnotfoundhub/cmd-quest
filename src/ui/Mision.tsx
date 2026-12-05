@@ -25,6 +25,7 @@ import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
 import './Mision.css';
 import { useTitulo } from './titulo';
+import { TextoDescifrado } from './TextoDescifrado';
 
 type Fase =
   | { t: 'intro' }
@@ -239,7 +240,7 @@ function Mision({ m }: { m: MissionDef }) {
           ← Mapa
         </Link>
         <h1>
-          Misión {m.numero} · {m.titulo}
+          <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>
         <span className="mision__progreso">{progresoTexto}</span>
         <div className="mision__botones">

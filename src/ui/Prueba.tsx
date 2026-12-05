@@ -20,6 +20,7 @@ import { Texto } from './Texto';
 import './Mision.css';
 import './Prueba.css';
 import { useTitulo } from './titulo';
+import { TextoDescifrado } from './TextoDescifrado';
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 
@@ -191,7 +192,9 @@ function Prueba() {
             ← Mapa
           </Link>
         )}
-        <h1>La Prueba</h1>
+        <h1>
+          <TextoDescifrado texto="La Prueba" />
+        </h1>
         <span className="mision__progreso">
           {fase === 'tarea' ? `Tarea ${numeroTarea} de ${TAREAS_PRUEBA.length}` : fase === 'final' ? 'Terminada' : 'Introducción'}
         </span>
