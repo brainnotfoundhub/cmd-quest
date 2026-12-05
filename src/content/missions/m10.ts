@@ -20,7 +20,7 @@ export const m10: MissionDef = {
     {
       id: 'm10-t1',
       texto:
-        'Un script puede recibir datos al ejecutarlo: lo que escribes detrás de su nombre son sus **parámetros**. Dentro, `%1` es el primero. Crea `param.bat` con:\n```\n@echo off\necho Primer parametro: %1\n```\ny ejecútalo con `param Zion`.',
+        'Un script puede recibir datos al ejecutarlo: lo que escribes detrás de su nombre son sus **parámetros**. Así el mismo script sirve con datos distintos sin tener que cambiarlo. Dentro, `%1` es el primero. Crea `param.bat` con:\n```\n@echo off\necho Primer parametro: %1\n```\ny ejecútalo con `param Zion`.',
       comandoSugerido: 'notepad param.bat',
       solucion: { comandos: ["notepad param.bat", "param Zion"], ficheros: { "C:\\Fabrica\\param.bat": "@echo off\necho Primer parametro: %1\n" } },
       validador: { t: 'out', contiene: 'Primer parametro: Zion', ambito: 'cualquiera' },
@@ -36,7 +36,7 @@ export const m10: MissionDef = {
     {
       id: 'm10-t3',
       texto:
-        '`set nombre=valor` guarda un valor en una **variable**; `%nombre%` lo usa. Funciona también en la consola. Escribe `set jefe=Morfeo` y luego `echo El jefe es %jefe%`. Ojo: no pongas espacios alrededor del `=`.',
+        'Una **variable** es una caja con nombre donde guardas un dato para usarlo después. `set nombre=valor` la llena y `%nombre%` usa lo que tiene dentro. Funciona también en la consola. Escribe `set jefe=Morfeo` y luego `echo El jefe es %jefe%`. Ojo: no pongas espacios alrededor del `=`.',
       comandoSugerido: 'set jefe=Morfeo',
       solucion: { comandos: ["set jefe=Morfeo", "echo El jefe es %jefe%"] },
       validador: { t: 'out', contiene: 'El jefe es Morfeo', ambito: 'cualquiera' },
@@ -44,7 +44,7 @@ export const m10: MissionDef = {
     {
       id: 'm10-t4',
       texto:
-        '`set /p variable=Texto` muestra `Texto` como **pregunta** y guarda en la variable lo que escriba el usuario. Lo que va tras el `=` es la pregunta, no un valor (incluidos los espacios). Prueba `set /p nombre=¿Cómo te llamas? `, responde, y luego `echo Hola, %nombre%`.',
+        '`set /p` sirve para que el script **pregunte** algo al usuario. `set /p variable=Texto` muestra `Texto` como pregunta y guarda en la variable lo que escriba el usuario. Lo que va tras el `=` es la pregunta, no un valor (incluidos los espacios). Prueba `set /p nombre=¿Cómo te llamas? `, responde, y luego `echo Hola, %nombre%`.',
       comandoSugerido: 'set /p nombre=¿Cómo te llamas? ',
       solucion: { comandos: ["set /p nombre=¿Cómo te llamas? ", "echo Hola, %nombre%"], respuestas: ["Neo"] },
       validador: {

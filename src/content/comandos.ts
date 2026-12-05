@@ -17,6 +17,8 @@ export interface FichaComando {
   alias?: string[];
   mision: number;
   resumen: string;
+  /** Para qué sirve en la vida real: cuándo lo usarías. */
+  paraQue: string;
   sintaxis: string[];
   opciones?: OpcionComando[];
   ejemplos?: [orden: string, explicacion: string][];
@@ -31,6 +33,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'help',
     mision: 1,
     resumen: 'Lista los comandos que conoce CMD. Con un nombre detrás, explica ese comando.',
+    paraQue: 'Cuando no recuerdas cómo se llama una orden.',
     sintaxis: ['help', 'help comando'],
     ejemplos: [['help dir', 'Ayuda del comando dir.']],
     cubre: ['help'],
@@ -40,6 +43,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '/?',
     mision: 1,
     resumen: 'Detrás de cualquier comando, muestra su ayuda: para qué sirve y qué opciones tiene.',
+    paraQue: 'Cuando sabes qué orden quieres pero no cómo se escribe o qué opciones tiene.',
     sintaxis: ['comando /?'],
     ejemplos: [['copy /?', 'Todas las opciones de copy.']],
     cubre: ['/?'],
@@ -49,6 +53,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'cls',
     mision: 1,
     resumen: 'Borra la pantalla. No borra ningún fichero, solo lo que se ve.',
+    paraQue: 'Cuando hay tanto texto en pantalla que ya no ves lo importante.',
     sintaxis: ['cls'],
     cubre: ['cls'],
   },
@@ -57,6 +62,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'ver',
     mision: 1,
     resumen: 'Muestra la versión de Windows.',
+    paraQue: 'Para saber qué Windows tiene un equipo, por ejemplo si te lo pide un técnico.',
     sintaxis: ['ver'],
     cubre: ['ver'],
   },
@@ -65,6 +71,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'prompt',
     mision: 1,
     resumen: 'Cambia el texto que aparece antes de cada orden (el «símbolo del sistema»). Sin nada detrás, vuelve al normal.',
+    paraQue: 'Para que el prompt sea más corto o muestre otra información, como la hora.',
     sintaxis: ['prompt texto', 'prompt'],
     opciones: [
       { o: '$P', d: 'Unidad y carpeta actual.' },
@@ -85,6 +92,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'date /t',
     mision: 1,
     resumen: 'Muestra la fecha de hoy. Con /t solo la enseña; sin /t pediría una fecha nueva.',
+    paraQue: 'Para saber la fecha del equipo o apuntarla en un fichero.',
     sintaxis: ['date /t'],
     opciones: [{ o: '/t', d: 'Solo mostrar la fecha, sin cambiarla.' }],
     cubre: ['date /t'],
@@ -94,6 +102,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'time /t',
     mision: 1,
     resumen: 'Muestra la hora actual (horas y minutos).',
+    paraQue: 'Para saber la hora del equipo o apuntarla en un fichero.',
     sintaxis: ['time /t'],
     opciones: [{ o: '/t', d: 'Solo mostrar la hora, sin cambiarla.' }],
     cubre: ['time /t'],
@@ -103,6 +112,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'exit',
     mision: 1,
     resumen: 'Cierra el símbolo del sistema. Aquí te devuelve al mapa.',
+    paraQue: 'Cuando has terminado de trabajar en la consola.',
     sintaxis: ['exit', 'exit /b'],
     opciones: [{ o: '/b', d: 'Dentro de un .bat: termina solo el script, sin cerrar la ventana.', mision: 9 }],
     cubre: ['exit'],
@@ -114,6 +124,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'dir',
     mision: 2,
     resumen: 'Lista los ficheros y carpetas de una carpeta. Sin ruta, la carpeta actual.',
+    paraQue: 'Siempre que quieras saber qué hay en una carpeta o cómo se llama exactamente un fichero.',
     sintaxis: ['dir', 'dir [ruta] [opciones]'],
     opciones: [
       { o: '/b', d: 'Solo los nombres, sin fechas ni tamaños.' },
@@ -134,6 +145,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['chdir'],
     mision: 2,
     resumen: 'Cambia de carpeta. Sin nada detrás, dice en qué carpeta estás.',
+    paraQue: 'Para ir a la carpeta donde quieres trabajar, como hacer doble clic en ella en el Explorador.',
     sintaxis: ['cd ruta', 'cd ..', 'cd \\', 'cd'],
     opciones: [
       { o: '..', d: 'Sube a la carpeta de arriba.' },
@@ -152,6 +164,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['E:'],
     mision: 2,
     resumen: 'Escribir la letra de una unidad y dos puntos cambia a esa unidad (disco, USB…).',
+    paraQue: 'Para trabajar en otro disco, por ejemplo en un pendrive.',
     sintaxis: ['letra:'],
     ejemplos: [['D:', 'Pasa a la unidad D. Para volver: C:']],
     cubre: ['D:', 'E:'],
@@ -164,6 +177,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['mkdir'],
     mision: 3,
     resumen: 'Crea una carpeta. Si la ruta tiene carpetas que no existen, las crea también.',
+    paraQue: 'Para organizar tus ficheros en carpetas nuevas.',
     sintaxis: ['md nombre', 'md ruta\\nombre'],
     ejemplos: [['md Nave\\Motores', 'Crea Nave (si no existe) y dentro Motores.']],
     cubre: ['md', 'mkdir'],
@@ -174,6 +188,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['rmdir'],
     mision: 3,
     resumen: 'Borra una carpeta. Sin opciones, solo si está vacía.',
+    paraQue: 'Para quitar carpetas que ya no necesitas.',
     sintaxis: ['rd carpeta', 'rd /s /q carpeta'],
     opciones: [
       { o: '/s', d: 'Borra también todo lo que tiene dentro (pide confirmación).' },
@@ -187,6 +202,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'tree',
     mision: 3,
     resumen: 'Dibuja el árbol de carpetas a partir de una carpeta.',
+    paraQue: 'Para ver de un vistazo qué carpetas hay dentro de cuáles.',
     sintaxis: ['tree [ruta] [opciones]'],
     opciones: [
       { o: '/f', d: 'Muestra también los ficheros de cada carpeta.' },
@@ -202,6 +218,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'type',
     mision: 4,
     resumen: 'Muestra en pantalla el contenido de un fichero de texto.',
+    paraQue: 'Para leer rápido un fichero de texto sin abrir ningún programa.',
     sintaxis: ['type fichero'],
     ejemplos: [['type notas.txt', 'Lee notas.txt.']],
     cubre: ['type'],
@@ -211,6 +228,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'copy',
     mision: 4,
     resumen: 'Copia uno o varios ficheros. Si el destino es una carpeta, conserva el nombre.',
+    paraQue: 'Para tener un duplicado de un fichero o llevarlo a otro disco sin quitarlo de donde está.',
     sintaxis: ['copy origen destino'],
     opciones: [
       { o: '/y', d: 'Sobrescribe sin preguntar si el destino ya existe.' },
@@ -228,6 +246,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['rename'],
     mision: 4,
     resumen: 'Cambia el nombre de un fichero o carpeta. El nombre nuevo va sin ruta.',
+    paraQue: 'Cuando un fichero o carpeta tiene un nombre que no te sirve.',
     sintaxis: ['ren nombre_actual nombre_nuevo'],
     ejemplos: [['ren informe.txt final.txt', 'informe.txt pasa a llamarse final.txt.']],
     cubre: ['ren', 'rename'],
@@ -237,6 +256,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'move',
     mision: 4,
     resumen: 'Mueve ficheros a otra carpeta (el original desaparece). También renombra carpetas.',
+    paraQue: 'Para cambiar un fichero de sitio, como arrastrarlo en el Explorador.',
     sintaxis: ['move origen destino'],
     opciones: [{ o: '/y', d: 'Sobrescribe sin preguntar si el destino ya existe.' }],
     ejemplos: [['move foto.jpg Fotos', 'Lleva foto.jpg a la carpeta Fotos.']],
@@ -248,6 +268,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['erase'],
     mision: 4,
     resumen: 'Borra ficheros (no carpetas). No van a la papelera.',
+    paraQue: 'Para quitar ficheros que sobran. Piénsalo antes: no se pueden recuperar.',
     sintaxis: ['del fichero'],
     opciones: [{ o: '/q', d: 'No pide confirmación al borrar con comodines.' }],
     ejemplos: [['del *.tmp', 'Borra todos los .tmp de la carpeta actual.']],
@@ -260,6 +281,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'Comodines * y ?',
     mision: 5,
     resumen: 'Sirven para nombrar varios ficheros a la vez en dir, copy, del, move…',
+    paraQue: 'Para trabajar con muchos ficheros de golpe sin escribir sus nombres uno a uno.',
     sintaxis: ['*', '?'],
     opciones: [
       { o: '*', d: 'Cualquier grupo de caracteres (o ninguno).' },
@@ -278,6 +300,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'attrib',
     mision: 6,
     resumen: 'Muestra o cambia los atributos de un fichero: + pone el atributo y - lo quita.',
+    paraQue: 'Para proteger un fichero contra borrados o para descubrir ficheros escondidos, como los de un virus.',
     sintaxis: ['attrib [fichero]', 'attrib +h -r fichero'],
     opciones: [
       { o: 'r', d: 'Solo lectura: no se puede modificar ni borrar.' },
@@ -299,6 +322,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'xcopy',
     mision: 7,
     resumen: 'Copia ficheros y carpetas enteras, con sus subcarpetas.',
+    paraQue: 'Para hacer una copia de seguridad de una carpeta con todo lo que tiene dentro.',
     sintaxis: ['xcopy origen destino [opciones]'],
     opciones: [
       { o: '/s', d: 'Copia las subcarpetas que no están vacías.' },
@@ -316,6 +340,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'echo',
     mision: 8,
     resumen: 'Escribe un texto en pantalla (o en un fichero, si lo rediriges).',
+    paraQue: 'Para mostrar mensajes, sobre todo en los scripts, o para escribir una línea en un fichero.',
     sintaxis: ['echo texto'],
     opciones: [
       { o: 'echo.', d: 'Escribe una línea en blanco.', mision: 9 },
@@ -329,6 +354,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '> y >>',
     mision: 8,
     resumen: 'Mandan lo que escribe un comando a un fichero en vez de a la pantalla.',
+    paraQue: 'Para guardar lo que sale en pantalla (un listado, un informe) y mirarlo después.',
     sintaxis: ['comando > fichero', 'comando >> fichero'],
     opciones: [
       { o: '>', d: 'Crea el fichero (si existía, lo machaca).' },
@@ -345,6 +371,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '<',
     mision: 8,
     resumen: 'Hace que un comando lea de un fichero en vez del teclado.',
+    paraQue: 'Para que un comando trabaje con lo que hay en un fichero, sin que tengas que escribirlo.',
     sintaxis: ['comando < fichero'],
     ejemplos: [['sort < nombres.txt', 'Ordena las líneas de nombres.txt.']],
     cubre: ['<'],
@@ -354,6 +381,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '| (tubería)',
     mision: 8,
     resumen: 'Pasa lo que escribe un comando como entrada del siguiente.',
+    paraQue: 'Para encadenar comandos, por ejemplo filtrar con find lo que muestra otro.',
     sintaxis: ['comando1 | comando2'],
     ejemplos: [
       ['dir /b | sort', 'Lista los nombres ordenados.'],
@@ -366,6 +394,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'nul',
     mision: 8,
     resumen: 'Un «fichero» especial que lo tira todo. Sirve para que un comando no escriba nada.',
+    paraQue: 'Cuando no quieres ver lo que dice un comando, solo que lo haga.',
     sintaxis: ['comando > nul'],
     ejemplos: [['copy a.txt b.txt > nul', 'Copia sin mostrar «1 archivo(s) copiado(s)».']],
     cubre: ['nul'],
@@ -375,6 +404,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'more',
     mision: 8,
     resumen: 'Muestra un texto largo pantalla a pantalla. Espacio para seguir.',
+    paraQue: 'Para leer un texto largo sin que se te escape nada por arriba.',
     sintaxis: ['more fichero', 'comando | more'],
     ejemplos: [['type largo.txt | more', 'Lee largo.txt poco a poco.']],
     cubre: ['more'],
@@ -384,6 +414,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'sort',
     mision: 8,
     resumen: 'Ordena líneas alfabéticamente.',
+    paraQue: 'Para ordenar una lista, por ejemplo de nombres.',
     sintaxis: ['sort fichero', 'comando | sort'],
     opciones: [{ o: '/r', d: 'Orden inverso (de la Z a la A).' }],
     ejemplos: [['sort /r nombres.txt', 'Nombres de la Z a la A.']],
@@ -394,6 +425,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'find',
     mision: 8,
     resumen: 'Busca un texto en ficheros y muestra las líneas que lo contienen. El texto va entre comillas.',
+    paraQue: 'Para encontrar un dato en un fichero largo, como Ctrl+F.',
     sintaxis: ['find "texto" fichero', 'comando | find "texto"'],
     opciones: [
       { o: '/i', d: 'No distingue mayúsculas de minúsculas.' },
@@ -409,6 +441,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'systeminfo',
     mision: 8,
     resumen: 'Muestra información del equipo: sistema, memoria, procesador…',
+    paraQue: 'Para conocer el equipo: qué Windows tiene, cuánta memoria, qué procesador…',
     sintaxis: ['systeminfo'],
     ejemplos: [['systeminfo | find "Memoria"', 'Solo las líneas de memoria.']],
     cubre: ['systeminfo'],
@@ -420,6 +453,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'Scripts .bat',
     mision: 9,
     resumen: 'Un fichero .bat es una lista de órdenes que se ejecutan una tras otra. Se lanza escribiendo su nombre.',
+    paraQue: 'Para automatizar tareas que repites a menudo: las escribes una vez y las lanzas cuando quieras.',
     sintaxis: ['nombre.bat', 'nombre'],
     ejemplos: [['saludo', 'Ejecuta saludo.bat de la carpeta actual.']],
     cubre: ['.bat'],
@@ -429,6 +463,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'copy con',
     mision: 9,
     resumen: 'Crea un fichero escribiéndolo en el terminal. Para terminar: Ctrl+Z (o F6) y Enter.',
+    paraQue: 'Para crear rápido un fichero corto sin abrir ningún editor.',
     sintaxis: ['copy con fichero'],
     ejemplos: [['copy con hola.bat', 'Escribe las líneas, luego Ctrl+Z y Enter.']],
     cubre: ['copy con'],
@@ -438,6 +473,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'notepad',
     mision: 9,
     resumen: 'Abre el editor para escribir o cambiar un fichero. Ctrl+S guarda y Esc cierra.',
+    paraQue: 'Para escribir o corregir un script o un fichero de texto con calma.',
     sintaxis: ['notepad fichero'],
     ejemplos: [['notepad copia.bat', 'Edita copia.bat (lo crea si no existe).']],
     cubre: ['notepad'],
@@ -447,6 +483,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '@echo off',
     mision: 9,
     resumen: 'Primera línea de casi todos los .bat: oculta las órdenes y solo se ve lo que escriben. La @ oculta esa misma línea.',
+    paraQue: 'Para que tu script muestre solo sus mensajes y no cada orden que ejecuta.',
     sintaxis: ['@echo off'],
     cubre: ['@echo off'],
   },
@@ -456,6 +493,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['::'],
     mision: 9,
     resumen: 'Comentario: una línea que el script no ejecuta. Sirve para explicar el código.',
+    paraQue: 'Para dejar notas en un script que expliquen qué hace cada parte.',
     sintaxis: ['rem texto', ':: texto'],
     ejemplos: [['rem Copia de seguridad diaria', 'Nota para quien lea el script.']],
     cubre: ['rem', '::'],
@@ -465,6 +503,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'pause',
     mision: 9,
     resumen: 'Para el script hasta que pulses una tecla («Presione una tecla para continuar…»).',
+    paraQue: 'Para que dé tiempo a leer lo que ha salido antes de que el script siga o se cierre.',
     sintaxis: ['pause'],
     opciones: [{ o: 'pause > nul', d: 'Espera sin mostrar el mensaje.' }],
     cubre: ['pause'],
@@ -474,6 +513,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'Ctrl+C',
     mision: 9,
     resumen: 'Interrumpe el comando o script que está en marcha. En un script pregunta si quieres terminarlo (S/N).',
+    paraQue: 'Cuando un comando o script se queda colgado o no termina nunca.',
     sintaxis: ['Ctrl + C'],
     cubre: ['Ctrl+C'],
   },
@@ -484,6 +524,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '%0, %1 … %9',
     mision: 10,
     resumen: 'Dentro de un .bat, los datos que escribes detrás de su nombre al lanzarlo.',
+    paraQue: 'Para que el mismo script sirva con datos distintos sin tener que cambiarlo.',
     sintaxis: ['script.bat dato1 dato2'],
     opciones: [
       { o: '%0', d: 'El nombre del propio script.' },
@@ -497,6 +538,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'set',
     mision: 10,
     resumen: 'Crea o cambia una variable. Sin nada detrás, lista todas.',
+    paraQue: 'Para guardar un dato (un nombre, un número) y usarlo después en el script.',
     sintaxis: ['set nombre=valor', 'set /p nombre=Pregunta: '],
     opciones: [
       { o: '/p', d: 'Pregunta al usuario y guarda lo que escriba.' },
@@ -512,6 +554,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '%variable%',
     mision: 10,
     resumen: 'Entre % se usa el valor de una variable.',
+    paraQue: 'Para usar el dato que guardaste en una variable.',
     sintaxis: ['%nombre%'],
     opciones: [
       { o: '%cd%', d: 'La carpeta actual.' },
@@ -529,6 +572,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'if',
     mision: 11,
     resumen: 'Ejecuta una orden solo si se cumple una condición.',
+    paraQue: 'Para que un script decida qué hacer según la situación.',
     sintaxis: ['if exist fichero orden', 'if "%1"=="texto" orden', 'if not condición orden'],
     opciones: [
       { o: 'exist', d: 'Si el fichero o carpeta existe.' },
@@ -548,6 +592,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: [':etiqueta'],
     mision: 11,
     resumen: 'Salta a una etiqueta del script. Una etiqueta es una línea que empieza por dos puntos.',
+    paraQue: 'Para saltarse partes de un script o volver atrás, por ejemplo en un menú.',
     sintaxis: ['goto etiqueta', ':etiqueta'],
     ejemplos: [['goto fin  …  :fin', 'Se salta todo lo que hay hasta :fin.']],
     cubre: ['goto', ':etiqueta'],
@@ -559,6 +604,7 @@ export const COMANDOS: readonly FichaComando[] = [
     alias: ['if errorlevel'],
     mision: 11,
     resumen: 'Número que deja cada orden al acabar: 0 si fue bien, otro si algo falló. find deja 1 si no encuentra nada.',
+    paraQue: 'Para saber si la orden anterior funcionó y actuar en consecuencia.',
     sintaxis: ['echo %errorlevel%', 'if errorlevel n orden', 'if %errorlevel%==0 orden'],
     opciones: [
       { o: 'if errorlevel n', d: 'Se cumple si ERRORLEVEL es n o MÁS. Por eso se comprueba primero el número más alto.' },
@@ -575,6 +621,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: '&& y ||',
     mision: 11,
     resumen: 'Unen dos órdenes en una línea: && hace la segunda solo si la primera fue bien; || solo si falló.',
+    paraQue: 'Para decidir en una sola línea qué hacer si algo sale bien o mal.',
     sintaxis: ['orden1 && orden2', 'orden1 || orden2', 'orden1 && orden2 || orden3'],
     ejemplos: [
       ['md Copias && echo Creada', 'Solo dice Creada si md funcionó.'],
@@ -589,6 +636,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'for',
     mision: 12,
     resumen: 'Repite una orden para cada elemento de una lista o cada fichero que encaje con un patrón.',
+    paraQue: 'Para no escribir lo mismo muchas veces: hacer algo con cada fichero o cada nombre de una lista.',
     sintaxis: ['for %%i in (lista) do orden', 'for %i in (lista) do orden'],
     opciones: [
       { o: '%%i', d: 'La variable del bucle dentro de un .bat (dos %).' },
@@ -605,6 +653,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'call',
     mision: 12,
     resumen: 'Ejecuta otro .bat y, cuando acaba, vuelve al script que lo llamó.',
+    paraQue: 'Para dividir un script grande en piezas más pequeñas y reutilizarlas.',
     sintaxis: ['call otro.bat [datos]'],
     ejemplos: [['call copia.bat Informes', 'Lanza copia.bat con %1 = Informes y luego sigue.']],
     cubre: ['call'],
@@ -616,6 +665,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'hostname',
     mision: 13,
     resumen: 'Muestra el nombre del equipo.',
+    paraQue: 'Para saber en qué equipo estás, por ejemplo al pedir ayuda a un técnico.',
     sintaxis: ['hostname'],
     cubre: ['hostname'],
   },
@@ -624,6 +674,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'whoami',
     mision: 13,
     resumen: 'Muestra quién eres: equipo\\usuario.',
+    paraQue: 'Para saber con qué usuario has entrado en el equipo.',
     sintaxis: ['whoami'],
     cubre: ['whoami'],
   },
@@ -632,6 +683,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'ipconfig',
     mision: 13,
     resumen: 'Muestra la configuración de red: tu dirección IP, la máscara de subred y la puerta de enlace (el router).',
+    paraQue: 'Es lo primero que se mira cuando un equipo no tiene red o internet.',
     sintaxis: ['ipconfig', 'ipconfig /all'],
     opciones: [
       { o: '/all', d: 'Todo: nombre del equipo, dirección física (MAC), servidores DNS…' },
@@ -645,6 +697,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'ping',
     mision: 13,
     resumen: 'Manda mensajes a otro equipo para ver si responde y cuánto tarda (en milisegundos).',
+    paraQue: 'Para comprobar si otro equipo está encendido y conectado, o si llegas a internet.',
     sintaxis: ['ping equipo', 'ping dirección_ip'],
     opciones: [
       { o: '-n número', d: 'Cuántos mensajes mandar (4 si no se dice).' },
@@ -662,6 +715,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'tasklist',
     mision: 13,
     resumen: 'Lista los procesos (programas en marcha) con su número, el PID, y la memoria que usan.',
+    paraQue: 'Para ver qué programas hay en marcha, como el Administrador de tareas.',
     sintaxis: ['tasklist', 'tasklist /fi "imagename eq nombre.exe"'],
     opciones: [
       { o: '/fi "imagename eq x"', d: 'Solo los procesos con ese nombre (admite *).' },
@@ -676,6 +730,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'taskkill',
     mision: 13,
     resumen: 'Cierra procesos por su nombre o por su PID.',
+    paraQue: 'Para cerrar un programa que se ha colgado o que no debería estar en marcha.',
     sintaxis: ['taskkill /im nombre.exe', 'taskkill /pid número'],
     opciones: [
       { o: '/im', d: 'Por nombre, con su .exe. Admite *: agente*' },
@@ -693,6 +748,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'findstr',
     mision: 13,
     resumen: 'Busca texto en ficheros, como find, pero puede buscar varias palabras a la vez y usar patrones.',
+    paraQue: 'Para buscar en muchos ficheros a la vez, o varias palabras de golpe.',
     sintaxis: ['findstr palabra fichero', 'findstr "una otra" fichero', 'findstr /c:"una frase" fichero'],
     opciones: [
       { o: '/i', d: 'No distingue mayúsculas de minúsculas.' },
@@ -713,6 +769,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'robocopy',
     mision: 13,
     resumen: 'Copia carpetas enteras. Si lo repites, solo copia lo que ha cambiado: ideal para copias de seguridad.',
+    paraQue: 'Para hacer y mantener copias de seguridad de carpetas grandes.',
     sintaxis: ['robocopy origen destino [ficheros] [opciones]'],
     opciones: [
       { o: '/e', d: 'Con todas las subcarpetas, también las vacías.' },
@@ -731,6 +788,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'choice',
     mision: 13,
     resumen: 'Pregunta en un script y espera una tecla. ERRORLEVEL queda con el número de la opción: 1, 2, 3…',
+    paraQue: 'Para que un script haga una pregunta de opciones, como ¿Continuar? (S/N).',
     sintaxis: ['choice /c opciones /m "Pregunta"'],
     opciones: [
       { o: '/c sn', d: 'Las teclas válidas (SN si no se dice).' },
@@ -745,6 +803,7 @@ export const COMANDOS: readonly FichaComando[] = [
     nombre: 'shutdown',
     mision: 13,
     resumen: 'Apaga o reinicia el equipo. En el simulador nunca apaga nada.',
+    paraQue: 'Para apagar o reiniciar un equipo con una orden o programar que se apague más tarde.',
     sintaxis: ['shutdown /s /t segundos', 'shutdown /r /t segundos', 'shutdown /a'],
     opciones: [
       { o: '/s', d: 'Apagar.' },
