@@ -26,6 +26,13 @@ export interface OpcionesConsola {
   editor: Editor;
   /** Se llama tras cada orden, antes de mostrar el prompt (validación del reto). */
   alEjecutar?: (orden: OrdenEjecutada) => void | Promise<void>;
+  /**
+   * `exit` escrito en el prompt: cierra la pantalla (misión, Laboratorio…). Se llama después de
+   * `alEjecutar`, con el avance ya guardado. Devuelve `'cerrada'` si la pantalla se cierra,
+   * `'sigue'` si se queda (p. ej. la Prueba pide confirmación) y `'sin-salida'` si la pantalla no
+   * sabe salir: entonces el terminal sigue abierto con un aviso.
+   */
+  alSalir?: () => 'cerrada' | 'sigue' | 'sin-salida';
 }
 
 type Modo = 'ocupado' | 'comando' | 'linea' | 'tecla';
@@ -243,11 +250,19 @@ export class Consola {
     }
     if (generacion !== this.generacion) return;
     if (resultado.limpiar) this.limpiar();
-    if (resultado.salir) {
-      salida.escribir('[Aula] En Windows, exit cerraría la ventana de CMD. Aquí el terminal sigue abierto.\n', 'aula');
+    // `exit` dentro de un .bat: en Windows cerraría la ventana, pero aquí solo acaba el script,
+    // para no sacar al alumno de la misión al probar sus scripts.
+    const desdeScript = resultado.hechos.some((h) => h.t === 'script');
+    if (resultado.salir && desdeScript) {
+      salida.escribir('[Aula] En Windows, exit dentro de un .bat cerraría la ventana de CMD. Aquí solo termina el script. Para acabar un script sin cerrar nada se usa exit /b.\n', 'aula');
     }
     await this.opciones.alEjecutar?.({ linea, resultado, salida: texto });
-    if (generacion !== this.generacion) return;
+    // `exit` cierra aunque la orden haya cambiado de escenario (p. ej. el último paso del tutorial).
+    const r = resultado.salir && !desdeScript ? (this.opciones.alSalir?.() ?? 'sin-salida') : null;
+    if (r === 'cerrada' || generacion !== this.generacion) return;
+    if (r) {
+      if (r === 'sin-salida') salida.escribir('[Aula] En Windows, exit cerraría la ventana de CMD. Aquí el terminal sigue abierto.\n', 'aula');
+    }
     this.mostrarPrompt(!resultado.limpiar);
   }
 
