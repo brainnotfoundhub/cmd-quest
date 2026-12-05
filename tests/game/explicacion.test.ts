@@ -20,7 +20,7 @@ function misionDe(codigo: string): number {
 describe('Tutor: explicaciones según la misión', () => {
   it('nunca nombra órdenes de misiones posteriores', () => {
     const fallos: string[] = [];
-    for (let mision = 1; mision <= 12; mision++)
+    for (let mision = 1; mision <= 13; mision++)
       for (const codigo of (Object.keys(EXPLICACIONES) as CodigoError[]).filter((c) => mision >= (DESDE[c] ?? 1)))
         for (const linea of LINEAS) {
           const { explicacion } = explicarError(codigo, { linea, mision });
