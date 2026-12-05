@@ -39,7 +39,7 @@ export const m05: MissionDef = {
   tutorial: [
     {
       id: 'm05-t1',
-      texto: 'El asterisco `*` significa "cualquier cosa" (cero o más caracteres). `dir *.txt` lista solo los ficheros que acaban en `.txt`. Pruébalo.',
+      texto: 'Los **comodines** sirven para trabajar con muchos ficheros a la vez sin escribir sus nombres uno a uno. El asterisco `*` significa "cualquier cosa" (cero o más caracteres). `dir *.txt` lista solo los ficheros que acaban en `.txt`. Pruébalo.',
       comandoSugerido: 'dir *.txt',
       validador: { t: 'ran', patron: r`^dir\s+\*\.txt$`, flags: 'i' },
     },

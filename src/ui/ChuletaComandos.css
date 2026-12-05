@@ -120,6 +120,15 @@
   margin: 0 0 0.5rem;
 }
 
+.ficha-cmd .ficha-cmd__para {
+  color: var(--texto-suave);
+}
+
+.ficha-cmd__para strong {
+  color: var(--acento);
+  font-weight: 600;
+}
+
 .ficha-cmd__sintaxis {
   margin: 0 0 0.6rem;
   padding: 0.4rem 0.6rem;

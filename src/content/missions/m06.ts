@@ -28,7 +28,7 @@ export const m06: MissionDef = {
     {
       id: 'm06-t1',
       texto:
-        'Cada fichero tiene **atributos**: `A` (modificado, para copias de seguridad), `S` (sistema), `H` (oculto, *hidden*) y `R` (solo lectura, *read only*). `attrib` sin nada más los muestra para la carpeta actual. Escríbelo.',
+        'Cada fichero tiene **atributos**: `A` (modificado, para copias de seguridad), `S` (sistema), `H` (oculto, *hidden*) y `R` (solo lectura, *read only*). Con `attrib` puedes verlos y cambiarlos: por ejemplo, proteger un fichero para que nadie lo borre sin querer o descubrir ficheros escondidos, un truco típico de los virus. `attrib` sin nada más los muestra para la carpeta actual. Escríbelo.',
       comandoSugerido: 'attrib',
       validador: { t: 'ran', patron: r`^attrib$`, flags: 'i' },
     },

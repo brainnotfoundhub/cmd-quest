@@ -19,7 +19,7 @@ export const m11: MissionDef = {
     {
       id: 'm11-t1',
       texto:
-        '`if exist fichero comando` ejecuta el comando **solo si** el fichero existe. Funciona también en la consola. Prueba `if exist leeme.txt echo Esta aqui`.',
+        '`if` sirve para que un script **decida**: hace algo solo si se cumple una condición. `if exist fichero comando` ejecuta el comando **solo si** el fichero existe. Funciona también en la consola. Prueba `if exist leeme.txt echo Esta aqui`.',
       comandoSugerido: 'if exist leeme.txt echo Esta aqui',
       validador: { t: 'ran', patron: r`^if\s+exist\s+leeme\.txt\s+echo\s`, flags: 'i' },
     },
@@ -48,7 +48,7 @@ export const m11: MissionDef = {
     {
       id: 'm11-t5',
       texto:
-        '`goto etiqueta` salta a la línea `:etiqueta` (con dos puntos al definirla, **sin** ellos en el `goto`). Crea `salta.bat` con:\n```\n@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n```\ny ejecútalo.\n\n**Bonus:** un `goto` que vuelve hacia arriba (`:inicio` … `goto inicio`) crea un bucle infinito. Si lo pruebas, páralo con Ctrl+C.',
+        '`goto` sirve para saltarse partes de un script o volver atrás, por ejemplo en un menú. `goto etiqueta` salta a la línea `:etiqueta` (con dos puntos al definirla, **sin** ellos en el `goto`). Crea `salta.bat` con:\n```\n@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n```\ny ejecútalo.\n\n**Bonus:** un `goto` que vuelve hacia arriba (`:inicio` … `goto inicio`) crea un bucle infinito. Si lo pruebas, páralo con Ctrl+C.',
       comandoSugerido: 'notepad salta.bat',
       solucion: { comandos: ["notepad salta.bat", "salta"], ficheros: { "C:\\Scripts\\salta.bat": "@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n" } },
       validador: {
@@ -62,7 +62,7 @@ export const m11: MissionDef = {
     {
       id: 'm11-t6',
       texto:
-        'Cada orden, al acabar, deja un número en `%errorlevel%`: **0** si fue bien y otro número si algo falló. `find` deja 1 si no encuentra nada. Prueba `find "Adios" leeme.txt` y después `echo %errorlevel%`.',
+        'Cada orden, al acabar, deja un número en `%errorlevel%`: **0** si fue bien y otro número si algo falló. Sirve para saber si la orden anterior funcionó. `find` deja 1 si no encuentra nada. Prueba `find "Adios" leeme.txt` y después `echo %errorlevel%`.',
       comandoSugerido: 'echo %errorlevel%',
       solucion: { comandos: ['find "Adios" leeme.txt', 'echo %errorlevel%'] },
       validador: {
