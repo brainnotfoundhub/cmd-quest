@@ -5,6 +5,7 @@
 }
 
 .mision__barra {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 1rem;
@@ -19,9 +20,6 @@
   font-size: 1.1rem;
 }
 
-.mision__volver {
-  text-decoration: none;
-}
 
 .mision__progreso {
   color: var(--texto-suave);
@@ -276,4 +274,24 @@
   margin: 0 0.75rem 0.5rem;
   color: var(--texto-suave);
   font-size: 0.85rem;
+}
+
+/* Borde inferior de la barra con un degradado, como el marco de una consola. */
+.mision__barra::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--acento), transparent 70%);
+  opacity: 0.6;
+}
+
+/* Ejemplos del tutorial: una orden o una ruta nunca se parte en dos líneas.
+   Letra algo menor para que quepan en el panel; si aun así no caben, se desplazan. */
+.tutor__bloque pre {
+  white-space: pre;
+  overflow-x: auto;
+  font-size: 0.82rem;
 }

@@ -8,10 +8,10 @@ import { xpTotal } from '../game/progreso';
 import { rangoDe } from '../game/rangos';
 import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
+import { esPantallaDeTrabajo } from './rutas';
+import { TextoDescifrado } from './TextoDescifrado';
 import { useTodasAbiertas } from './todasAbiertas';
 import './Cabecera.css';
-
-const SIN_CABECERA = ['/mision/', '/laboratorio', '/prueba'];
 
 const clase = ({ isActive }: { isActive: boolean }) => (isActive ? 'boton' : 'boton boton--secundario');
 
@@ -19,7 +19,7 @@ export function Cabecera() {
   const { pathname } = useLocation();
   const { sesion, progreso, config, servicio } = useDatos();
   const todas = useTodasAbiertas(sesion.t === 'local');
-  if (SIN_CABECERA.some((r) => pathname.startsWith(r))) return null;
+  if (esPantallaDeTrabajo(pathname)) return null;
 
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const profesor = usuario?.rol === 'profesor';
@@ -28,29 +28,30 @@ export function Cabecera() {
 
   return (
     <header className="cabecera">
-      <h1>{APP_NAME}</h1>
-      <dl className="cabecera__datos">
-        {usuario && (
-          <div>
-            <dt>Alumno</dt>
-            <dd>{usuario.alias}</dd>
-          </div>
+      <h1 className="cabecera__titulo">
+        <TextoDescifrado texto={APP_NAME} />
+        <span className="cursor" aria-hidden="true" />
+      </h1>
+      <div className="usuario" aria-label="Tu sesión">
+        <Insignia rango={rango} tamano={40} />
+        <div className="usuario__texto">
+          <span className="usuario__alias">{usuario?.alias ?? 'Operador'}</span>
+          <span className="usuario__detalle">
+            {rango.nombre} · {xpTotal(progreso)} XP
+          </span>
+        </div>
+        {servicio && (
+          <button type="button" className="boton boton--secundario usuario__salir" onClick={() => void servicio.salir()}>
+            <span aria-hidden="true">⏻ </span>Cerrar sesión
+          </button>
         )}
-        <div>
-          <dt>Rango</dt>
-          <dd className="cabecera__rango">
-            <Insignia rango={rango} tamano={20} />
-            {rango.nombre}
-          </dd>
-        </div>
-        <div>
-          <dt>XP</dt>
-          <dd>{xpTotal(progreso)}</dd>
-        </div>
-      </dl>
+      </div>
       <nav className="cabecera__menu" aria-label="Menú principal">
         <NavLink to="/" end className={clase}>
           Misiones
+        </NavLink>
+        <NavLink to="/chuleta" className={clase}>
+          Chuleta
         </NavLink>
         {profesor && (
           <NavLink to="/profesor" className={clase}>
@@ -73,11 +74,6 @@ export function Cabecera() {
           <span className="boton boton--secundario cabecera__desactivado" title="Se abre al completar la misión 1">
             <span aria-hidden="true">🔒 </span>Laboratorio
           </span>
-        )}
-        {servicio && (
-          <button type="button" className="boton boton--secundario" onClick={() => void servicio.salir()}>
-            Cerrar sesión
-          </button>
         )}
       </nav>
     </header>

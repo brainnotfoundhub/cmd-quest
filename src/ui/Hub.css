@@ -4,11 +4,6 @@
   padding: 0.5rem 1rem 3rem;
 }
 
-
-
-
-
-
 .hub__aviso {
   margin: 1rem 0;
   padding: 0.6rem 0.9rem;
@@ -27,28 +22,147 @@
 }
 
 .hub__mision {
+  position: relative;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 3rem 1fr auto;
+  grid-template-columns: 3.4rem 1fr auto;
   gap: 1rem;
   align-items: center;
   padding: 0.8rem 1rem;
-  background: var(--panel);
+  background: rgb(17 26 20 / 0.92);
   border: 1px solid var(--borde);
+  border-left: 3px solid var(--borde);
   border-radius: var(--radio);
+  animation: aparecer 350ms ease-out both;
+  transition:
+    border-color var(--transicion),
+    transform var(--transicion),
+    box-shadow var(--transicion);
+}
+
+/* Al pasar el ratón por una misión abierta: se levanta un poco y la recorre una línea de escaneo. */
+.hub__mision:not(.hub__mision--bloqueada):hover {
+  transform: translateY(-2px);
+  border-color: var(--acento);
+  box-shadow: var(--halo);
+}
+
+.hub__mision:not(.hub__mision--bloqueada)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(125 255 160 / 0.08), transparent);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.hub__mision:not(.hub__mision--bloqueada):hover::after {
+  transform: translateX(100%);
+  transition: transform 600ms ease-out;
 }
 
 .hub__mision--bloqueada {
-  opacity: 0.6;
+  opacity: 0.55;
+  border-style: dashed;
+  border-left-style: dashed;
+}
+
+.hub__mision--bloqueada .hub__numero {
+  color: var(--texto-suave);
 }
 
 .hub__mision--completada {
+  border-left-color: var(--acento);
+}
+
+.hub__mision--en-curso {
+  border-left-color: var(--aviso);
+}
+
+/* La siguiente misión late muy despacio para que se vea dónde seguir. */
+.hub__mision--siguiente {
   border-color: var(--acento);
+  border-left-color: var(--acento-vivo);
+  animation:
+    aparecer 350ms ease-out both,
+    latido 3.2s ease-in-out 400ms infinite;
+}
+
+@keyframes latido {
+  50% {
+    box-shadow: 0 0 0 1px rgb(125 255 160 / 0.35), var(--halo);
+  }
 }
 
 .hub__numero {
   font-family: var(--fuente-mono);
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   color: var(--acento);
+}
+
+.hub__numero::before {
+  content: '[';
+  color: var(--texto-suave);
+}
+
+.hub__numero::after {
+  content: ']';
+  color: var(--texto-suave);
+}
+
+.hub__etiqueta {
+  font-family: var(--fuente-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.hub__etiqueta--siguiente {
+  color: var(--acento-vivo);
+}
+
+.hub__consola {
+  margin: 1rem 0 1.2rem;
+  padding: 0.8rem 1rem;
+  font-family: var(--fuente-mono);
+  font-size: 0.95rem;
+  background: rgb(5 10 7 / 0.85);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.tecleado p {
+  margin: 0 0 0.2rem;
+  min-height: 1.5em;
+  color: var(--texto);
+}
+
+.tecleado__prompt {
+  color: var(--acento);
+}
+
+.hub__barra {
+  margin: 0.6rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hub__barra-llena {
+  color: var(--acento);
+}
+
+.hub__barra-vacia {
+  color: var(--texto-suave);
+  opacity: 0.35;
+}
+
+.hub__marcas {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .hub__info h2 {
@@ -94,6 +208,4 @@
     align-items: flex-start;
   }
 }
-
-
 

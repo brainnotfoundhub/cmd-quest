@@ -4,6 +4,10 @@
   --panel: #111a14;
   --borde: #1f3a28;
   --acento: #5fbf7f;
+  /* Verde más vivo, solo para detalles (cursor, cabeza del código, siguiente misión). */
+  --acento-vivo: #7dffa0;
+  /* Halo suave: solo al pasar el ratón o en un elemento destacado, nunca en reposo. */
+  --halo: 0 0 10px rgb(95 220 132 / 0.25);
   --texto: #cfe8d5;
   --texto-suave: #7fa58a;
   --error: #e06c6c;

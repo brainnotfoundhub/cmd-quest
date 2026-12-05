@@ -1,0 +1,198 @@
+.chuleta-cmd__intro {
+  color: var(--texto-suave);
+  margin-top: 0.25rem;
+}
+
+.chuleta-cmd__buscador {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font-family: var(--fuente-mono);
+  transition: border-color var(--transicion);
+}
+
+.chuleta-cmd__buscador:focus-within {
+  border-color: var(--acento);
+}
+
+.chuleta-cmd__buscador > span {
+  color: var(--acento);
+}
+
+.chuleta-cmd__buscador input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.chuleta-cmd__buscador input::placeholder {
+  color: var(--texto-suave);
+  opacity: 0.8;
+}
+
+.chuleta-cmd__buscador kbd {
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.chuleta-cmd__cuenta {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  margin: 0.5rem 0 1rem;
+}
+
+/* Lista de fichas */
+.chuleta-cmd__lista section {
+  scroll-margin-top: 4.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.chuleta-cmd__lista h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.6rem;
+}
+
+.chuleta-cmd__num {
+  font-family: var(--fuente-mono);
+  color: var(--texto-suave);
+  font-weight: normal;
+  margin-right: 0.3rem;
+}
+
+.chuleta-cmd__fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 0.75rem;
+}
+
+.ficha-cmd {
+  scroll-margin-top: 4.5rem;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0.8rem 0.9rem;
+  transition: border-color var(--transicion);
+}
+
+.ficha-cmd:hover {
+  border-color: var(--acento);
+}
+
+.ficha-cmd h3 {
+  margin: 0 0 0.3rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ficha-cmd h3 code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1.15rem;
+  color: var(--acento-vivo);
+}
+
+.ficha-cmd__alias {
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: var(--texto-suave);
+  font-family: var(--fuente-mono);
+}
+
+.ficha-cmd p {
+  margin: 0 0 0.5rem;
+}
+
+.ficha-cmd__sintaxis {
+  margin: 0 0 0.6rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--term-fondo);
+  border-radius: 4px;
+  color: var(--term-verde);
+  font-family: var(--fuente-mono);
+  font-size: 0.85rem;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.ficha-cmd__opciones {
+  margin: 0 0 0.6rem;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.ficha-cmd__opciones div {
+  display: contents;
+}
+
+.ficha-cmd__opciones dt code {
+  color: var(--acento);
+}
+
+.ficha-cmd__opciones dd {
+  margin: 0;
+}
+
+.ficha-cmd__ejemplos {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px dashed var(--borde);
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.ficha-cmd__ejemplos li {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.ficha-cmd__ejemplos code {
+  justify-self: start;
+}
+
+.ficha-cmd__ejemplos code::before {
+  content: '> ';
+  color: var(--texto-suave);
+}
+
+.ficha-cmd__ejemplos span {
+  color: var(--texto-suave);
+}
+
+.chuleta-cmd__pendientes {
+  color: var(--texto-suave);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+  padding: 0.7rem 0.9rem;
+}
+
+.chuleta-cmd__teclado {
+  max-width: 30rem;
+  margin-top: 2rem;
+}
+
+/* Una orden o una ruta no se parte en dos líneas. */
+.ficha-cmd code {
+  white-space: nowrap;
+}

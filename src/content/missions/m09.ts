@@ -74,7 +74,7 @@ export const m09: MissionDef = {
     {
       id: 'm09-t6',
       texto:
-        'En esta carpeta hay `programa.exe` y `programa.bat`. Si escribes solo `programa`, Windows busca en este orden: `.COM`, `.EXE`, `.BAT`, `.CMD` (variable `PATHEXT`), así que **gana el `.exe`**. Compruébalo escribiendo `programa`. (Para ejecutar el `.bat` tendrías que escribir `programa.bat`.) Por último, `exit` cierra la consola; si lo pruebas, usa el botón "Abrir terminal" para volver.',
+        'En esta carpeta hay `programa.exe` y `programa.bat`. Si escribes solo `programa`, Windows busca en este orden: `.COM`, `.EXE`, `.BAT`, `.CMD` (variable `PATHEXT`), así que **gana el `.exe`**. Compruébalo escribiendo `programa`. (Para ejecutar el `.bat` tendrías que escribir `programa.bat`.) Recuerda que `exit` escrito en la consola cierra la misión; dentro de un `.bat`, en Windows cerraría la ventana entera (aquí solo termina el script), por eso para acabar un script se usa `exit /b`.',
       comandoSugerido: 'programa',
       validador: { t: 'out', contiene: 'Soy programa.exe', ambito: 'ultimo' },
     },

@@ -3,7 +3,7 @@
 // navegador (no en la red); se puede restablecer, exportar e importar.
 
 import { type ChangeEvent, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { MISIONES } from '../content/missions';
 import { POLITICA_LIBRE, type Shell, politicaDeLaboratorio } from '../engine';
 import { abrirLaboratorio, borrarLaboratorio, estadoDe, guardarLaboratorio, importarLaboratorio, laboratorioNuevo } from '../game/laboratorio';
@@ -15,6 +15,7 @@ import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import './Mision.css';
 import { useTitulo } from './titulo';
+import { TextoDescifrado } from './TextoDescifrado';
 
 export function Laboratorio() {
   const { sesion, progreso } = useDatos();
@@ -42,6 +43,7 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
   const [shell, setShell] = useState<Shell>(() => abrirLaboratorio(claveLocal, politica));
   const [chuleta, setChuleta] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const navegar = useNavigate();
   const [aviso, setAviso] = useState<string | null>(null);
   const importar = useRef<HTMLInputElement>(null);
 
@@ -80,10 +82,9 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
   return (
     <div className="mision">
       <header className="mision__barra">
-        <Link to="/" className="mision__volver">
-          ← Mapa
-        </Link>
-        <h1>Laboratorio</h1>
+        <h1>
+          <TextoDescifrado texto="Laboratorio" />
+        </h1>
         <span className="mision__progreso">Terminal libre: aquí no hay retos ni fallos. Tu disco se guarda en este navegador.</span>
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={() => descargar('laboratorio_cmdquest.json', JSON.stringify(estadoDe(shell)), 'application/json')}>
@@ -99,6 +100,9 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
           <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
             Chuleta de teclado
           </button>
+          <Link to="/" className="boton mision__salir">
+            Salir
+          </Link>
         </div>
       </header>
       {(confirmar || aviso) && (
@@ -131,7 +135,7 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
       )}
       <div className="mision__cuerpo mision__cuerpo--solo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={alEjecutar} />
+          <Terminal shell={shell} alEjecutar={alEjecutar} alSalir={() => void navegar('/')} />
         </section>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}

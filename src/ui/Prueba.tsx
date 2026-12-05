@@ -1,8 +1,8 @@
 // La Prueba final (GDD 12 y 12.4): introducción, tareas una a una sin ayudas, y final con el
 // nivel alcanzado. La nota solo la ve el profesor.
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import { NIVELES_PRUEBA, TAREAS_PRUEBA } from '../content/prueba';
@@ -20,6 +20,7 @@ import { Texto } from './Texto';
 import './Mision.css';
 import './Prueba.css';
 import { useTitulo } from './titulo';
+import { TextoDescifrado } from './TextoDescifrado';
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 
@@ -54,6 +55,8 @@ function Prueba() {
   const [confirmar, setConfirmar] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState(false);
   const [chuleta, setChuleta] = useState(false);
+  const [salir, setSalir] = useState(false);
+  const navegar = useNavigate();
   const pendientes = useRef<EntradaHistorial[]>([]);
   const guardadas = useRef(0);
   const eventos = useRef<EventoOrden[]>([]);
@@ -184,14 +187,9 @@ function Prueba() {
   return (
     <div className="mision">
       <header className="mision__barra">
-        {fase === 'tarea' ? (
-          <span className="mision__volver" aria-hidden="true" />
-        ) : (
-          <Link to="/" className="mision__volver">
-            ← Mapa
-          </Link>
-        )}
-        <h1>La Prueba</h1>
+        <h1>
+          <TextoDescifrado texto="La Prueba" />
+        </h1>
         <span className="mision__progreso">
           {fase === 'tarea' ? `Tarea ${numeroTarea} de ${TAREAS_PRUEBA.length}` : fase === 'final' ? 'Terminada' : 'Introducción'}
         </span>
@@ -204,11 +202,29 @@ function Prueba() {
           <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
             Chuleta de teclado
           </button>
+          {fase === 'tarea' ? (
+            <button type="button" className="boton mision__salir" onClick={() => setSalir(true)}>
+              Salir
+            </button>
+          ) : (
+            <Link to="/" className="boton mision__salir">
+              Salir
+            </Link>
+          )}
         </div>
       </header>
       <div className="mision__cuerpo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={fase === 'tarea' ? alEjecutar : undefined} />
+          <Terminal
+            shell={shell}
+            alEjecutar={fase === 'tarea' ? alEjecutar : undefined}
+            alSalir={() => {
+              // Con una tarea a medias, `exit` hace lo mismo que el botón Salir: pide confirmación.
+              if (fase !== 'tarea') return void navegar('/');
+              setSalir(true);
+              return false;
+            }}
+          />
         </section>
         <aside className="tutor" aria-live="polite" aria-label="Tarea de la Prueba">
           {errorGuardar && (
@@ -262,6 +278,17 @@ function Prueba() {
         </aside>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}
+      {salir && (
+        <ConfirmarSalida
+          tarea={numeroTarea}
+          alCancelar={() => setSalir(false)}
+          alSalir={() => {
+            // Guarda lo que quede del historial; el intento sigue en curso y se retoma desde el mapa.
+            if (intentoRef.current) guardar(intentoRef.current);
+            navegar('/');
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -378,6 +405,36 @@ function Final({ intento }: { intento: IntentoPrueba }) {
         <Link to="/" className="boton">
           Volver al mapa
         </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Confirmación al salir con la Prueba a medias: lo hecho se guarda y se puede continuar. */
+function ConfirmarSalida({ tarea, alCancelar, alSalir }: { tarea: number; alCancelar: () => void; alSalir: () => void }) {
+  const boton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    boton.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && alCancelar();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [alCancelar]);
+  return (
+    <div className="modal__fondo" onClick={alCancelar}>
+      <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-salir" onClick={(e) => e.stopPropagation()}>
+        <h2 id="titulo-salir">¿Salir de La Prueba?</h2>
+        <p>
+          Las tareas que has terminado quedan guardadas. Podrás continuar desde la tarea {tarea} con el botón <strong>Continuar</strong> del mapa.
+        </p>
+        <p className="modal__nota">Lo que hayas hecho en la tarea {tarea} sin terminarla se pierde. El tiempo de la Prueba sigue contando.</p>
+        <div className="mision__botones">
+          <button ref={boton} type="button" className="boton" onClick={alCancelar}>
+            Seguir con la Prueba
+          </button>
+          <button type="button" className="boton boton--secundario" onClick={alSalir}>
+            Salir
+          </button>
+        </div>
       </div>
     </div>
   );

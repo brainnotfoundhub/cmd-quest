@@ -6,7 +6,7 @@ export const m01: MissionDef = {
   numero: 1,
   titulo: 'Despertar',
   introduccion: 'El sistema te ha despertado. Lo primero es aprender a hablar con él.',
-  comandosNuevos: ['help', '/?', 'cls', 'ver', 'prompt', 'date /t', 'time /t'],
+  comandosNuevos: ['help', '/?', 'cls', 'ver', 'prompt', 'date /t', 'time /t', 'exit'],
   cwdInicial: 'C:\\Users\\Alumno',
   baseFs: {
     C: {
@@ -19,6 +19,12 @@ export const m01: MissionDef = {
       informativo: true,
       texto:
         'Esto es una **consola** de Windows (CMD): escribes una orden, pulsas Enter y Windows responde. En un PC de verdad se abre con `Win+R`, escribiendo `cmd` y pulsando Enter, o buscando "cmd" en el menú Inicio. Ojo: en Windows 11 el Terminal puede abrir PowerShell; si es así, escribe `cmd` para pasar a CMD.\n\nLa línea `C:\\Users\\Alumno>` es el **prompt**: te dice en qué carpeta estás y que Windows espera una orden.',
+    },
+    {
+      id: 'm01-t0a',
+      informativo: true,
+      texto:
+        'Antes de escribir nada: casi todas las órdenes de CMD siguen el mismo esquema, con las partes separadas por **espacios**:\n\n```\ncomando [opciones] [rutas]\n```\n**Comando**: qué quieres hacer. Por ejemplo, `copy` copia.\n**Opciones** (o modificadores): empiezan por `/` y cambian cómo lo hace. Por ejemplo, `/y` copia sin preguntar.\n**Rutas**: sobre qué fichero o carpeta actúa. Puede no haber ninguna, haber una o varias. En `copy`, primero va el origen y después el destino.\n\nEjemplo:\n\n```\ncopy /y C:\\Datos\\notas.txt D:\\Copias\n```\n`copy` es el comando, `/y` la opción, `C:\\Datos\\notas.txt` la ruta de origen y `D:\\Copias` la de destino. A CMD le dan igual las mayúsculas: `COPY` y `copy` son lo mismo.',
     },
     {
       id: 'm01-t1',
@@ -74,6 +80,14 @@ export const m01: MissionDef = {
           { t: 'prompt', igual: '$P$G' },
         ],
       },
+    },
+    {
+      id: 'm01-t5',
+      texto:
+        'Por último, `exit` **cierra la consola**. En Windows se cierra la ventana de CMD; aquí, `exit` cierra la misión (o el Laboratorio) y te devuelve al mapa, con tu avance guardado. Escríbelo ahora para practicar: esta vez **no sales**, porque aún te quedan los retos. A partir de aquí, sí te sacará.',
+      comandoSugerido: 'exit',
+      solucion: { comandos: ['exit'] },
+      validador: { t: 'ran', patron: r`^exit$`, flags: 'i' },
     },
   ],
   retos: [

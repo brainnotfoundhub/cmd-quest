@@ -37,16 +37,24 @@ export interface PropsTerminal {
   /** Escenario. Al cambiar (otro objeto), el terminal empieza de nuevo. */
   shell: Shell;
   alEjecutar?: (orden: OrdenEjecutada) => void | Promise<void>;
+  /**
+   * `exit` en el prompt: salir de la pantalla. Devuelve `false` si la pantalla se queda abierta
+   * (p. ej. pide confirmación); entonces vuelve el prompt. Si devuelve un texto, se queda abierta
+   * y el texto sale como aviso [Aula].
+   */
+  alSalir?: () => void | boolean | string;
 }
 
-export function Terminal({ shell, alEjecutar }: PropsTerminal) {
+export function Terminal({ shell, alEjecutar, alSalir }: PropsTerminal) {
   const contenedor = useRef<HTMLDivElement>(null);
   const consola = useRef<Consola | null>(null);
   const xterm = useRef<XTerm | null>(null);
   const ajuste = useRef<FitAddon | null>(null);
   const callback = useRef(alEjecutar);
+  const salir = useRef(alSalir);
   useLayoutEffect(() => {
     callback.current = alEjecutar;
+    salir.current = alSalir;
   });
   const [notepad, setNotepad] = useState<{ datos: DatosNotepad; cerrar: () => void } | null>(null);
   const [prefs, setPrefs] = useState(leerPrefs);
@@ -94,6 +102,12 @@ export function Terminal({ shell, alEjecutar }: PropsTerminal) {
     const c = new Consola(term, shell, {
       editor: editor.current,
       alEjecutar: (o) => callback.current?.(o),
+      alSalir: () => {
+        if (!salir.current) return 'sin-salida';
+        const r = salir.current();
+        if (typeof r === 'string') return { aviso: r };
+        return r === false ? 'sigue' : 'cerrada';
+      },
     });
     term.onData((d) => c.recibir(d));
     consola.current = c;

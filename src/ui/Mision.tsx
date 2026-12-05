@@ -2,7 +2,7 @@
 // Introducción → tutorial guiado → retos (el último es el jefe) → resultado.
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
@@ -19,12 +19,12 @@ import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Insignia } from './Insignia';
-import { leerPreferencias } from './preferencias';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
 import './Mision.css';
 import { useTitulo } from './titulo';
+import { TextoDescifrado } from './TextoDescifrado';
 
 type Fase =
   | { t: 'intro' }
@@ -95,6 +95,9 @@ function Mision({ m }: { m: MissionDef }) {
   const [shell, setShell] = useState<Shell>(() => crearEscenario(m, null));
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
   const [chuleta, setChuleta] = useState(false);
+  const navegar = useNavigate();
+  /** `exit` acaba de completar un paso del tutorial: no se sale (se está aprendiendo). */
+  const exitEnsenado = useRef(false);
   /** Logros conseguidos desde que se abrió la misión (para el resultado). */
   const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
@@ -156,6 +159,8 @@ function Mision({ m }: { m: MissionDef }) {
       const r = await validar(paso.validador, { eventos: eventos.current, vfs: s.vfs });
       if (faseRef.current !== f) return;
       if (r.ok) {
+        // El paso que enseña `exit` (misión 1): esta vez no se sale de la misión.
+        if (o.resultado.salir) exitEnsenado.current = true;
         const siguiente = f.paso + 1;
         if (siguiente >= m.tutorial.length) actualizarMision((p) => ({ ...p, tutorialHecho: true }));
         irA({ t: 'tutorial', paso: siguiente }, false);
@@ -235,11 +240,8 @@ function Mision({ m }: { m: MissionDef }) {
   return (
     <div className="mision">
       <header className="mision__barra">
-        <Link to="/" className="mision__volver">
-          ← Mapa
-        </Link>
         <h1>
-          Misión {m.numero} · {m.titulo}
+          <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>
         <span className="mision__progreso">{progresoTexto}</span>
         <div className="mision__botones">
@@ -249,11 +251,24 @@ function Mision({ m }: { m: MissionDef }) {
           <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
             Chuleta de teclado
           </button>
+          <Link to="/" className="boton mision__salir">
+            Salir
+          </Link>
         </div>
       </header>
       <div className="mision__cuerpo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={alEjecutar} />
+          <Terminal
+            shell={shell}
+            alEjecutar={alEjecutar}
+            alSalir={() => {
+              if (exitEnsenado.current) {
+                exitEnsenado.current = false;
+                return '[Aula] ¡Bien! Esta vez sigues aquí para hacer los retos. A partir de ahora, exit cerrará la misión y te devolverá al mapa (tu avance queda guardado).';
+              }
+              void navegar('/');
+            }}
+          />
         </section>
         <aside className="tutor" aria-label={`Panel del ${TUTOR_NAME}`} aria-live="polite">
           {fase.t === 'intro' && (
@@ -299,7 +314,6 @@ function Mision({ m }: { m: MissionDef }) {
               pm={pm}
               subida={fase.subida}
               logros={logrosMision}
-              efectos={leerPreferencias(datos.claveLocal).efectos}
               alRepetir={() => irA({ t: 'intro' }, true)}
             />
           )}
@@ -507,14 +521,12 @@ function Resultado({
   pm,
   subida,
   logros,
-  efectos,
   alRepetir,
 }: {
   m: MissionDef;
   pm: ProgresoMision;
   subida: Rango | null;
   logros: string[];
-  efectos: boolean;
   alRepetir: () => void;
 }) {
   return (
@@ -528,7 +540,7 @@ function Resultado({
         <strong>{xpMision(pm)} XP</strong> en esta misión.
       </p>
       {subida && (
-        <div className={`resultado__rango${efectos ? ' resultado__rango--animado' : ''}`}>
+        <div className="resultado__rango resultado__rango--animado">
           <Insignia rango={subida} tamano={56} />
           <div>
             <p className="tutor__etiqueta">Nuevo rango</p>
