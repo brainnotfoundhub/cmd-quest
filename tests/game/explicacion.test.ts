@@ -4,7 +4,8 @@ import { comandoDe, explicarError } from '../../src/game/explicacion';
 import { EXPLICACIONES } from '../../src/game/tutor';
 
 /** Primera misión en que puede salir cada error (antes, la orden que lo da no está disponible). */
-const DESDE: Partial<Record<CodigoError, number>> = { DIR_NO_VACIO: 3, YA_EXISTE: 3, ETIQUETA_NO_ENCONTRADA: 11, VARIABLE_NO_DEFINIDA: 10 };
+const DESDE: Partial<Record<CodigoError, number>> = { DIR_NO_VACIO: 3, YA_EXISTE: 3, ETIQUETA_NO_ENCONTRADA: 11, VARIABLE_NO_DEFINIDA: 10,
+  HOST_NO_ENCONTRADO: 13, PROCESO_NO_ENCONTRADO: 13, PROCESO_NO_TERMINADO: 13 };
 
 const LINEAS = ['ver x', 'prompt Neo>', 'echo hola >', 'dir |', 'if x==', 'for', 'cd "a', 'xyz'];
 
