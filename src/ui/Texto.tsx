@@ -10,11 +10,29 @@ function enLinea(texto: string, clave: string): ReactNode[] {
   let i = 0;
   while ((m = re.exec(texto))) {
     if (m.index > ultimo) partes.push(texto.slice(ultimo, m.index));
-    partes.push(m[1] !== undefined ? <code key={`${clave}-${i++}`}>{m[1]}</code> : <strong key={`${clave}-${i++}`}>{m[2]}</strong>);
+    partes.push(m[1] !== undefined ? <Codigo key={`${clave}-${i++}`} texto={m[1]} /> : <strong key={`${clave}-${i++}`}>{m[2]}</strong>);
     ultimo = re.lastIndex;
   }
   if (ultimo < texto.length) partes.push(texto.slice(ultimo));
   return partes;
+}
+
+/**
+ * Código en línea: no se parte por dentro (antes salía `C:` en una línea y `\Users` en otra).
+ * En móvil, una ruta larga puede pasar a la línea siguiente justo tras una `\` (ver global.css).
+ */
+function Codigo({ texto }: { texto: string }) {
+  const trozos = texto.split(/(?<=\\)/);
+  if (trozos.length < 3) return <code className="codigo">{texto}</code>;
+  return (
+    <code className="codigo">
+      {trozos.map((t, i) => (
+        <span key={i} className="codigo__trozo">
+          {t}
+        </span>
+      ))}
+    </code>
+  );
 }
 
 export function Texto({ md }: { md: string }) {

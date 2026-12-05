@@ -128,7 +128,8 @@
   color: var(--term-verde);
   font-family: var(--fuente-mono);
   font-size: 0.85rem;
-  white-space: pre-wrap;
+  white-space: pre;
+  overflow-x: auto;
 }
 
 .ficha-cmd__opciones {
@@ -189,4 +190,9 @@
 .chuleta-cmd__teclado {
   max-width: 30rem;
   margin-top: 2rem;
+}
+
+/* Una orden o una ruta no se parte en dos líneas. */
+.ficha-cmd code {
+  white-space: nowrap;
 }
