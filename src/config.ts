@@ -3,6 +3,9 @@
 export const APP_NAME = 'CMD Quest';
 export const TUTOR_NAME = 'Tutor';
 
+/** Compilación de la rama `dev` (publicada en /cmd-quest/dev/): muestra un aviso y marca la pestaña. */
+export const ES_DESARROLLO = import.meta.env.VITE_CANAL === 'dev';
+
 /** Dominio interno para los emails de Firebase Auth: usuario@EMAIL_DOMAIN (GDD 16.5). */
 export const EMAIL_DOMAIN = 'cmdquest.local';
 

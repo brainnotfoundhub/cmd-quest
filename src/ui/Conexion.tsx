@@ -1,6 +1,7 @@
 // Aviso de "sin conexión" (GDD 19.4, pantalla de errores): el avance se guarda al volver la red.
 
 import { useEffect, useState } from 'react';
+import { ES_DESARROLLO } from '../config';
 
 export function AvisoConexion() {
   const [enLinea, setEnLinea] = useState(() => navigator.onLine);
@@ -18,6 +19,16 @@ export function AvisoConexion() {
   return (
     <p className="aviso-conexion" role="alert">
       Sin conexión. Puedes seguir; tu avance se guardará cuando vuelva la red.
+    </p>
+  );
+}
+
+/** Aviso fijo en la versión de desarrollo (rama `dev`): usa el mismo Firebase que la versión principal. */
+export function AvisoDesarrollo() {
+  if (!ES_DESARROLLO) return null;
+  return (
+    <p className="aviso-desarrollo" role="note">
+      Versión de desarrollo · los datos son los mismos que en la versión principal
     </p>
   );
 }

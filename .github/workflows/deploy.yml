@@ -1,41 +1,99 @@
 name: Desplegar en GitHub Pages
 
+# Un solo sitio con dos versiones:
+#   main → https://<usuario>.github.io/cmd-quest/      (la que usan los alumnos)
+#   dev  → https://<usuario>.github.io/cmd-quest/dev/  (desarrollo y pruebas)
+# Un push a cualquiera de las dos ramas reconstruye y publica ambas. El despliegue
+# siempre se ejecuta desde main (el entorno github-pages solo admite main): un push
+# a dev solo relanza este workflow sobre main.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # Configuración web de Firebase (pública). Sin variables, la web funciona en modo local.
+  # De momento main y dev usan el mismo proyecto de Firebase.
+  VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+  VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+  VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+  VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+
 jobs:
-  build:
+  relanzar:
+    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: Relanzar el despliegue desde main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
+
+  build:
+    if: github.ref != 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
+
+      - name: Descargar main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: principal
+      - name: Compilar main
+        working-directory: principal
+        run: |
+          npm ci
+          npm test
+          npm run build -- --base=/cmd-quest/
+
+      - name: ¿Existe la rama dev?
+        id: dev
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" dev >/dev/null; then
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "existe=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Descargar dev
+        if: steps.dev.outputs.existe == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          path: desarrollo
+      - name: Compilar dev
+        if: steps.dev.outputs.existe == 'true'
+        working-directory: desarrollo
         env:
-          # Configuración web de Firebase (pública). Sin variables, la web funciona en modo local.
-          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_CANAL: dev
+        run: |
+          npm ci
+          npm test
+          npm run build -- --base=/cmd-quest/dev/
+
+      - name: Juntar las dos versiones
+        run: |
+          mkdir sitio
+          cp -r principal/dist/. sitio/
+          if [ -d desarrollo/dist ]; then mkdir -p sitio/dev && cp -r desarrollo/dist/. sitio/dev/; fi
+          ls sitio sitio/dev 2>/dev/null || true
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: sitio
 
   deploy:
     needs: build
