@@ -31,7 +31,7 @@ export const EXPLICACIONES: Record<CodigoError, Explicacion> = {
   SINTAXIS: {
     titulo: 'La orden está mal construida',
     explicacion:
-      'Falta algo o sobra algo. Mira la ayuda con `orden /?`. Si comparas variables con `if`, ponlas entre comillas: `if "%x%"=="1"`.',
+      'Falta algo o sobra algo. Mira cómo se usa con `orden /?`.',
   },
   NOMBRE_INVALIDO: {
     titulo: 'Nombre no válido',

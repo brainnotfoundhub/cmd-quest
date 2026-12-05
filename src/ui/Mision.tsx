@@ -16,7 +16,7 @@ import { type PasoTutorialHecho, type Progreso, type ProgresoMision, progresoDe,
 import { type Rango, rangoDe } from '../game/rangos';
 import { Cronometro } from '../game/cronometro';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
-import { EXPLICACIONES } from '../game/tutor';
+import { explicarError } from '../game/explicacion';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Avatar } from './avatar/Avatar';
 import { Bocadillo } from './Bocadillo';
@@ -40,7 +40,7 @@ type Fase =
 
 interface Vista {
   objetivos: Objetivo[];
-  error: CodigoError | null;
+  error: { codigo: CodigoError; linea: string } | null;
   superado: boolean;
   xpGanada: number;
   fallos: number;
@@ -179,7 +179,8 @@ function Mision({ m }: { m: MissionDef }) {
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
     });
-    const error = o.resultado.codigos[0] ?? null;
+    const codigo = o.resultado.codigos[0];
+    const error = codigo ? { codigo, linea: o.linea } : null;
     ganar(
       logrosDeOrden(
         { linea: o.linea, codigos: o.resultado.codigos, hechos: o.resultado.hechos },
@@ -437,9 +438,9 @@ function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
   );
 }
 
-function ExplicacionError({ codigo }: { codigo: CodigoError | null }) {
-  if (!codigo) return null;
-  const e = EXPLICACIONES[codigo];
+function ExplicacionError({ error, mision }: { error: Vista['error']; mision: number }) {
+  if (!error) return null;
+  const e = explicarError(error.codigo, { linea: error.linea, mision });
   return (
     <div className="tutor__error">
       <p className="tutor__error-titulo">{e.titulo}</p>
@@ -511,7 +512,7 @@ function PanelTutorial({
         </p>
       )}
       <Objetivos objetivos={vista.objetivos} />
-      <ExplicacionError codigo={vista.error} />
+      <ExplicacionError error={vista.error} mision={m.numero} />
       <p>
         <button type="button" className="boton boton--secundario" onClick={alEscuchar}>
           Volver a escuchar
@@ -560,7 +561,7 @@ function PanelReto({
         </div>
       ) : (
         <>
-          <ExplicacionError codigo={vista.error} />
+          <ExplicacionError error={vista.error} mision={m.numero} />
           <div className="tutor__pistas">
             <p className="tutor__fallos">Fallos en este reto: {vista.fallos}</p>
             <Pista n={1} texto={reto.pista1} abierta={vista.pistasAbiertas >= 1} desbloqueada={vista.pista1} alAbrir={alPista} />
