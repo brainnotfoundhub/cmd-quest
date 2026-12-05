@@ -13,6 +13,8 @@ export interface Salida {
 export interface Entrada {
   leerLinea(): Promise<string | null>;
   leerTecla(): Promise<string | null>;
+  /** Abandona la lectura pendiente, que devuelve `null` (`choice /t` cuando vence el tiempo). */
+  cancelar?(): void;
 }
 
 /** Lo que una orden lee como entrada estándar: el teclado, un fichero (`<`) o una tubería. */

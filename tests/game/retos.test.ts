@@ -11,7 +11,7 @@ const retos = MISIONES.flatMap((m) => m.retos.map((r) => [r.id, m, r] as const))
 
 describe('cada reto se supera con su solución de referencia', () => {
   it.each(retos)('%s', async (_id, m, r) => {
-    const shell = crearEscenario(m, r);
+    const shell = crearEscenario(m, r, async () => {});
     const ficheros = Object.entries(r.solucion.ficheros ?? {});
     const contenidoDe = (ruta: string) => ficheros.find(([k]) => k.toLowerCase() === ruta.toLowerCase())?.[1];
     const editor: Editor = {

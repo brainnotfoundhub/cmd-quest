@@ -1,0 +1,4 @@
+inicio
+if_errorlevel_1=SI
+equ_1=SI
+fin

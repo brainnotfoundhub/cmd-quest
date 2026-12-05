@@ -1,0 +1,50 @@
+Busca cadenas en archivos.
+
+FINDSTR [/B] [/E] [/L] [/R] [/S] [/I] [/X] [/V] [/N] [/M] [/O] [/P] [/F:file]
+       [/C:string] [/G:file] [/D:dir list] [/A:color attributes] [/OFF[LINE]]
+        strings [[drive:][path]filename[ ...]]
+
+  /B Coincide con el patrón si está al principio de una línea.
+  /E Coincide con el patrón si está al final de la línea.
+  /L Utiliza las cadenas de búsqueda literalmente.
+  /R Utiliza las cadenas de búsqueda como expresiones regulares.
+  /S Busca archivos coincidentes en el directorio actual y en todos los subdirectorios.
+             subdirectorios.
+  /I Especifica que la búsqueda no distingue entre mayúsculas y minúsculas.
+  /X Imprime las líneas que coinciden exactamente.
+  /V Imprime sólo las líneas que no contienen ninguna coincidencia.
+  /N Imprime el número de línea antes de cada línea coincidente.
+  /M Imprime sólo el nombre del fichero si éste contiene una coincidencia.
+  /O Imprime el desplazamiento de caracteres antes de cada línea coincidente.
+  /P Omite los archivos con caracteres no imprimibles.
+  /OFF[LINE] No omite los archivos con atributos fuera de línea.
+  /A:attr Especifica el atributo de color con dos dígitos hexadecimales. Consulte "color /?"
+  /F:archivo Lee la lista de archivos del archivo especificado (/ significa consola).
+  /C:string Utiliza la cadena especificada como cadena de búsqueda literal.
+  /G:file Obtiene las cadenas de búsqueda del archivo especificado(/ significa consola).
+  /D:dir Busca en una lista de directorios delimitada por punto y coma.
+  /Q:qflags Banderas de modo silencioso:
+             u Suprime la advertencia sobre formatos Unicode no compatibles
+  strings    Texto a buscar.
+  [unidad:][ruta]nombrearchivo
+             Especifica el archivo o archivos que se van a buscar.
+
+Utilice espacios para separar varias cadenas de búsqueda a menos que el argumento lleve el prefijo
+con /C.  Por ejemplo, "FINDSTR  "hello there" x.y" busca "hello" o
+"there" en el archivo x.y. 'FINDSTR /C: busca
+"hello there" en el archivo x.y.
+
+Referencia rápida de expresiones regulares:
+  .        Comodín: cualquier carácter
+  * Repetición: cero o más apariciones del carácter o clase anterior
+  ^ Posición de línea: principio de línea
+  $ Posición de línea: final de línea
+  [class] Clase de carácter: cualquier carácter del conjunto
+  [^clase] Clase inversa: cualquier carácter no incluido en el conjunto
+  [x-y]   Rango: cualquier carácter dentro del rango especificado
+  \x       Escape: uso literal del metacaracter x
+  \<xyz    Posición de la palabra: principio de palabra
+  xyz\>    Posición de la palabra: final de la palabra
+
+Si desea más información sobre las expresiones regulares FINDSTR, consulte el manual en línea Command
+en línea.

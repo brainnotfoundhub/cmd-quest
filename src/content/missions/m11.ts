@@ -7,7 +7,7 @@ export const m11: MissionDef = {
   numero: 11,
   titulo: 'Decisiones',
   introduccion: 'Un script que siempre hace lo mismo es un script tonto. Es hora de que el tuyo aprenda a decidir.',
-  comandosNuevos: ['if exist', 'if not', 'if ==', 'if /i', 'goto', ':etiqueta'],
+  comandosNuevos: ['if exist', 'if not', 'if ==', 'if /i', 'goto', ':etiqueta', '%errorlevel%', 'if errorlevel', '&&', '||'],
   cwdInicial: 'C:\\Scripts',
   baseFs: {
     C: {
@@ -56,6 +56,33 @@ export const m11: MissionDef = {
         items: [
           { t: 'out', contiene: 'Despues', ambito: 'ultimo' },
           { t: 'out', noContiene: 'Esto nunca se ve', ambito: 'ultimo' },
+        ],
+      },
+    },
+    {
+      id: 'm11-t6',
+      texto:
+        'Cada orden, al acabar, deja un número en `%errorlevel%`: **0** si fue bien y otro número si algo falló. `find` deja 1 si no encuentra nada. Prueba `find "Adios" leeme.txt` y después `echo %errorlevel%`.',
+      comandoSugerido: 'echo %errorlevel%',
+      solucion: { comandos: ['find "Adios" leeme.txt', 'echo %errorlevel%'] },
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`^echo\s+%errorlevel%$`, flags: 'i' },
+          { t: 'out', regex: r`^1\s*$`, ambito: 'ultimo' },
+        ],
+      },
+    },
+    {
+      id: 'm11-t7',
+      texto:
+        'Atajos para decidir en una sola línea: `orden1 && orden2` hace la segunda **solo si** la primera fue bien, y `orden1 || orden2` **solo si** falló. Prueba `find "Adios" leeme.txt > nul && echo Esta || echo No esta`. En un .bat también vale `if errorlevel 1 orden`: "si ERRORLEVEL es 1 **o más**".',
+      comandoSugerido: 'find "Adios" leeme.txt > nul && echo Esta || echo No esta',
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'ran', patron: r`(&&|\|\|)`, flags: 'i' },
+          { t: 'out', contiene: 'No esta', ambito: 'ultimo' },
         ],
       },
     },
@@ -155,6 +182,26 @@ export const m11: MissionDef = {
       solucion: {
         comandos: ['notepad salto.bat'],
         ficheros: { 'C:\\Scripts\\salto.bat': '@echo off\necho Uno\ngoto tres\necho Dos\n:tres\necho Tres' },
+      },
+    },
+    {
+      id: 'm11-r6',
+      titulo: '¿Está o no está?',
+      enunciado:
+        'Crea `busca.bat` que reciba una palabra y la busque en `leeme.txt` sin mostrar lo que encuentra `find`. Si aparece, muestra `Aparece`; si no, `No aparece`. Usa `&&` y `||` o `if errorlevel`.',
+      validador: {
+        t: 'script',
+        ruta: 'C:\\Scripts\\busca.bat',
+        casos: [
+          { args: ['Hola'], salidaEsperada: ['Aparece'], modo: 'igual' },
+          { args: ['Smith'], salidaEsperada: ['No aparece'], modo: 'igual' },
+        ],
+      },
+      pista1: '`find` deja ERRORLEVEL a 0 si encuentra y a 1 si no. Para que no se vea lo que encuentra, manda su salida a `nul`.',
+      pista2: '`@echo off` y `find "%1" leeme.txt > nul && echo Aparece || echo No aparece`.',
+      solucion: {
+        comandos: ['notepad busca.bat'],
+        ficheros: { 'C:\\Scripts\\busca.bat': '@echo off\nfind "%1" leeme.txt > nul && echo Aparece || echo No aparece' },
       },
     },
     {

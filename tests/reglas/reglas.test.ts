@@ -113,7 +113,8 @@ describe('config y progreso', () => {
     await assertSucceeds(getDoc(doc(como('ana'), 'config/global')));
     await assertFails(updateDoc(doc(como('ana'), 'config/global'), { desbloqueadoHasta: 12 }));
     await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { desbloqueadoHasta: 3 }));
-    await assertFails(updateDoc(doc(como('prof'), 'config/global'), { desbloqueadoHasta: 14 }));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { desbloqueadoHasta: 14 })); // La Prueba
+    await assertFails(updateDoc(doc(como('prof'), 'config/global'), { desbloqueadoHasta: 15 }));
   });
 
   it('cada alumno escribe su progreso; no el de otros', async () => {
@@ -174,6 +175,10 @@ describe('la Prueba', () => {
     await assertFails(setDoc(doc(como('ana'), 'exams/luis/attempts/i1'), intento));
     await assertFails(setDoc(doc(como('ana'), 'exams/ana/attempts/i2'), { ...intento, nota: 11 }));
     await assertFails(setDoc(doc(como('ana'), 'exams/ana'), { notaOficial: 10 }));
+    // Las 25 tareas de la Prueba caben; 26 no.
+    const tareas = Array.from({ length: 26 }, (_, i) => `t${i}`);
+    await assertSucceeds(setDoc(doc(como('ana'), 'exams/ana/attempts/i3'), { ...intento, tareasCompletadas: tareas.slice(0, 25) }));
+    await assertFails(setDoc(doc(como('ana'), 'exams/ana/attempts/i4'), { ...intento, tareasCompletadas: tareas }));
   });
 
   it('un intento terminado ya no se puede cambiar', async () => {

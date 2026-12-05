@@ -1,0 +1,81 @@
+
+WhoAmI tiene tres formas de trabajo: 
+
+Sintaxis 1:
+    WHOAMI [/UPN | /FQDN | /LOGONID]
+
+Sintaxis 2:
+    WHOAMI { [/USER] [/GROUPS] [/PRIV] } [/FO formato] [/NH]
+
+Sintaxis 3:
+    WHOAMI /ALL [/FO formato] [/NH]
+
+Descripción:
+   Esta utilidad se puede usar para obtener el destino de información de
+    junto con los respectivos identificadores de seguridad (SID),
+    notificaciones,
+    privilegios, identificador de inicio de sesión (Id. de inicio de sesión) del usuario actual
+    en el sistema local. P. ej. ¿quién es el usuario conectado en este momento?
+   Es decir, quién es el usuario actualmente conectado. Si no se especifica
+   ningún modificador, la herramienta muestra nombre de usuario en formato
+   NTLM (dominio\nombre_usuario).
+
+Lista de parámetros:
+    /UPN                Muestra el nombre de usuario en el formato Nombre
+                        principal de usuario (UPN).
+
+    /FQDN               Muestra el nombre de usuario en formato de 
+                        nombre distintivo (FQDN).
+
+    /USER               Muestra la información del usuario actual
+                        junto con el identificador de seguridad (SID).
+
+    /GROUPS             Muestra la pertenencia a grupos del usuario actual,
+                        tipo de cuenta, identificadores de seguridad (SID)
+                        y atributos.
+
+    /CLAIMS             Muestra notificaciones para el usuario actual,
+                        incluido nombre de notificación, marca, tipo
+ y valores.
+
+    /PRIV               Muestra privilegios de seguridad del usuario
+                        actual.
+
+    /LOGONID            Muestra el Id. de inicio de sesión del usuario actual.
+
+    /ALL                Muestra el nombre de usuario actual y los grupos a 
+                        los que pertenece y los identificadores 
+                        de seguridad (SID), notificaciones y privilegios para
+                        el token de acceso del usuario actual.
+
+    /FO    formato      Especifica el formato de salida que se va a mostrar.
+                            Son valores válidos: TABLE, LIST, CSV.
+                            No se muestran los encabezados de columna con
+                            formato CSV. El formato predeterminado es TABLE.
+
+    /NH                 Especifica que no se debe mostrar el encabezado
+                            en el resultado. Esto solo es
+                            válido para los formatos TABLE y CSV.
+
+    /?                  Muestra este mensaje de ayuda.
+
+Examples:
+    WHOAMI
+    WHOAMI /UPN
+    WHOAMI /FQDN 
+    WHOAMI /LOGONID
+    WHOAMI /USER
+    WHOAMI /USER /FO LIST
+    WHOAMI /USER /FO CSV
+    WHOAMI /GROUPS
+    WHOAMI /GROUPS /FO CSV /NH
+    WHOAMI /CLAIMS
+    WHOAMI /CLAIMS /FO LIST
+    WHOAMI /PRIV
+    WHOAMI /PRIV /FO TABLE
+    WHOAMI /USER /GROUPS
+    WHOAMI /USER /GROUPS /CLAIMS /PRIV
+    WHOAMI /ALL
+    WHOAMI /ALL /FO LIST
+    WHOAMI /ALL /FO CSV /NH
+    WHOAMI /?

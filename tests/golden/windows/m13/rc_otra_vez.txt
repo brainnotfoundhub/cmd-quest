@@ -1,0 +1,27 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Herramienta para copia eficaz de archivos         
+-------------------------------------------------------------------------------
+
+  Iniciado : sábado, 5 de diciembre de 2026 17:07:18
+   Origen : C:\CMDQUEST_PRUEBA4\origen\
+     Destino : C:\CMDQUEST_PRUEBA4\destino\
+
+    Archivos: *.*
+	    
+  Opciones: *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 
+
+------------------------------------------------------------------------------
+
+	                   3	C:\CMDQUEST_PRUEBA4\origen\
+
+------------------------------------------------------------------------------
+
+               Total   Copiado   OmitidoNo coincidencia     ERROR    Extras
+Director.:         1         0         1         0         0         0
+ Archivos:         3         0         3         0         0         0
+    Bytes:        12         0        12         0         0         0
+   Tiempo:   0:00:00   0:00:00                       0:00:00   0:00:00
+   Finalizado: sábado, 5 de diciembre de 2026 17:07:18
+
+ERRORLEVEL=0

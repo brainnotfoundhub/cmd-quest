@@ -5,6 +5,7 @@ import type { ComandoInterno } from '../shell/tipos';
 
 export const echo: ComandoInterno = {
   nombres: ['echo'],
+  conservaNivel: true,
   ejecutar(ctx) {
     const resto = ctx.resto;
     if (/^[ \t]*$/.test(resto)) {

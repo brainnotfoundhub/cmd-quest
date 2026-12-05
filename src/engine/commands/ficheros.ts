@@ -285,6 +285,8 @@ export const del: ComandoInterno = {
         .filter((n): n is Fichero => n.tipo === 'fichero' && !n.attrs.h && !n.attrs.s);
       if (ficheros.length === 0 && !esCarpeta) {
         ctx.error('ARCHIVO_NO_ENCONTRADO', MSG.delNoEncontrado(textoCompleto));
+        // Capturado: aun así, ERRORLEVEL queda a 0 y `&&` sigue (`del noexiste.txt && echo …`).
+        ctx.codigoSalida(0);
         continue;
       }
       const todo = esCarpeta || patron === '*' || patron === '*.*';

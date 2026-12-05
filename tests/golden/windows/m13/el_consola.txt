@@ -1,0 +1,4 @@
+tras_dir_mal=1 
+tras_ver=0 
+tras_cd=0 
+tras_dir_bien=0 
