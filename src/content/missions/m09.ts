@@ -59,6 +59,7 @@ export const m09: MissionDef = {
     },
     {
       id: 'm09-t4',
+      titulo: 'Más piezas para scripts',
       informativo: true,
       texto:
         'Más piezas para tus scripts:\n- `rem texto` o `:: texto`: comentario, no se ejecuta.\n- `echo.`: línea en blanco.\n- `pause`: muestra `Presione una tecla para continuar . . .` y espera.\n\nNota: en el CMD real, las tildes de un `echo` dentro de un `.bat` pueden salir con símbolos raros según la codificación del fichero. Aquí se ven bien.',
