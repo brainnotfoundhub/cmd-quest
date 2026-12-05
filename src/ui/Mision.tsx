@@ -236,9 +236,6 @@ function Mision({ m }: { m: MissionDef }) {
   return (
     <div className="mision">
       <header className="mision__barra">
-        <Link to="/" className="mision__volver">
-          ← Mapa
-        </Link>
         <h1>
           <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>
@@ -250,6 +247,9 @@ function Mision({ m }: { m: MissionDef }) {
           <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
             Chuleta de teclado
           </button>
+          <Link to="/" className="boton boton--secundario mision__salir">
+            Salir
+          </Link>
         </div>
       </header>
       <div className="mision__cuerpo">

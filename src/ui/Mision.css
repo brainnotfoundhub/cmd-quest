@@ -20,9 +20,6 @@
   font-size: 1.1rem;
 }
 
-.mision__volver {
-  text-decoration: none;
-}
 
 .mision__progreso {
   color: var(--texto-suave);
