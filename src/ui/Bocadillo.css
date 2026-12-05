@@ -1,0 +1,187 @@
+/* Bocadillo del Tutor, centrado sobre la consola. */
+.bocadillo {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+  max-height: calc(100% - 1.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1.1rem 0.9rem 0.9rem;
+  background: rgb(13 22 16 / 0.97);
+  border: 1px solid var(--acento);
+  border-radius: 10px;
+  box-shadow:
+    0 8px 30px rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(95 191 127 / 0.15) inset;
+  animation: bocadillo-entra 0.18s ease-out;
+}
+
+.bocadillo--hablando {
+  cursor: pointer;
+}
+
+@keyframes bocadillo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% - 6px));
+  }
+}
+
+.bocadillo__avatar {
+  align-self: start;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow: hidden;
+  line-height: 0;
+  background: #030604;
+}
+
+.avatar {
+  display: block;
+}
+
+.bocadillo__nombre {
+  margin: 0;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-family: var(--fuente-mono);
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--acento-vivo);
+}
+
+.bocadillo__nombre small {
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.bocadillo__texto {
+  margin-top: 0.4rem;
+  min-height: 6em;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.bocadillo__texto p {
+  margin: 0 0 0.5em;
+}
+
+.bocadillo__texto pre {
+  margin: 0.3em 0 0.6em;
+  white-space: pre;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+
+.bocadillo__pie {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 2.4rem;
+  margin-top: 0.3rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+/* Consola bloqueada mientras habla el Tutor. */
+.bloqueo {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1.1rem;
+  border-radius: var(--radio);
+  background: rgb(0 0 0 / 0.55);
+  color: var(--texto-suave);
+  font-family: var(--fuente-mono);
+  font-size: 0.9rem;
+}
+
+/* Lista de pasos del tutorial en el panel derecho. */
+.pasos {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+
+.pasos li {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--texto-suave);
+}
+
+.pasos__marca {
+  width: 1em;
+  flex: none;
+}
+
+.pasos li.pasos--hecho {
+  color: var(--acento);
+}
+
+.pasos li.pasos--actual {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* Cabecera del Tutor en el panel cuando el paso es de práctica. */
+.tutor__quien {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.tutor__quien .avatar {
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+.tutor__quien strong {
+  font-family: var(--fuente-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--acento-vivo);
+}
+
+.tutor--llega {
+  animation: tutor-llega 1.2s ease-out;
+}
+
+@keyframes tutor-llega {
+  from {
+    border-color: var(--acento);
+    box-shadow: 0 0 18px rgb(95 220 132 / 0.3);
+  }
+}
+
+@media (max-width: 600px) {
+  .bocadillo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bocadillo__avatar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bocadillo,
+  .tutor--llega {
+    animation: none;
+  }
+}

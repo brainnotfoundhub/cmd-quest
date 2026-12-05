@@ -1,0 +1,18 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Herramienta para copia eficaz de archivos         
+-------------------------------------------------------------------------------
+
+  Iniciado : sábado, 5 de diciembre de 2026 17:07:18
+   Origen : C:\CMDQUEST_PRUEBA4\noexiste\
+     Destino : C:\CMDQUEST_PRUEBA4\destino4\
+
+    Archivos: *.*
+	    
+  Opciones: *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 
+
+------------------------------------------------------------------------------
+
+2026/12/05 17:07:18 ERROR 2 (0x00000002) Obteniendo acceso al directorio de origen C:\CMDQUEST_PRUEBA4\noexiste\
+El sistema no puede encontrar el archivo especificado.
+ERRORLEVEL=16

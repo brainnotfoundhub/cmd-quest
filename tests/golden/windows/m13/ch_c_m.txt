@@ -1,0 +1,2 @@
+Quieres seguir [S,N]?N
+ERRORLEVEL=2

@@ -43,7 +43,7 @@ describe('nivel y búsqueda', () => {
     p.misiones.m02 = hecha;
     expect(nivelChuleta(p, 3, false)).toBe(3);
     expect(nivelChuleta(p, 2, false)).toBe(2);
-    expect(nivelChuleta(p, 0, true)).toBe(12);
+    expect(nivelChuleta(p, 0, true)).toBe(13);
   });
 
   it('oculta comandos y opciones que aún no tocan', () => {

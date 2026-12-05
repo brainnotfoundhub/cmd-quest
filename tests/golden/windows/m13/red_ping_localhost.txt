@@ -1,0 +1,9 @@
+
+Haciendo ping a Windows [::1] con 32 bytes de datos:
+Respuesta desde ::1: tiempo<1m 
+
+Estadísticas de ping para ::1:
+    Paquetes: enviados = 1, recibidos = 1, perdidos = 0
+    (0% perdidos),
+Tiempos aproximados de ida y vuelta en milisegundos:
+    Mínimo = 0ms, Máximo = 0ms, Media = 0ms

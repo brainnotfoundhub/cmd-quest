@@ -30,6 +30,7 @@ export const md: ComandoInterno = {
 
 export const rd: ComandoInterno = {
   nombres: ['rd', 'rmdir'],
+  conservaNivel: true,
   async ejecutar(ctx) {
     const { mods, resto } = separarModificadores(ctx.args);
     const s = mods.includes('/s');

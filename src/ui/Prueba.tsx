@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { TUTOR_NAME } from '../config';
-import { MISIONES } from '../content/missions';
+import { MISIONES, NUM_MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { NIVELES_PRUEBA, TAREAS_PRUEBA } from '../content/prueba';
 import { type Shell, formatearRuta } from '../engine';
 import { misionAccesible } from '../game/acceso';
@@ -30,11 +30,11 @@ export function PantallaPrueba() {
   const profesor = sesion.t === 'dentro' && sesion.usuario.rol === 'profesor';
   const local = sesion.t === 'local';
   const todasLocal = local && localStorage.getItem('cmdq:local:todasAbiertas') === '1';
-  const acceso = profesor || todasLocal ? 'ok' : misionAccesible(13, config?.desbloqueadoHasta ?? 13, progreso);
+  const acceso = profesor || todasLocal ? 'ok' : misionAccesible(NUMERO_PRUEBA, config?.desbloqueadoHasta ?? NUMERO_PRUEBA, progreso);
   if (acceso !== 'ok') {
     return (
       <main className="pagina">
-        <p>{acceso === 'profesor' ? 'El profesor todavía no ha abierto La Prueba.' : 'Completa antes la misión 12.'}</p>
+        <p>{acceso === 'profesor' ? 'El profesor todavía no ha abierto La Prueba.' : `Completa antes la misión ${NUM_MISIONES}.`}</p>
         <Link to="/">Volver al mapa</Link>
       </main>
     );
@@ -308,7 +308,7 @@ function Intro({
 }) {
   return (
     <div className="tutor__bloque">
-      <p className="tutor__etiqueta">Misión 13</p>
+      <p className="tutor__etiqueta">Misión {NUMERO_PRUEBA}</p>
       <h2>La Prueba</h2>
       <p>Es el examen final: {TAREAS_PRUEBA.length} tareas en 5 niveles, de lo más fácil a lo más difícil.</p>
       <ul className="prueba__reglas">

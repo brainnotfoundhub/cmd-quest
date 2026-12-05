@@ -3,6 +3,9 @@
 export const APP_NAME = 'CMD Quest';
 export const TUTOR_NAME = 'Tutor';
 
+/** Avatar del Tutor (src/ui/avatar/variantes.ts): 'pelo-corto', 'barba', 'melena' o 'mono'. */
+export const AVATAR_TUTOR = 'barba' as const;
+
 /** Compilación de la rama `dev` (publicada en /cmd-quest/dev/): muestra un aviso y marca la pestaña. */
 export const ES_DESARROLLO = import.meta.env.VITE_CANAL === 'dev';
 

@@ -1,28 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { MISIONES_2_12 } from '../src/content/missions';
+import { MISIONES_SIN_M01 } from '../src/content/missions';
 
 describe('contenido de misiones 2-12', () => {
   it('tiene las misiones 2 a 12 en orden, con ids únicos', () => {
-    expect(MISIONES_2_12.map((m) => m.numero)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    for (const m of MISIONES_2_12) {
+    expect(MISIONES_SIN_M01.map((m) => m.numero)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    for (const m of MISIONES_SIN_M01) {
       expect(m.id).toBe(`m${String(m.numero).padStart(2, '0')}`);
     }
   });
 
   it('cada misión tiene tutorial y al menos un reto jefe', () => {
-    for (const m of MISIONES_2_12) {
+    for (const m of MISIONES_SIN_M01) {
       expect(m.tutorial.length, m.id).toBeGreaterThan(0);
       expect(m.retos.some((r) => r.jefe), m.id).toBe(true);
     }
   });
 
   it('los ids de pasos y retos no se repiten', () => {
-    const ids = MISIONES_2_12.flatMap((m) => [...m.tutorial.map((t) => t.id), ...m.retos.map((r) => r.id)]);
+    const ids = MISIONES_SIN_M01.flatMap((m) => [...m.tutorial.map((t) => t.id), ...m.retos.map((r) => r.id)]);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('cada reto tiene enunciado, dos pistas y solución de referencia', () => {
-    for (const m of MISIONES_2_12) {
+    for (const m of MISIONES_SIN_M01) {
       for (const r of m.retos) {
         expect(r.enunciado.trim(), r.id).not.toBe('');
         expect(r.pista1.trim(), r.id).not.toBe('');
@@ -47,7 +47,7 @@ describe('contenido de misiones 2-12', () => {
         }
       }
     };
-    for (const m of MISIONES_2_12) {
+    for (const m of MISIONES_SIN_M01) {
       for (const t of m.tutorial) revisar(t.validador, t.id);
       for (const r of m.retos) revisar(r.validador, r.id);
     }

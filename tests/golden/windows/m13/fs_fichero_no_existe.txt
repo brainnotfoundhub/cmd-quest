@@ -1,0 +1,2 @@
+FINDSTR: No se puede abrir noexiste.txt
+ERRORLEVEL=1

@@ -1,0 +1,2 @@
+notas.txt:Pedro y Ana
+otro.txt:Ana sin notas

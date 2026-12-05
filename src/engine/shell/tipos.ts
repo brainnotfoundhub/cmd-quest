@@ -3,6 +3,7 @@ import type { Editor, Entrada, Interrupcion, Lector } from '../io/io';
 import type { Letra, RutaAbs, ResultadoRuta } from '../path/rutas';
 import type { Reloj, Vfs } from '../vfs/vfs';
 import type { Entorno } from './entorno';
+import type { Maquina } from '../sistema/maquina';
 import type { EstadoComando } from './politica';
 
 export interface Escritor {
@@ -19,7 +20,9 @@ export interface Escritor {
 export type HechoLinea =
   | { t: 'script'; ruta: string }
   | { t: 'confirmacion'; orden: string; si: boolean }
-  | { t: 'interrupcion' };
+  | { t: 'interrupcion' }
+  /** `taskkill` cerró un proceso (misión 13). */
+  | { t: 'proceso'; imagen: string };
 
 export interface ContextoOrden {
   /** Nombre tal como lo escribió el alumno (`CD`, `chdir`…). */
@@ -51,6 +54,8 @@ export interface ContextoOrden {
   esperar(ms: number): Promise<void>;
   senal?: AbortSignal;
   estado: EstadoShell;
+  /** Nota del simulador ([Aula]) que no es un error (no cuenta como fallo). */
+  nota(texto: string): void;
   /** Aviso del simulador ([Aula]) con su código para el Tutor. */
   aviso(codigo: CodigoError, texto: string): void;
   /** Escribe un mensaje de error de Windows en stderr y lo anota para el Tutor. */
@@ -73,6 +78,10 @@ export interface ContextoOrden {
   permitido(nombre: string): EstadoComando;
   /** Avisa de que se ha guardado un fichero (`notepad`, `copy con`): dispara la validación. */
   ficheroGuardado(ruta: RutaAbs): void;
+  /** Código de salida de la orden (ERRORLEVEL). Sin llamarlo: 0 si va bien y 1 si hubo un error. */
+  codigoSalida(n: number): void;
+  /** Red, procesos y apagado simulados. */
+  maquina: Maquina;
 }
 
 /** Control del script .bat en curso (goto, call :etiqueta, exit). */
@@ -102,9 +111,15 @@ export interface EstadoShell {
   salir(): void;
   /** Variables definidas (con las fijas de Windows). */
   entorno: Entorno;
+  /** ERRORLEVEL actual. */
+  nivelError: number;
 }
 
 export interface ComandoInterno {
   nombres: string[];
+  /** Ejecuta otras órdenes (`if`, `for`, `call`): `&&` y `||` miran la última que ejecutó. */
+  contenedor?: boolean;
+  /** Si va bien, no cambia ERRORLEVEL: capturado con `echo`; `rem`, `pause`, `set`, `prompt`, `rd` y `goto` según la documentación. */
+  conservaNivel?: boolean;
   ejecutar(ctx: ContextoOrden): void | Promise<void>;
 }

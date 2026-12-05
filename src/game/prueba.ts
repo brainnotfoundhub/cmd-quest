@@ -1,6 +1,7 @@
 // La Prueba final (GDD 12): calificación, nivel alcanzado e intentos.
 
 import { BASE_PRUEBA, TAREAS_PRUEBA } from '../content/prueba';
+import { NUMERO_PRUEBA } from '../content/missions';
 import type { TareaPrueba } from '../content/missions/types';
 import { Shell, Vfs, politicaDeMision, rutaAbsoluta } from '../engine';
 
@@ -41,7 +42,7 @@ export function puntos(completadas: readonly string[]): number {
   return TAREAS_PRUEBA.filter((t) => completadas.includes(t.id)).reduce((s, t) => s + PESOS_NIVEL[t.nivel], 0);
 }
 
-/** nota = round(puntos / 67 × 10, 1) (GDD 12.2). */
+/** nota = round(puntos / PUNTOS_MAXIMOS × 10, 1) (GDD 12.2). */
 export function nota(completadas: readonly string[]): number {
   return Math.round((puntos(completadas) / PUNTOS_MAXIMOS) * 100) / 10;
 }
@@ -96,12 +97,15 @@ export function anotar(i: IntentoPrueba, e: EntradaHistorial): IntentoPrueba {
   return i.historial.length >= MAX_HISTORIAL ? i : { ...i, historial: [...i.historial, e] };
 }
 
-/** Escenario de una tarea: base de la Prueba + su `setup`. Todos los comandos disponibles. */
-export function escenarioTarea(t: TareaPrueba): Shell {
+/**
+ * Escenario de una tarea: base de la Prueba + su `setup`. Todos los comandos disponibles.
+ * `esperar`: los tests pasan una espera instantánea (`ping`, `systeminfo`).
+ */
+export function escenarioTarea(t: TareaPrueba, esperar?: (ms: number) => Promise<void>): Shell {
   const vfs = new Vfs(BASE_PRUEBA);
   if (t.setup) vfs.aplicarSemilla(t.setup);
   if (!vfs.esCarpeta(rutaAbsoluta(t.cwd))) vfs.crearCarpeta(rutaAbsoluta(t.cwd), true);
-  const shell = new Shell({ vfs, cwdInicial: t.cwd, politica: politicaDeMision(13) });
+  const shell = new Shell({ vfs, cwdInicial: t.cwd, politica: politicaDeMision(NUMERO_PRUEBA), esperar });
   if (t.promptInicial) shell.formatoPrompt = t.promptInicial;
   return shell;
 }

@@ -31,7 +31,7 @@ export const EXPLICACIONES: Record<CodigoError, Explicacion> = {
   SINTAXIS: {
     titulo: 'La orden está mal construida',
     explicacion:
-      'Falta algo o sobra algo. Mira la ayuda con `orden /?`. Si comparas variables con `if`, ponlas entre comillas: `if "%x%"=="1"`.',
+      'Falta algo o sobra algo. Mira cómo se usa con `orden /?`.',
   },
   NOMBRE_INVALIDO: {
     titulo: 'Nombre no válido',
@@ -89,5 +89,20 @@ export const EXPLICACIONES: Record<CodigoError, Explicacion> = {
   VARIABLE_NO_DEFINIDA: {
     titulo: 'Esa variable no existe',
     explicacion: 'No hay ninguna variable con ese nombre. Créala con `set nombre=valor` y fíjate en no dejar espacios antes del `=`.',
+  },
+  HOST_NO_ENCONTRADO: {
+    titulo: 'Ese equipo no existe en la red',
+    explicacion:
+      'Nadie responde a ese nombre: no se ha podido traducir a una dirección IP. Revisa cómo lo has escrito o prueba con la dirección IP directamente.',
+  },
+  PROCESO_NO_ENCONTRADO: {
+    titulo: 'No hay ningún proceso así',
+    explicacion:
+      'No hay ningún programa en marcha con ese nombre o ese PID. Míralos con `tasklist` y copia el nombre exacto, con su `.exe`.',
+  },
+  PROCESO_NO_TERMINADO: {
+    titulo: 'Ese proceso no se ha cerrado',
+    explicacion:
+      'Algunos programas no hacen caso a una petición normal: hay que forzarlos con `/f`. Los procesos del propio Windows no se pueden cerrar sin ser administrador.',
   },
 };

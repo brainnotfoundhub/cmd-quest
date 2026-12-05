@@ -7,7 +7,7 @@ import type { Progreso } from './progreso';
 
 /**
  * Misión hasta la que se ven los comandos: la última completada o la que toca ahora
- * (la primera abierta sin completar), lo que sea mayor. `todas` (profesor) ve las 12.
+ * (la primera abierta sin completar), lo que sea mayor. `todas` (profesor) ve todas.
  */
 export function nivelChuleta(progreso: Progreso, desbloqueadoHasta: number, todas: boolean): number {
   if (todas) return MISIONES.length;

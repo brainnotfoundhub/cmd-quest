@@ -1,0 +1,74 @@
+
+TASKLIST [/S sistema [/U usuario [/P [contraseña]]]]
+         [/M [módulo] | /SVC | /V] [/FI filtro] [/FO formato] [/NH]
+
+Descripción:
+    Esta herramienta muestra una lista de procesos que se están ejecutando
+    en un equipo local o remoto.
+
+Lista de parámetros:
+   /S     sistema            Especifica el sistema remoto al que conectarse.
+
+   /U     [dominio\]usuario  Especifica el contexto de usuario en el que
+                             el comando debe ejecutarse.
+
+   /P     [contraseña]       Especifica la contraseña para el contexto
+                             de usuario dado. Pide entrada si se omite.
+
+   /M     [module]           Enumera todas las tareas que actualmente usan
+                             el nombre exe/dll dado. Si el nombre del módulo
+                             no se especifica, se muestran todos los módulos
+                             cargados.
+
+   /SVC                      Muestra los servicios hospedados en cada proceso.
+
+   /APPS                        Muestra las aplicaciones de Store y sus procesos asociados.
+
+   /V                        Muestra información detallada de tareas.
+
+   /FI    filtro             Muestra un conjunto de tareas que coinciden
+                           con el criterio especificado por el filtro.
+
+   /FO    formato            Especifica el formato de salida.
+                           Valores válidos: "TABLE", "LIST", "CSV".
+
+   /NH                       Especifica que el "encabezado de columna"
+                           no debe mostrarse en la salida.
+                           Válido solo para formatos "TABLE" y "CSV".
+
+   /?                      Muestra este mensaje de ayuda.
+
+Filtros:
+    Nombre filtro   Operadores válidos         Valores válidos
+    -------------   ------------------         --------------------------
+    STATUS          eq, ne                    RUNNING | SUSPENDED
+                                              NOT RESPONDING | UNKNOWN
+    IMAGENAME       eq, ne                    Nombre de imagen
+    PID             eq, ne, gt, lt, ge, le    Valor del PID
+    SESSION         eq, ne, gt, lt, ge, le    Número de sesión
+    SESSIONNAME     eq, ne                    Nombre de sesión
+    CPUTIME         eq, ne, gt, lt, ge, le    Tiempo de la CPU en el formato
+                                              hh:mm:ss.
+                                              hh - horas,
+                                              mm - minutos, ss - segundos
+    MEMUSAGE        eq, ne, gt, lt, ge, le    Uso de memoria en KB
+    USERNAME        eq, ne                    Nombre de usuario en formato
+                                              [dominio\]usuario
+    SERVICES        eq, ne                    Nombre de servicio
+    WINDOWTITLE     eq, ne                    Título de ventana
+    MODULES         eq, ne                    DLL name
+
+NOTA: los filtros "WINDOWTITLE" y "STATUS" no se tienen en cuenta cuando se consultan
+      equipos remotos.
+
+Examples:
+    TASKLIST
+    TASKLIST /M
+    TASKLIST /V /FO CSV
+    TASKLIST /SVC /FO LIST
+    TASKLIST /APPS /FI "STATUS eq RUNNING"
+    TASKLIST /M wbem*
+    TASKLIST /S sistema /FO LIST
+    TASKLIST /S sistema /U dominio\nombreusuario /FO CSV /NH
+    TASKLIST /S sistema /U nombreusuario /P contraseña /FO TABLE /NH
+    TASKLIST /FI "USERNAME ne NT AUTHORITY\SYSTEM" /FI "STATUS eq running"

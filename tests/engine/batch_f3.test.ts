@@ -156,10 +156,15 @@ describe('if', () => {
     expect((await ejecutar(linea)).texto).toBe(esperado);
   });
 
-  it('if errorlevel y los comparadores EQU quedan fuera', async () => {
+  it('if errorlevel y los comparadores EQU, NEQ, LSS, LEQ, GTR y GEQ', async () => {
     const { ejecutar } = montar();
-    expect((await ejecutar('if errorlevel 1 echo x')).codigos).toEqual(['FUERA_DE_AULA']);
-    expect((await ejecutar('if 1 EQU 1 echo x')).codigos).toEqual(['NO_SOPORTADO']);
+    expect((await ejecutar('if errorlevel 0 echo x')).texto).toBe('x\n');
+    expect((await ejecutar('if errorlevel 1 echo x')).texto).toBe('');
+    expect((await ejecutar('if 1 EQU 1 echo x')).texto).toBe('x\n');
+    expect((await ejecutar('if 10 GTR 9 echo x')).texto).toBe('x\n'); // números, no textos
+    expect((await ejecutar('if abc LSS abd echo x')).texto).toBe('x\n');
+    expect((await ejecutar('if 2 NEQ 2 echo x')).texto).toBe('');
+    expect((await ejecutar('if 1 XYZ 1 echo x')).texto).toBe('No se esperaba XYZ en este momento.\n');
   });
 
   it('error de sintaxis: en la consola solo avisa; en un .bat lo termina', async () => {

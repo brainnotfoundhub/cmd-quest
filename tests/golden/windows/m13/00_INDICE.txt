@@ -1,0 +1,57 @@
+Fichero - Comando ejecutado
+Carpeta de pruebas: C:\CMDQUEST_PRUEBA4
+
+01_chcp.txt - chcp
+red_ipconfig_REVISAR.txt - ipconfig
+red_ipconfig_all_REVISAR.txt - ipconfig /all
+red_ping_127.txt - ping -n 2 127.0.0.1  (y errorlevel)
+red_ping_localhost.txt - ping -n 1 localhost
+red_ping_sin_respuesta.txt - ping -n 2 -w 1000 192.0.2.1  (direccion de pruebas que nunca responde)
+red_ping_host_no_existe.txt - ping -n 1 noexiste.cmdquest.invalid
+red_ping_sin_args.txt - ping
+red_ipconfig_mal.txt - ipconfig /xyz
+proc_tasklist_REVISAR.txt - tasklist
+proc_tasklist_cmd.txt - tasklist /fi "imagename eq cmd.exe"
+proc_tasklist_no_hay.txt - tasklist /fi "imagename eq noexiste.exe"
+proc_tasklist_nh.txt - tasklist /fi "imagename eq cmd.exe" /nh
+proc_tasklist_fo_csv.txt - tasklist /fi "imagename eq cmd.exe" /fo csv
+proc_tasklist_ping.txt - tasklist /fi "imagename eq ping.exe"  (con el ping de prueba)
+proc_taskkill_pid.txt - taskkill /pid PID  (sin /f) y despues taskkill /pid PID /f
+proc_taskkill_im_no_existe.txt - taskkill /im noexiste.exe
+proc_taskkill_pid_no_existe.txt - taskkill /pid 999999
+proc_taskkill_sin_args.txt - taskkill
+sis_whoami_REVISAR.txt - whoami
+sis_hostname_REVISAR.txt - hostname
+sis_shutdown_a_sin_apagado.txt - shutdown /a  (sin apagado pendiente)
+sis_shutdown_mal.txt - shutdown /xyz
+fs_simple.txt - findstr linea notas.txt
+fs_i.txt - findstr /i palabra notas.txt
+fs_n.txt - findstr /n linea notas.txt
+fs_v.txt - findstr /v linea notas.txt
+fs_o_palabras.txt - findstr "Pedro error" notas.txt  (varias palabras = cualquiera)
+fs_c.txt - findstr /c:"linea de" notas.txt
+fs_b_e.txt - findstr /b Tercera notas.txt  y  findstr /e nada notas.txt
+fs_regex.txt - findstr "^^[0-9]*:0[57]" registro.log  y  findstr "r.d" registro.log
+fs_varios.txt - findstr Ana *.txt
+fs_varios_n.txt - findstr /n /i error *.txt *.log
+fs_tuberia.txt - type registro.log | findstr ERROR
+fs_sin_coincidencias.txt - findstr zzz notas.txt  (y errorlevel)
+fs_coincide_errorlevel.txt - findstr Pedro notas.txt  (y errorlevel)
+fs_fichero_no_existe.txt - findstr hola noexiste.txt
+fs_sin_args.txt - findstr
+ch_defecto.txt - choice /t 1 /d S  (sin /c: opciones por defecto)
+ch_c_m.txt - choice /c SN /t 1 /d N /m "Quieres seguir"
+ch_abc.txt - choice /c ABC /t 1 /d B /m "Elige una opcion"
+ch_n.txt - choice /c 123 /n /t 1 /d 3 /m "Opcion (1-3):"
+ch_mal.txt - choice /c SN /t 1  (falta /d)
+rc_copia.txt - robocopy origen destino  (y errorlevel)
+rc_otra_vez.txt - robocopy origen destino  (otra vez, nada nuevo)
+rc_filtro.txt - robocopy origen destino2 *.txt
+rc_e.txt - robocopy origen destino3 /e
+rc_origen_no_existe.txt - robocopy noexiste destino4
+rc_sin_args.txt - robocopy
+el_bat.txt - errorlevel dentro de un .bat tras varias ordenes
+el_if.txt - if errorlevel 1 / if 0 equ 1  (tras un find que no encuentra)
+op_bat.txt - && y || dentro de un .bat
+op_consola.txt - && y || en la consola (cmd /c)
+el_consola.txt - errorlevel en la consola (cmd /c), tras error y tras exito

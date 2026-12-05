@@ -1,0 +1,3 @@
+ERROR: Sintaxis no válida. /T puede especificarse solo si se especifica /D.
+Escriba "CHOICE /?" para obtener detalles de uso.
+ERRORLEVEL=255

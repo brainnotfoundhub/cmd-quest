@@ -1,4 +1,5 @@
-// La Prueba final (GDD 12): 22 tareas en 5 niveles, cada una con su propio escenario.
+// La Prueba final (GDD 12): 25 tareas en 5 niveles, cada una con su propio escenario.
+// 1.5, 3.5 y 4.5 son de la misión 13 (añadidas el 05/12/2026).
 
 import type { SeedNode, TareaPrueba, VfsSeed } from './missions/types';
 
@@ -58,6 +59,14 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
     cwd: r`C:\Users\Alumno\Documents`,
     validador: { t: 'cwd', ruta: r`C:\Users\Alumno\Pictures` },
     solucion: { comandos: [r`cd ..\Pictures`] },
+  },
+  {
+    id: '1.5',
+    nivel: 1,
+    enunciado: 'Hay un proceso intruso, `agente_smith.exe`, que no obedece si se le pide que se cierre. Ciérralo.',
+    cwd: r`C:\Users\Alumno`,
+    validador: { t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_smith\.exe" )?con PID 6660\.`, ambito: 'cualquiera' },
+    solucion: { comandos: ['taskkill /im agente_smith.exe /f'] },
   },
   // ------------------------------------------------------------ nivel 2
   {
@@ -163,6 +172,27 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
     validador: { t: 'fs', asserts: [{ noExiste: r`C:\Trabajo\Viejo` }, { existe: r`C:\Trabajo\sigue.txt` }] },
     solucion: { comandos: ['rd /s /q Viejo'] },
   },
+  {
+    id: '3.5',
+    nivel: 3,
+    enunciado:
+      'Deja `D:\\Espejo` **idéntica** a `C:\\Trabajo\\Web`, subcarpetas incluidas: lo que falte se copia y lo que sobre en `D:\\Espejo` se borra. Usa `robocopy`.',
+    cwd: r`C:\Trabajo`,
+    setup: {
+      C: { Trabajo: { Web: { 'index.html': '<h1>Zion</h1>', css: { 'estilo.css': 'body{}' }, img: {} } } },
+      D: { Espejo: { 'index.html': '<h1>Vieja</h1>', 'borrame.txt': 'sobro' } },
+    },
+    validador: {
+      t: 'fs',
+      asserts: [
+        { contenido: r`D:\Espejo\index.html`, igual: '<h1>Zion</h1>' },
+        { esFichero: r`D:\Espejo\css\estilo.css` },
+        { esCarpeta: r`D:\Espejo\img` },
+        { noExiste: r`D:\Espejo\borrame.txt` },
+      ],
+    },
+    solucion: { comandos: [r`robocopy C:\Trabajo\Web D:\Espejo /mir`] },
+  },
   // ------------------------------------------------------------ nivel 4
   {
     id: '4.1',
@@ -218,6 +248,18 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
       ],
     },
     solucion: { comandos: ['systeminfo | find "Windows" > so.txt'] },
+  },
+  {
+    id: '4.5',
+    nivel: 4,
+    enunciado:
+      'Guarda en `fallos.txt`, **numeradas**, las líneas de `servidor.log` que contienen `ERROR` o `AVISO` (tal cual, en mayúsculas).',
+    cwd: r`C:\Trabajo`,
+    setup: {
+      C: { Trabajo: { 'servidor.log': '10:00 INFO arranque\n10:05 ERROR disco lleno\n10:06 info error leve\n10:07 AVISO memoria\n10:09 INFO fin\n' } },
+    },
+    validador: { t: 'fs', asserts: [{ contenido: r`C:\Trabajo\fallos.txt`, lineas: ['2:10:05 ERROR disco lleno', '4:10:07 AVISO memoria'] }] },
+    solucion: { comandos: ['findstr /n "ERROR AVISO" servidor.log > fallos.txt'] },
   },
   // ------------------------------------------------------------ nivel 5
   {

@@ -62,12 +62,27 @@ describe('analizarLinea', () => {
   });
 
   it('lo que el simulador no soporta (GDD 7.4)', () => {
-    expect(err('dir & cls')).toMatchObject({ tipo: 'NO_SOPORTADO' });
-    expect(err('dir && cls')).toMatchObject({ tipo: 'NO_SOPORTADO', que: "El operador '&&'" });
-    expect(err('dir || cls')).toMatchObject({ tipo: 'NO_SOPORTADO', que: "El operador '||'" });
     expect(err('dir 2> nul')).toMatchObject({ tipo: 'NO_SOPORTADO', que: "La redirección '2>'" });
     expect(err('(echo a)')).toMatchObject({ tipo: 'NO_SOPORTADO' });
     expect(ok('echo (a)').tuberia[0].cuerpo).toBe('echo (a)'); // en medio sí vale
+  });
+
+  it('&, && y || separan tramos; tras if y for son parte de la orden', () => {
+    expect(ok('dir & cls').tramos.map((t) => [t.union, t.tuberia.map((o) => o.cuerpo.trim())])).toEqual([
+      [null, ['dir']],
+      ['&', ['cls']],
+    ]);
+    const l = ok('find "x" f >nul && echo si || echo no');
+    expect(l.tramos.map((t) => t.union)).toEqual([null, '&&', '||']);
+    expect(l.tramos[0].tuberia[0].redirecciones).toEqual([{ tipo: '>', destino: 'nul' }]);
+    expect(ok('type a | sort && echo ok').tramos[0].tuberia).toHaveLength(2);
+    expect(ok('echo "a && b"').tramos).toHaveLength(1);
+    expect(ok('echo a ^&^& b').tuberia[0].cuerpo).toBe('echo a && b');
+    expect(ok('if exist x echo a && echo b').tramos).toHaveLength(1);
+    expect(ok('if exist x echo a && echo b').tuberia[0].cuerpo).toBe('if exist x echo a && echo b');
+    expect(err('&& echo')).toEqual({ tipo: 'SINTAXIS' });
+    expect(err('dir &&')).toEqual({ tipo: 'SINTAXIS' });
+    expect(err('dir || || cls')).toEqual({ tipo: 'SINTAXIS' });
   });
 
   it('1> es lo mismo que >', () => {
