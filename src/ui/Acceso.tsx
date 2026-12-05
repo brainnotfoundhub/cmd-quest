@@ -5,6 +5,7 @@ import { APP_NAME } from '../config';
 import { PATRON_USUARIO, aliasPorDefecto } from '../firebase/modelo';
 import { CodigoCayendo } from './CodigoCayendo';
 import { useDatos } from './contexto';
+import { TextoDescifrado } from './TextoDescifrado';
 import './Acceso.css';
 
 /** Muestra la app solo con la sesión dentro (o en modo local). */
@@ -31,7 +32,11 @@ function Caja({ children }: { children: ReactNode }) {
   return (
     <main className="acceso">
       <div className="acceso__caja">
-        <h1>{APP_NAME}</h1>
+        <h1>
+          <TextoDescifrado texto={APP_NAME} duracion={900} />
+          <span className="cursor" aria-hidden="true" />
+        </h1>
+        <p className="acceso__lema">Terminal de entrenamiento</p>
         {children}
       </div>
     </main>

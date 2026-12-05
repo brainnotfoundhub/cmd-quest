@@ -8,10 +8,10 @@ import { xpTotal } from '../game/progreso';
 import { rangoDe } from '../game/rangos';
 import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
+import { esPantallaDeTrabajo } from './rutas';
+import { TextoDescifrado } from './TextoDescifrado';
 import { useTodasAbiertas } from './todasAbiertas';
 import './Cabecera.css';
-
-const SIN_CABECERA = ['/mision/', '/laboratorio', '/prueba'];
 
 const clase = ({ isActive }: { isActive: boolean }) => (isActive ? 'boton' : 'boton boton--secundario');
 
@@ -19,7 +19,7 @@ export function Cabecera() {
   const { pathname } = useLocation();
   const { sesion, progreso, config, servicio } = useDatos();
   const todas = useTodasAbiertas(sesion.t === 'local');
-  if (SIN_CABECERA.some((r) => pathname.startsWith(r))) return null;
+  if (esPantallaDeTrabajo(pathname)) return null;
 
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const profesor = usuario?.rol === 'profesor';
@@ -28,7 +28,10 @@ export function Cabecera() {
 
   return (
     <header className="cabecera">
-      <h1>{APP_NAME}</h1>
+      <h1 className="cabecera__titulo">
+        <TextoDescifrado texto={APP_NAME} />
+        <span className="cursor" aria-hidden="true" />
+      </h1>
       <dl className="cabecera__datos">
         {usuario && (
           <div>

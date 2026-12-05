@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 import { Puerta } from './Acceso';
 import { Avisos } from './Avisos';
 import { Cabecera } from './Cabecera';
+import { Fondo } from './Fondo';
 import { AvisoConexion, AvisoDesarrollo } from './Conexion';
 import { ProveedorDatos } from './datos';
 import { Hub } from './Hub';
@@ -19,6 +20,7 @@ export function App() {
   return (
     <ProveedorDatos>
       <Puerta>
+        <Fondo />
         <Cabecera />
         <Suspense fallback={<p className="pagina">Cargando…</p>}>
           <Routes>

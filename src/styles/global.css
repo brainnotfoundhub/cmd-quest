@@ -71,11 +71,19 @@ pre {
   padding: 0.4rem 0.9rem;
   text-decoration: none;
   cursor: pointer;
-  transition: filter var(--transicion);
+  transition:
+    filter var(--transicion),
+    box-shadow var(--transicion),
+    border-color var(--transicion);
 }
 
 .boton:hover {
   filter: brightness(1.1);
+  box-shadow: var(--halo);
+}
+
+.boton:active {
+  transform: translateY(1px);
 }
 
 .boton:disabled {
@@ -92,6 +100,7 @@ pre {
 
 .boton--secundario:hover {
   border-color: var(--acento);
+  color: var(--acento-vivo);
 }
 
 .pagina {
@@ -160,4 +169,53 @@ pre {
   text-align: left;
   padding: 0.3rem 0.5rem;
   border-bottom: 1px solid var(--borde);
+}
+
+/* --- Estilo consola (Matrix) ------------------------------------------------------------ */
+
+/* Fondo de código cayendo: detrás de todo y sin capturar clics. */
+.codigo-cayendo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cabecera,
+.hub,
+.pagina,
+.profesor {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cursor de bloque que parpadea, como en una consola. */
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.12em;
+  background: var(--acento-vivo);
+  animation: parpadeo 1.1s steps(1) infinite;
+}
+
+@keyframes parpadeo {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Títulos de página con prompt delante. */
+.pagina h1::before,
+.profesor h1::before {
+  content: '> ';
+  color: var(--texto-suave);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
