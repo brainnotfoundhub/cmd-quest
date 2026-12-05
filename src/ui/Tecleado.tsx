@@ -1,5 +1,6 @@
 // Líneas de consola que se escriben solas, letra a letra, la primera vez por sesión del navegador.
-// Después (o con movimiento reducido) salen enteras al instante.
+// Después (o con movimiento reducido) salen enteras al instante. El cursor solo se ve mientras
+// se teclea: al terminar desaparece, para no repetir el de la cabecera.
 
 import { useEffect, useState } from 'react';
 import { movimientoReducido } from './movimiento';
@@ -39,12 +40,11 @@ export function Tecleado({ lineas }: { lineas: string[] }) {
         const quedan = escritas - inicios[i];
         const visible = l.slice(0, Math.max(0, quedan));
         const activa = quedan >= 0 && quedan < l.length;
-        const ultima = i === lineas.length - 1 && escritas >= total;
         return (
           <p key={i} aria-hidden="true">
             <span className="tecleado__prompt">&gt; </span>
             {visible}
-            {(activa || ultima) && <span className="cursor" />}
+            {activa && <span className="cursor" />}
           </p>
         );
       })}
