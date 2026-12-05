@@ -7,6 +7,14 @@ export interface RetoSuperado {
   xp: number;
   fallos: number;
   pistas: number;
+  /** Tiempo de trabajo hasta superarlo (ms). Falta en lo guardado antes de las estadísticas. */
+  ms?: number;
+}
+
+/** Estadística de un paso del tutorial (la primera vez que se completa). */
+export interface PasoTutorialHecho {
+  fallos: number;
+  ms: number;
 }
 
 export interface ProgresoMision {
@@ -14,6 +22,8 @@ export interface ProgresoMision {
   retos: Record<string, RetoSuperado>;
   completada: boolean;
   estrellas: number;
+  /** Pasos del tutorial: id → fallos y tiempo (estadísticas del profesor). */
+  pasos?: Record<string, PasoTutorialHecho>;
 }
 
 export interface Progreso {

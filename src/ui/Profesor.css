@@ -192,3 +192,36 @@
   white-space: nowrap;
   color: var(--texto-suave);
 }
+
+/* Estadísticas */
+.estad__matriz td.num {
+  line-height: 1.25;
+}
+
+.estad__fallos,
+.estad__tiempo {
+  display: block;
+  white-space: nowrap;
+}
+
+.estad__tiempo {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.estad__vacia {
+  color: var(--texto-suave);
+}
+
+.profesor__tabla td.estad--alto {
+  background: rgb(217 180 74 / 0.14);
+}
+
+.profesor__tabla td.estad--alto .estad__fallos {
+  color: var(--aviso);
+  font-weight: 600;
+}
+
+.profesor__tabla tr.estad--dificil td {
+  background: rgb(217 180 74 / 0.1);
+}

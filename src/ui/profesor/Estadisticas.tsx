@@ -1,0 +1,172 @@
+// Estadísticas del panel del profesor: fallos y tiempo por misión (con desglose por paso del
+// tutorial y por reto) y por alumno. Todo sale del progreso que ya se lee; no hay lecturas extra.
+
+import { Fragment, useMemo, useState } from 'react';
+import { MISIONES } from '../../content/missions';
+import type { ConfigGlobal } from '../../firebase/modelo';
+import { aCsv } from '../../profesor/csv';
+import { celdaAlumnoMision, duracion, estadisticasMisiones } from '../../profesor/estadisticas';
+import type { DatosPanel } from '../Profesor';
+import { tituloPaso } from '../tecleo';
+import { descargar } from './comun';
+
+const PASOS = new Map(MISIONES.flatMap((m) => m.tutorial.map((p) => [p.id, tituloPaso(p)] as const)));
+const decimal = (x: number | null) => (x === null ? '—' : x.toLocaleString('es-ES', { maximumFractionDigits: 1 }));
+
+export function Estadisticas({ datos, config }: { datos: DatosPanel; config: ConfigGlobal }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const alumnos = useMemo(
+    () => datos.usuarios.filter((u) => u.rol === 'alumno' && u.activo).sort((a, b) => a.apellidos.localeCompare(b.apellidos, 'es')),
+    [datos.usuarios],
+  );
+  const progresos = alumnos.map((u) => datos.progresos[u.uid]?.progreso);
+  const porMision = useMemo(() => estadisticasMisiones(progresos, (id) => PASOS.get(id) ?? id), [progresos]);
+  // Columnas por alumno: hasta la última misión desbloqueada (o con datos).
+  const ultima = Math.max(1, Math.min(12, config.desbloqueadoHasta), ...porMision.filter((e) => e.etapas.some((x) => x.hechos)).map((e) => e.numero));
+  const columnas = porMision.slice(0, ultima);
+
+  const exportar = () =>
+    descargar(
+      'estadisticas_cmdquest.csv',
+      aCsv(
+        ['usuario', 'nombre', 'apellidos', ...columnas.flatMap((e) => [`m${e.numero}_fallos`, `m${e.numero}_pistas`, `m${e.numero}_minutos`])],
+        alumnos.map((u) => [
+          u.usuario,
+          u.nombre,
+          u.apellidos,
+          ...columnas.flatMap((e) => {
+            const c = celdaAlumnoMision(datos.progresos[u.uid]?.progreso, e.id);
+            return c.empezada ? [c.fallos, c.pistas, c.ms === null ? '' : Math.round(c.ms / 60_000)] : ['', '', ''];
+          }),
+        ]),
+      ),
+    );
+
+  return (
+    <>
+      <section className="profesor__seccion" aria-labelledby="t-est-misiones">
+        <h2 id="t-est-misiones">Por misión</h2>
+        <p className="acceso__nota">
+          Medias de los alumnos activos que han completado cada misión. El tiempo es de trabajo: las pausas de más de 3 minutos cuentan como 3. Los
+          tiempos y el detalle del tutorial se guardan desde esta versión; lo anterior sale como «—». Pulsa una misión para ver cada paso y reto.
+        </p>
+        <div className="profesor__scroll">
+          <table className="profesor__tabla">
+            <thead>
+              <tr>
+                <th>Misión</th>
+                <th className="num">Completada por</th>
+                <th className="num">Fallos</th>
+                <th className="num">Pistas</th>
+                <th className="num">Tiempo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {porMision.map((e) => {
+                const masFallos = Math.max(0, ...e.etapas.map((x) => x.fallosMedios ?? 0));
+                return (
+                  <Fragment key={e.id}>
+                    <tr>
+                      <td>
+                        <button type="button" className="profesor__enlace" aria-expanded={abierta === e.id} onClick={() => setAbierta(abierta === e.id ? null : e.id)}>
+                          {abierta === e.id ? '▾' : '▸'} {e.numero} · {e.titulo}
+                        </button>
+                      </td>
+                      <td className="num">
+                        {e.completadas} de {e.alumnos}
+                      </td>
+                      <td className="num">{decimal(e.fallosMedios)}</td>
+                      <td className="num">{decimal(e.pistasMedias)}</td>
+                      <td className="num">{duracion(e.msMedio)}</td>
+                    </tr>
+                    {abierta === e.id && (
+                      <tr className="profesor__detalle">
+                        <td colSpan={5}>
+                          <table className="profesor__tabla profesor__tabla--detalle">
+                            <thead>
+                              <tr>
+                                <th>Paso o reto</th>
+                                <th className="num">Lo han hecho</th>
+                                <th className="num">Fallos</th>
+                                <th className="num">Pistas</th>
+                                <th className="num">Tiempo</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {e.etapas.map((x) => (
+                                <tr key={x.id} className={masFallos > 0 && x.fallosMedios === masFallos ? 'estad--dificil' : ''}>
+                                  <td>
+                                    {x.nombre}
+                                    {masFallos > 0 && x.fallosMedios === masFallos && <span className="profesor__etiqueta"> donde más se falla</span>}
+                                  </td>
+                                  <td className="num">{x.hechos}</td>
+                                  <td className="num">{decimal(x.fallosMedios)}</td>
+                                  <td className="num">{x.tipo === 'reto' ? decimal(x.pistasMedias) : ''}</td>
+                                  <td className="num">{duracion(x.msMedio)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="profesor__seccion" aria-labelledby="t-est-alumnos">
+        <div className="profesor__fila">
+          <h2 id="t-est-alumnos">Por alumno</h2>
+          <button type="button" className="boton boton--secundario" onClick={exportar} disabled={!alumnos.length}>
+            Exportar CSV
+          </button>
+        </div>
+        <p className="acceso__nota">
+          Fallos (tutorial y retos) y tiempo de cada alumno en cada misión. En amarillo, los que fallan bastante más que la media de la clase.
+        </p>
+        {!alumnos.length ? (
+          <p>Todavía no hay alumnos.</p>
+        ) : (
+          <div className="profesor__scroll">
+            <table className="profesor__tabla estad__matriz">
+              <thead>
+                <tr>
+                  <th>Alumno</th>
+                  {columnas.map((e) => (
+                    <th key={e.id} className="num" title={e.titulo}>
+                      M{e.numero}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {alumnos.map((u) => (
+                  <tr key={u.uid}>
+                    <td>
+                      {u.nombre} {u.apellidos}
+                    </td>
+                    {columnas.map((e) => {
+                      const c = celdaAlumnoMision(datos.progresos[u.uid]?.progreso, e.id);
+                      if (!c.empezada) return <td key={e.id} className="num estad__vacia">·</td>;
+                      const alto = e.fallosMedios !== null && c.fallos >= 3 && c.fallos > e.fallosMedios * 1.5;
+                      return (
+                        <td key={e.id} className={`num${alto ? ' estad--alto' : ''}`} title={`${e.titulo}: ${c.fallos} fallos, ${c.pistas} pistas, ${duracion(c.ms)}${c.completada ? '' : ' (sin terminar)'}`}>
+                          <span className="estad__fallos">{c.fallos} f</span>
+                          <span className="estad__tiempo">{duracion(c.ms)}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
