@@ -19,7 +19,6 @@ import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Insignia } from './Insignia';
-import { leerPreferencias } from './preferencias';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
@@ -301,7 +300,6 @@ function Mision({ m }: { m: MissionDef }) {
               pm={pm}
               subida={fase.subida}
               logros={logrosMision}
-              efectos={leerPreferencias(datos.claveLocal).efectos}
               alRepetir={() => irA({ t: 'intro' }, true)}
             />
           )}
@@ -509,14 +507,12 @@ function Resultado({
   pm,
   subida,
   logros,
-  efectos,
   alRepetir,
 }: {
   m: MissionDef;
   pm: ProgresoMision;
   subida: Rango | null;
   logros: string[];
-  efectos: boolean;
   alRepetir: () => void;
 }) {
   return (
@@ -530,7 +526,7 @@ function Resultado({
         <strong>{xpMision(pm)} XP</strong> en esta misión.
       </p>
       {subida && (
-        <div className={`resultado__rango${efectos ? ' resultado__rango--animado' : ''}`}>
+        <div className="resultado__rango resultado__rango--animado">
           <Insignia rango={subida} tamano={56} />
           <div>
             <p className="tutor__etiqueta">Nuevo rango</p>
