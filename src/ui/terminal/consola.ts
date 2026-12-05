@@ -32,7 +32,7 @@ export interface OpcionesConsola {
    * `'sigue'` si se queda (p. ej. la Prueba pide confirmación) y `'sin-salida'` si la pantalla no
    * sabe salir: entonces el terminal sigue abierto con un aviso.
    */
-  alSalir?: () => 'cerrada' | 'sigue' | 'sin-salida';
+  alSalir?: () => 'cerrada' | 'sigue' | 'sin-salida' | { aviso: string };
 }
 
 type Modo = 'ocupado' | 'comando' | 'linea' | 'tecla';
@@ -261,6 +261,7 @@ export class Consola {
     const r = resultado.salir && !desdeScript ? (this.opciones.alSalir?.() ?? 'sin-salida') : null;
     if (r === 'cerrada' || generacion !== this.generacion) return;
     if (r) {
+      if (typeof r === 'object') salida.escribir(`${r.aviso}\n`, 'aula');
       if (r === 'sin-salida') salida.escribir('[Aula] En Windows, exit cerraría la ventana de CMD. Aquí el terminal sigue abierto.\n', 'aula');
     }
     this.mostrarPrompt(!resultado.limpiar);
