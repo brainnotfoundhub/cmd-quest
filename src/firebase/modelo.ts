@@ -2,7 +2,7 @@
 // de Firebase para poder probarlo sin red.
 
 import { EMAIL_DOMAIN } from '../config';
-import type { Progreso, ProgresoMision } from '../game/progreso';
+import type { Progreso, ProgresoMision, PruebaEnCurso } from '../game/progreso';
 
 export type Rol = 'alumno' | 'profesor';
 
@@ -45,6 +45,7 @@ export interface ProgresoDoc {
   /** id → fecha en ms (GDD 17.1 habla de timestamp; un número es más simple de fusionar). */
   logros?: Record<string, number>;
   mejorNivelPrueba?: number;
+  pruebaEnCurso?: PruebaEnCurso | null;
 }
 
 /** `usuario` válido: minúsculas, dígitos, `.`, `_` y `-`; de 3 a 20 caracteres (GDD 3). */
@@ -72,7 +73,18 @@ export function progresoDesdeDoc(d: Partial<ProgresoDoc> | undefined): Progreso 
   }
   const logros: Record<string, number> = {};
   for (const [id, t] of Object.entries(d?.logros ?? {})) logros[id] = fecha(t);
-  return { version: 1, misiones, logros, mejorNivelPrueba: num(d?.mejorNivelPrueba) };
+  const e = d?.pruebaEnCurso;
+  const pruebaEnCurso: PruebaEnCurso | null =
+    e && typeof e.intento === 'string'
+      ? {
+          intento: e.intento,
+          inicio: num(e.inicio),
+          tareasCompletadas: Array.isArray(e.tareasCompletadas) ? e.tareasCompletadas.filter((x) => typeof x === 'string') : [],
+          reinicios: num(e.reinicios),
+          historial: num(e.historial),
+        }
+      : null;
+  return { version: 1, misiones, logros, mejorNivelPrueba: num(d?.mejorNivelPrueba), pruebaEnCurso };
 }
 
 /** Número o Timestamp de Firestore (si alguien lo escribe a mano en la consola). */
@@ -97,5 +109,5 @@ export function progresoADoc(p: Progreso, rango: string): ProgresoDoc {
     }
     misiones[id] = { tutorialHecho: m.tutorialHecho, retos, completada: m.completada, estrellas: m.estrellas, erroresTotales, pistasTotales };
   }
-  return { misiones, xpTotal, rango, logros: { ...p.logros }, mejorNivelPrueba: p.mejorNivelPrueba ?? 0 };
+  return { misiones, xpTotal, rango, logros: { ...p.logros }, mejorNivelPrueba: p.mejorNivelPrueba ?? 0, pruebaEnCurso: p.pruebaEnCurso ?? null };
 }

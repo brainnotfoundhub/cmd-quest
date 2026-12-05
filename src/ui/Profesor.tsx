@@ -1,13 +1,14 @@
-// Panel del profesor (GDD 15): resumen, alumnos, misiones y ranking, usuarios.
-// La sección de la Prueba llega con la F8.
+// Panel del profesor (GDD 15): resumen, alumnos, misiones y ranking, la Prueba y usuarios.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import type { UsuarioDoc } from '../firebase/modelo';
+import type { ExamenAlumno } from '../firebase/servicio';
 import type { Progreso } from '../game/progreso';
 import { useDatos } from './contexto';
 import { Alumnos } from './profesor/Alumnos';
 import { Misiones } from './profesor/Misiones';
+import { PruebaPanel } from './profesor/PruebaPanel';
 import { Resumen } from './profesor/Resumen';
 import { Usuarios } from './profesor/Usuarios';
 import './Profesor.css';
@@ -18,13 +19,14 @@ export type Fila = UsuarioDoc & { uid: string };
 export interface DatosPanel {
   usuarios: Fila[];
   progresos: Record<string, { progreso: Progreso; ultimaActividad: number | null }>;
-  examenes: Record<string, { notaOficial: number; intentos: number }>;
+  examenes: Record<string, ExamenAlumno>;
 }
 
 const SECCIONES = [
   ['resumen', 'Resumen'],
   ['alumnos', 'Alumnos'],
   ['misiones', 'Misiones y ranking'],
+  ['prueba', 'La Prueba'],
   ['usuarios', 'Usuarios'],
 ] as const;
 type Seccion = (typeof SECCIONES)[number][0];
@@ -102,6 +104,7 @@ export function Profesor() {
           {seccion === 'resumen' && <Resumen datos={datos} config={config} />}
           {seccion === 'alumnos' && <Alumnos datos={datos} />}
           {seccion === 'misiones' && <Misiones datos={datos} config={config} servicio={servicio} />}
+          {seccion === 'prueba' && <PruebaPanel datos={datos} />}
           {seccion === 'usuarios' && <Usuarios datos={datos} servicio={servicio} uidProfesor={sesion.uid} recargar={cargar} />}
         </div>
       )}

@@ -34,6 +34,7 @@ export function Perfil() {
     ['Pistas abiertas', hechos.reduce((s, r) => s + r.pistas, 0)],
     ['Racha actual a la primera', contadores.racha],
     ['Órdenes en el Laboratorio', contadores.laboratorio],
+    ['La Prueba: mejor nivel', `${progreso.mejorNivelPrueba ?? 0} de 5`],
   ];
 
   return (

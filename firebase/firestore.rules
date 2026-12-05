@@ -67,7 +67,7 @@ service cloud.firestore {
     }
 
     function progresoValido(d) {
-      return d.keys().hasOnly(['misiones', 'xpTotal', 'rango', 'logros', 'mejorNivelPrueba', 'ultimaActividad'])
+      return d.keys().hasOnly(['misiones', 'xpTotal', 'rango', 'logros', 'mejorNivelPrueba', 'pruebaEnCurso', 'ultimaActividad'])
         && d.misiones is map
         && d.xpTotal is int && d.xpTotal >= 0;
     }
@@ -92,13 +92,30 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // La Prueba (GDD 12). El alumno crea y avanza sus intentos, pero no puede leerlos (no ve su
+    // nota) ni tocar uno terminado. La nota oficial la calcula el panel: la mejor de sus intentos.
+    function intentoValido(d) {
+      return d.keys().hasOnly(['inicio', 'fin', 'estado', 'tareaActual', 'tareasCompletadas', 'nivelAlcanzado', 'puntos', 'nota', 'historial', 'reinicios'])
+        && d.estado in ['en_curso', 'finalizado', 'abandonado']
+        && d.nota is number && d.nota >= 0 && d.nota <= 10
+        && d.nivelAlcanzado is int && d.nivelAlcanzado >= 0 && d.nivelAlcanzado <= 5
+        && d.tareasCompletadas is list && d.tareasCompletadas.size() <= 22
+        && (!('historial' in d) || (d.historial is list && d.historial.size() <= 500));
+    }
+
     match /exams/{uid} {
-      allow read: if isTeacher();
-      allow write: if isOwner(uid) || isTeacher();
+      allow read, write: if isTeacher();
       match /attempts/{id} {
-        allow read: if isTeacher();
-        allow write: if isOwner(uid) || isTeacher();
+        allow read, delete: if isTeacher();
+        allow create: if (isOwner(uid) || isTeacher()) && intentoValido(request.resource.data);
+        allow update: if isTeacher()
+          || (isOwner(uid) && resource.data.estado == 'en_curso' && intentoValido(request.resource.data));
       }
+    }
+
+    // Panel del profesor: todos los intentos de todos los alumnos de una vez.
+    match /{ruta=**}/attempts/{id} {
+      allow read: if isTeacher();
     }
   }
 }

@@ -19,7 +19,9 @@ import {
 import {
   type Firestore,
   type Unsubscribe,
+  arrayUnion,
   collection,
+  collectionGroup,
   connectFirestoreEmulator,
   doc,
   getDoc,
@@ -34,6 +36,7 @@ import {
 } from 'firebase/firestore';
 import { MISIONES } from '../content/missions';
 import { type Progreso, xpTotal } from '../game/progreso';
+import { type EntradaHistorial, type IntentoPrueba, intentoDesdeDoc } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
 import type { ConfigFirebase } from './config';
 import {
@@ -46,6 +49,14 @@ import {
   progresoADoc,
   progresoDesdeDoc,
 } from './modelo';
+
+export interface ExamenAlumno {
+  notaOficial: number;
+  intentos: number;
+  mejorNivel: number;
+  /** Del más reciente al más antiguo. */
+  lista: IntentoPrueba[];
+}
 
 export interface FilaRanking {
   uid: string;
@@ -238,15 +249,40 @@ export class ServicioFirebase {
     return r;
   }
 
-  /** Nota oficial e intentos de la Prueba de cada alumno (GDD 12). */
-  async listarExamenes(): Promise<Record<string, { notaOficial: number; intentos: number }>> {
-    const s = await getDocs(collection(this.db, 'exams'));
-    const r: Record<string, { notaOficial: number; intentos: number }> = {};
+  /**
+   * Intentos de la Prueba de todos los alumnos (GDD 12), agrupados por alumno. La nota oficial
+   * es la mejor de sus intentos; el alumno no puede leerla.
+   */
+  async listarExamenes(): Promise<Record<string, ExamenAlumno>> {
+    const s = await getDocs(collectionGroup(this.db, 'attempts'));
+    const r: Record<string, ExamenAlumno> = {};
     for (const d of s.docs) {
-      const x = d.data() as { notaOficial?: number; intentos?: number };
-      r[d.id] = { notaOficial: Number(x.notaOficial) || 0, intentos: Number(x.intentos) || 0 };
+      const uid = d.ref.parent.parent?.id;
+      if (!uid) continue;
+      const i = intentoDesdeDoc(d.id, d.data());
+      const e = (r[uid] ??= { notaOficial: 0, intentos: 0, mejorNivel: 0, lista: [] });
+      e.lista.push(i);
+      e.intentos++;
+      e.notaOficial = Math.max(e.notaOficial, i.nota);
+      e.mejorNivel = Math.max(e.mejorNivel, i.nivelAlcanzado);
     }
+    for (const e of Object.values(r)) e.lista.sort((a, b) => b.inicio - a.inicio);
     return r;
+  }
+
+  /** Empieza un intento de la Prueba (el alumno solo puede crearlo y avanzarlo, no leerlo). */
+  crearIntento(uid: string, i: IntentoPrueba): Promise<void> {
+    const { id: _, ...datos } = i;
+    return setDoc(doc(this.db, 'exams', uid, 'attempts', i.id), datos);
+  }
+
+  /** Guarda el avance de un intento; el historial nuevo se añade al que ya había. */
+  guardarIntento(uid: string, i: IntentoPrueba, nuevas: EntradaHistorial[]): Promise<void> {
+    const { id: _, historial: __, ...datos } = i;
+    return updateDoc(doc(this.db, 'exams', uid, 'attempts', i.id), {
+      ...datos,
+      ...(nuevas.length ? { historial: arrayUnion(...nuevas) } : {}),
+    });
   }
 
   cambiarRol(uid: string, rol: Rol): Promise<void> {
