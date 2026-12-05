@@ -35,6 +35,12 @@ export const m02: MissionDef = {
   },
   tutorial: [
     {
+      id: 'm02-t0',
+      informativo: true,
+      texto:
+        'Para moverte por el disco necesitas **rutas**. Una ruta (en inglés, **path**) es la dirección de un fichero o de una carpeta: la unidad, las carpetas separadas por `\\` y, al final, el fichero.\n\n```\nC:\\Users\\Alumno\\Documents\\horario.txt\n```\nHay dos tipos:\n**Ruta absoluta**: empieza por la unidad (`C:\\`). Es la dirección completa y funciona estés donde estés.\n**Ruta relativa**: no empieza por la unidad y se cuenta desde la carpeta en la que estás, la que dice el prompt. Ahora estás en `C:\\Users\\Alumno`, así que la ruta relativa `Documents\\horario.txt` es lo mismo que la absoluta `C:\\Users\\Alumno\\Documents\\horario.txt`.\n\nDos atajos: `.` es la carpeta actual y `..` la carpeta de arriba. Si un nombre tiene espacios, la ruta va entre comillas. Todo esto lo vas a practicar ahora con `dir` y `cd`.',
+    },
+    {
       id: 'm02-t1',
       texto:
         '`dir` lista lo que hay en la carpeta actual. Fíjate en las columnas: fecha, hora, `<DIR>` si es una carpeta o el tamaño en bytes si es un fichero, y el nombre. Escribe `dir`.',
