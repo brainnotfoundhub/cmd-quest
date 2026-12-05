@@ -81,9 +81,6 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
   return (
     <div className="mision">
       <header className="mision__barra">
-        <Link to="/" className="mision__volver">
-          ← Mapa
-        </Link>
         <h1>
           <TextoDescifrado texto="Laboratorio" />
         </h1>
@@ -102,6 +99,9 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
           <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
             Chuleta de teclado
           </button>
+          <Link to="/" className="boton boton--secundario mision__salir">
+            Salir
+          </Link>
         </div>
       </header>
       {(confirmar || aviso) && (
