@@ -1,0 +1,86 @@
+Uso: shutdown [/i | /l | /s | /sg | /r | /g | /a | /p | /h | /e | /o] [/hybrid] [/soft] [/fw] [/f]
+    [/m \\equipo][/t xxx][/d [p|u:]xx:yy [/c "comentario"]]
+
+    Sin argumentos  Muestra la ayuda. Es lo mismo que escribir /?.
+    /?              Muestra la ayuda. Es lo mismo que no especificar ninguna 
+                    opción.
+    /i              Muestra la interfaz gráfica de usuario (GUI).
+               Debe ser la primera opción.
+    /l              Cierra la sesión. No se puede utilizar con las opciones /m o /d.
+    /s              Apaga el equipo.
+    /sg        Apaga el equipo. En el próximo arranque, si el Inicio de sesión de reinicio automático
+               está habilitado, inicia sesión y bloquea automáticamente el último usuario interactivo.
+               Después de iniciar sesión, reinicia las aplicaciones registradas.
+    /r         Apaga completamente el equipo y reinícialo.
+    /g         Apaga por completo el equipo y lo reinicia. Una vez reiniciado el sistema,
+               si el Inicio de sesión de reinicio automático está habilitado, inicia sesión
+               y bloquea automáticamente el último usuario interactivo.
+               Después de iniciar sesión, reinicia las aplicaciones registradas.
+    /a         Anula el apagado del sistema.
+               Solo se puede usar durante el período de tiempo de espera.
+               Combinar con /fw para borrar cualquier arranque pendiente en el firmware.
+    /p         Apagar el ordenador local sin tiempo de espera ni advertencia.
+               Se puede usar con las opciones /d y /f.
+    /h         Hiberna el equipo local.
+               Se puede usar con la opción /f.
+    /hybrid    Realiza un apagado del ordenador y lo prepara para un arranque rápido.
+               Debe usarse con la opción /s.
+    /fw        Combinar con una opción de apagado para que el siguiente arranque vaya al 
+               interfaz de usuario de firmware.
+    /e         Documentar el motivo de un apagado inesperado de un ordenador.
+    /o         Vaya al menú de opciones avanzadas de arranque y reinicie el ordenador.
+               Debe usarse con la opción /r.
+    /m \\equipo Especifica el equipo de destino.
+    /t xxx Establece el periodo de tiempo de espera antes del apagado en xxx segundos.
+               El rango válido es 0-315360000 (10 años), con un valor por defecto de 30.
+               Si el periodo de tiempo de espera es mayor que 0, el parámetro /f es
+               implícito.
+    /c "comentario" Comentario sobre el motivo del reinicio o del apagado.
+               Se permiten 512 caracteres como máximo.
+    /f         Fuerza el cierre de las aplicaciones en ejecución sin advertir previamente a los usuarios.
+               El parámetro /f está implícito cuando un valor mayor que 0 es
+               para el parámetro /t.
+    /d [p|u:]xx:yy  Proporciona la razón del reinicio o apagado.
+               p indica que el reinicio o el apagado está planeado.
+               u indica que la razón está definida por el usuario.
+               Si no se especifica ni p ni u, el reinicio o el apagado es
+               planeados.
+               xx es el número de razón mayor (número entero positivo inferior a 256).
+               yy es el número de razón menor (número entero positivo inferior a 65536).
+
+Razones en este equipo:
+(E = Se esperaba U = No se esperaba P = Planeado, C = Definido por el cliente)
+Tipo	Princ.	Secund.	Título
+
+ U  	0	0	Otros (no planeado)
+E   	0	0	Otros (no planeado)
+E P 	0	0	Otros (planeado)
+ U  	0	5	Otro error: el equipo no responde
+E   	1	1	Hardware: mantenimiento (no planeado)
+E P 	1	1	Hardware: mantenimiento (planeado)
+E   	1	2	Hardware: instalación (planeada)
+E P 	1	2	Hardware: instalación (planeada)
+E   	2	2	Sistema operativo: recuperación (no planeada)
+E P 	2	2	Sistema operativo: recuperación (planeada)
+  P 	2	3	Sistema operativo: actualización (planeada)
+E   	2	4	Sistema operativo: reconfiguración (no planeada)
+E P 	2	4	Sistema operativo: reconfiguración (planeada)
+  P 	2	16	Sistema operativo: service pack (planeado)
+    	2	17	Sistema operativo: corrección urgente (no planeada)
+  P 	2	17	Sistema operativo: corrección urgente (planeada)
+    	2	18	Sistema operativo: corrección de seguridad (no plan.)
+  P 	2	18	Sistema operativo: corrección de seguridad (planeada)
+E   	4	1	Aplicación: mantenimiento (no planeado)
+E P 	4	1	Aplicación: mantenimiento (planeado)
+E P 	4	2	Aplicación: instalación (planeada)
+E   	4	5	Aplicación: sin respuesta
+E   	4	6	Aplicación: inestable
+ U  	5	15	Error del sistema: sistema detenido
+ U  	5	19	Problema de seguridad (no planeado)
+E   	5	19	Problema de seguridad (no planeado)
+E P 	5	19	Problema de seguridad (planeado)
+E   	5	20	Pérdida de conectividad de red (no planeada)
+ U  	6	11	Error de alimentación: se desconectó el enchufe
+ U  	6	12	Error de alimentación: externo
+  P 	7	0	Apagado de la API heredada
+ERRORLEVEL=1

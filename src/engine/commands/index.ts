@@ -12,6 +12,11 @@ import { notepad } from './editor';
 import { copy, del, move, ren, type } from './ficheros';
 import { find, more, sort } from './filtros';
 import { date, exit, help, prompt, systeminfo, time, ver } from './sistema';
+import { choice } from './choice';
+import { findstr } from './findstr';
+import { shutdown, taskkill, tasklist } from './procesos';
+import { hostname, ipconfig, ping, whoami } from './red';
+import { robocopy } from './robocopy';
 import { xcopy } from './xcopy';
 
 export const COMANDOS_INTERNOS: ComandoInterno[] = [
@@ -20,4 +25,5 @@ export const COMANDOS_INTERNOS: ComandoInterno[] = [
   type, copy, ren, move, del, attrib, xcopy,
   echo, more, sort, find,
   notepad, rem, pause, set, si, goto, para, call,
+  ipconfig, ping, hostname, whoami, tasklist, taskkill, shutdown, findstr, choice, robocopy,
 ];

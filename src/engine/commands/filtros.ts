@@ -99,9 +99,11 @@ export const find: ComandoInterno = {
     const buscado = i ? m[2].toLowerCase() : m[2];
     const coincide = (l: string) => (i ? l.toLowerCase() : l).includes(buscado) !== v;
 
+    let alguna = false;
     const procesar = (texto: string, cabecera: string | null) => {
       const ls = lineas(texto);
       const encontradas = ls.map((l, k) => [k + 1, l] as const).filter(([, l]) => coincide(l));
+      if (encontradas.length > 0) alguna = true;
       if (cabecera !== null) {
         ctx.stdout.linea();
         ctx.stdout.linea(c ? `${cabecera}: ${encontradas.length}` : cabecera);
@@ -110,8 +112,10 @@ export const find: ComandoInterno = {
       for (const [k, l] of encontradas) ctx.stdout.linea(n ? `[${k}]${l}` : l);
     };
 
+    // ERRORLEVEL: 0 si encuentra alguna línea, 1 si no (también con un fichero que no existe).
     if (ficheros.length === 0) {
       procesar(await ctx.stdin.leerTodo(), null);
+      ctx.codigoSalida(alguna ? 0 : 1);
       return;
     }
     for (const f of ficheros) {
@@ -123,5 +127,6 @@ export const find: ComandoInterno = {
       }
       procesar(leido.valor, `---------- ${f.toUpperCase()}`);
     }
+    ctx.codigoSalida(alguna ? 0 : 1);
   },
 };

@@ -19,7 +19,7 @@ export const RANGOS: readonly Rango[] = [
   { id: 'aprendiz', nombre: 'Aprendiz', mision: 5, como: 'Completa la misión 5.' },
   { id: 'operador', nombre: 'Operador', mision: 8, como: 'Completa la misión 8.' },
   { id: 'hacker', nombre: 'Hacker', mision: 10, como: 'Completa la misión 10.' },
-  { id: 'oraculo', nombre: 'Oráculo', mision: 12, como: 'Completa la misión 12.' },
+  { id: 'oraculo', nombre: 'Oráculo', mision: 13, como: 'Completa la misión 13.' },
   { id: 'neo', nombre: 'Neo', mision: null, como: `Llega al nivel ${NIVEL_NEO} de la Prueba.` },
 ];
 

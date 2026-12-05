@@ -32,7 +32,9 @@ export const help: ComandoInterno = {
       ctx.stdout.linea('[Aula] Solo aparecen las órdenes que usa este simulador. Escribe "orden /?" para ver la ayuda de cada una.');
       return;
     }
-    const texto = AYUDA[cual];
+    // Solo las órdenes de la lista de `help` (ping o ipconfig no están: dicen que no es compatible).
+    const enLista = new RegExp(`^${cual.toUpperCase()}\\s`, 'm').test(HELP_WINDOWS);
+    const texto = enLista ? AYUDA[cual] : undefined;
     if (texto) ctx.stdout.escribir(texto);
     else ctx.stdout.linea(MSG.helpNoCompatible(cual.toUpperCase()));
   },
@@ -48,6 +50,7 @@ export const ver: ComandoInterno = {
 
 export const prompt: ComandoInterno = {
   nombres: ['prompt'],
+  conservaNivel: true,
   ejecutar(ctx) {
     const texto = ctx.resto.replace(/^[ \t]/, '');
     ctx.estado.formatoPrompt = texto.trim() === '' ? PROMPT_POR_DEFECTO : texto;
@@ -179,7 +182,12 @@ export const exit: ComandoInterno = {
   nombres: ['exit'],
   ejecutar(ctx) {
     // `exit /b` acaba el script (o la subrutina) y sigue la consola. `exit` cierra el terminal.
-    if (ctx.lote && ctx.args[0]?.toLowerCase() === '/b') return ctx.lote.terminar('marco');
+    // `exit /b 3` deja ERRORLEVEL a 3; sin número lo deja como estaba.
+    if (ctx.lote && ctx.args[0]?.toLowerCase() === '/b') {
+      const n = ctx.args[1];
+      if (n !== undefined && /^-?\d+$/.test(n)) ctx.codigoSalida(parseInt(n, 10));
+      return ctx.lote.terminar('marco');
+    }
     ctx.lote?.terminar('todo');
     ctx.estado.salir();
   },

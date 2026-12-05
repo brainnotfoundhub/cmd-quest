@@ -49,7 +49,7 @@ service cloud.firestore {
 
     function configValida(d) {
       return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo'])
-        && d.desbloqueadoHasta is int && d.desbloqueadoHasta >= 0 && d.desbloqueadoHasta <= 13
+        && d.desbloqueadoHasta is int && d.desbloqueadoHasta >= 0 && d.desbloqueadoHasta <= 14
         && d.rankingActivo is bool;
     }
 
@@ -99,7 +99,7 @@ service cloud.firestore {
         && d.estado in ['en_curso', 'finalizado', 'abandonado']
         && d.nota is number && d.nota >= 0 && d.nota <= 10
         && d.nivelAlcanzado is int && d.nivelAlcanzado >= 0 && d.nivelAlcanzado <= 5
-        && d.tareasCompletadas is list && d.tareasCompletadas.size() <= 22
+        && d.tareasCompletadas is list && d.tareasCompletadas.size() <= 25
         && (!('historial' in d) || (d.historial is list && d.historial.size() <= 500));
     }
 

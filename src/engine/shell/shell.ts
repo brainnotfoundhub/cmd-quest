@@ -27,6 +27,7 @@ import {
 } from '../path/rutas';
 import { type Reloj, Vfs } from '../vfs/vfs';
 import { Entorno, PATHEXT, expandirVariables, formatoFecha, formatoHoraLarga } from './entorno';
+import { Maquina } from '../sistema/maquina';
 import { Historial } from './historial';
 import { FUERA_DE_AULA, POLITICA_LIBRE, type Politica } from './politica';
 import { PROMPT_POR_DEFECTO, renderizarPrompt } from './prompt';
@@ -87,6 +88,16 @@ interface EstadoLote {
   saltos: number;
 }
 
+/** Lo que deja una orden para ERRORLEVEL, `&&` y `||`. */
+interface ResultadoOrden {
+  /** Código de salida explícito. */
+  codigo?: number;
+  /** `if`, `for`, `call`: cuenta la última orden que ejecutaron. */
+  contenedor?: boolean;
+  /** Si va bien, ERRORLEVEL no cambia. */
+  conservaNivel?: boolean;
+}
+
 /** Contexto interno de ejecución de una línea. */
 interface Ejec {
   op: OpcionesEjecucion;
@@ -135,6 +146,13 @@ export class Shell implements EstadoShell {
   private salidaActual: Salida | null = null;
   private scriptsAbiertos = 0;
   private hechos: HechoLinea[] = [];
+  /** ERRORLEVEL (GDD 9.9). */
+  nivelError = 0;
+  /** Órdenes ejecutadas hasta ahora y si la última fue bien (para `if`, `for` y `call` con `&&`). */
+  private ordenesHechas = 0;
+  private exitoAnterior = true;
+  /** Red, procesos y apagado simulados (misión 13). */
+  readonly maquina: Maquina;
 
   constructor(opciones: OpcionesShell) {
     this.vfs = opciones.vfs;
@@ -145,6 +163,7 @@ export class Shell implements EstadoShell {
     this.esperar = opciones.esperar ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.alGuardarFichero = opciones.alGuardarFichero;
     this.maxPasosBatch = opciones.maxPasosBatch ?? MAX_PASOS_BATCH;
+    this.maquina = new Maquina({ equipo: this.equipo, usuario: this.usuario });
     for (const c of opciones.comandos ?? COMANDOS_INTERNOS) for (const n of c.nombres) this.comandos.set(n, c);
 
     const inicio = this.vfs.canonica(rutaAbsoluta(opciones.cwdInicial));
@@ -211,6 +230,7 @@ export class Shell implements EstadoShell {
       case 'cd': return formatearRuta(this.rutaActual());
       case 'date': return formatoFecha(this.reloj.ahora());
       case 'time': return formatoHoraLarga(this.reloj.ahora());
+      case 'errorlevel': return String(this.nivelError);
       default: return undefined;
     }
   }
@@ -246,6 +266,14 @@ export class Shell implements EstadoShell {
   /** Expande las variables, muestra el eco (en un .bat) y ejecuta. */
   private async procesarLinea(linea: string, ej: Ejec): Promise<void> {
     const marco = ej.marco;
+    if (/%errorlevel%/i.test(linea)) {
+      const estado = this.politica.estado('errorlevel');
+      if (estado.tipo === 'noAprendido') {
+        ej.codigos.push('NO_APRENDIDO');
+        ej.op.salida.escribir(MSG.noAprendido('%errorlevel%', estado.mision) + '\n', 'aula');
+        return;
+      }
+    }
     const expandida = expandirVariables(
       linea,
       { valor: (n) => this.variable(n), parametro: marco ? (n) => marco.params[n] ?? '' : undefined },
@@ -286,27 +314,52 @@ export class Shell implements EstadoShell {
       return;
     }
 
-    const tuberia = analisis.linea.tuberia;
-    if (eco && this.eco && !analisis.linea.arroba && tuberia.length > 0) {
+    const tramos = analisis.linea.tramos;
+    if (eco && this.eco && !analisis.linea.arroba && tramos[0].tuberia.length > 0) {
       // Como CMD: línea en blanco, prompt y la orden tal como la entiende (GDD 9.1).
-      escribir('\n' + this.textoPrompt() + tuberia.map((o) => this.textoEco(o)).join(' | ') + '\n', 'stdout');
+      // Con `&&` y `||` el formato es [Sin captura].
+      const texto = tramos
+        .map((t) => (t.union ? ` ${t.union} ` : '') + t.tuberia.map((o) => this.textoEco(o)).join(' | '))
+        .join('');
+      escribir('\n' + this.textoPrompt() + texto + '\n', 'stdout');
     }
 
+    let exito = true;
+    for (const tramo of tramos) {
+      if (tramo.union && tramo.union !== '&') {
+        const estado = this.politica.estado(tramo.union);
+        if (estado.tipo === 'noAprendido') {
+          codigos.push('NO_APRENDIDO');
+          escribir(MSG.noAprendido(tramo.union, estado.mision) + '\n', 'aula');
+          return;
+        }
+        if ((tramo.union === '&&') !== exito) continue;
+      }
+      if (op.senal?.aborted || (ej.lote && (ej.lote.terminado || ej.marco?.fin))) break;
+      exito = await this.ejecutarTuberia(tramo.tuberia, ej);
+    }
+  }
+
+  /** Ejecuta órdenes unidas por `|`. Devuelve si la última fue bien (para `&&` y `||`). */
+  private async ejecutarTuberia(tuberia: Orden[], ej: Ejec): Promise<boolean> {
+    const { op } = ej;
     let entradaSiguiente: string | null = null;
+    let exito = true;
     for (let i = 0; i < tuberia.length; i++) {
       if (op.senal?.aborted) break;
       const ultima = i === tuberia.length - 1;
       const stdin: Lector =
         entradaSiguiente !== null ? lectorDeTexto(entradaSiguiente) : (ej.stdinBase ?? lectorDeEntrada(op.teclado));
       const capturada = ultima ? null : { texto: '' };
-      await this.ejecutarOrden(tuberia[i], {
+      exito = await this.ejecutarOrden(tuberia[i], {
         ej,
         stdin,
         aPantalla: !capturada && (op.salidaEsPantalla ?? true),
-        alStdout: (t) => (capturada ? (capturada.texto += t) : escribir(t, 'stdout')),
+        alStdout: (t) => (capturada ? (capturada.texto += t) : op.salida.escribir(t, 'stdout')),
       });
       entradaSiguiente = capturada ? capturada.texto : null;
     }
+    return exito;
   }
 
   /**
@@ -324,7 +377,35 @@ export class Shell implements EstadoShell {
     return o.cuerpo.trim() + redir.map((r) => ' ' + r).join('');
   }
 
+  /**
+   * Ejecuta una orden y actualiza ERRORLEVEL. Devuelve si fue bien (para `&&` y `||`).
+   * Capturado (capturas_m13/el_bat): 0 si va bien (también `ver`, `echo`, `cd .`), 1 si falla,
+   * 9009 si no existe. `exit /b n`, `find`, `ping`, `del` sin ficheros… dan su propio código.
+   */
   private async ejecutarOrden(
+    orden: Orden,
+    x: { ej: Ejec; stdin: Lector; alStdout: (t: string) => void; aPantalla: boolean },
+  ): Promise<boolean> {
+    const antes = x.ej.codigos.length;
+    const hechasAntes = this.ordenesHechas;
+    const r = await this.abrirYDespachar(orden, x);
+    // `if`, `for` y `call`: cuenta lo que hizo la última orden que ejecutaron.
+    const anidadas = this.ordenesHechas > hechasAntes;
+    this.ordenesHechas++;
+    if (r.codigo !== undefined) {
+      this.nivelError = r.codigo;
+      return (this.exitoAnterior = r.codigo === 0);
+    }
+    if (r.contenedor && anidadas) return this.exitoAnterior;
+    if (x.ej.codigos.length > antes) {
+      this.nivelError = x.ej.codigos.slice(antes).includes('NO_RECONOCIDO') ? 9009 : 1;
+      return (this.exitoAnterior = false);
+    }
+    if (!r.contenedor && !r.conservaNivel) this.nivelError = 0;
+    return (this.exitoAnterior = true);
+  }
+
+  private async abrirYDespachar(
     orden: Orden,
     x: {
       ej: Ejec;
@@ -332,13 +413,17 @@ export class Shell implements EstadoShell {
       alStdout: (t: string) => void;
       aPantalla: boolean;
     },
-  ): Promise<void> {
+  ): Promise<ResultadoOrden> {
     const { op, codigos } = x.ej;
     const stderr = (t: string) => op.salida.escribir(t, 'stderr');
     const aula = (t: string) => op.salida.escribir(t + '\n', 'aula');
     const error = (codigo: CodigoError, mensaje: string) => {
       codigos.push(codigo);
       if (mensaje !== '') stderr(mensaje + '\n');
+    };
+    const fallo = (codigo: CodigoError, mensaje: string): ResultadoOrden => {
+      error(codigo, mensaje);
+      return {};
     };
 
     // ---- Redirecciones: se abren antes de ejecutar la orden, como en CMD.
@@ -357,12 +442,12 @@ export class Shell implements EstadoShell {
           continue;
         }
         const ruta = this.resolver(destino);
-        if (!ruta.ok) return error('NOMBRE_INVALIDO', MSG.nombreInvalido);
+        if (!ruta.ok) return fallo('NOMBRE_INVALIDO', MSG.nombreInvalido);
         const leido = this.vfs.leerFichero(ruta.ruta);
         if (!leido.ok) {
           return leido.error === 'ACCESO_DENEGADO'
-            ? error('ACCESO_DENEGADO', MSG.accesoDenegado)
-            : error('ARCHIVO_NO_ENCONTRADO', MSG.archivoNoEncontrado);
+            ? fallo('ACCESO_DENEGADO', MSG.accesoDenegado)
+            : fallo('ARCHIVO_NO_ENCONTRADO', MSG.archivoNoEncontrado);
         }
         stdin = lectorDeTexto(leido.valor);
         continue;
@@ -373,13 +458,13 @@ export class Shell implements EstadoShell {
         continue;
       }
       const ruta = this.resolver(destino);
-      if (!ruta.ok) return error('NOMBRE_INVALIDO', MSG.nombreInvalido);
+      if (!ruta.ok) return fallo('NOMBRE_INVALIDO', MSG.nombreInvalido);
       const comprobacion = this.vfs.comprobarEscritura(ruta.ruta, modo);
       if (!comprobacion.ok) {
         switch (comprobacion.error) {
-          case 'RUTA_NO_ENCONTRADA': return error('RUTA_NO_ENCONTRADA', MSG.rutaNoEncontrada);
-          case 'NOMBRE_INVALIDO': return error('NOMBRE_INVALIDO', MSG.nombreInvalido);
-          default: return error('ACCESO_DENEGADO', MSG.accesoDenegado);
+          case 'RUTA_NO_ENCONTRADA': return fallo('RUTA_NO_ENCONTRADA', MSG.rutaNoEncontrada);
+          case 'NOMBRE_INVALIDO': return fallo('NOMBRE_INVALIDO', MSG.nombreInvalido);
+          default: return fallo('ACCESO_DENEGADO', MSG.accesoDenegado);
         }
       }
       // `>` vacía el fichero al abrirlo, aunque la orden falle después.
@@ -401,7 +486,7 @@ export class Shell implements EstadoShell {
     });
 
     try {
-      await this.despachar(orden, {
+      return await this.despachar(orden, {
         ej: x.ej,
         stdin,
         stdout: escritor(alStdout),
@@ -442,21 +527,22 @@ export class Shell implements EstadoShell {
       aula: (t: string) => void;
       aPantalla: boolean;
     },
-  ): Promise<void> {
+  ): Promise<ResultadoOrden> {
     const { ej } = x;
     const codigos = ej.codigos;
     const { nombre: token, resto: restoToken } = dividirNombre(orden.cuerpo);
-    if (token === '') return; // solo redirecciones: no hace nada
+    if (token === '') return {}; // solo redirecciones: no hace nada
 
     // Cambio de unidad: `D:`
     const unidad = /^([A-Za-z]):$/.exec(token);
     if (unidad && restoToken.trim() === '') {
       const letra = unidad[1].toUpperCase();
       if (!(LETRAS as readonly string[]).includes(letra)) {
-        return x.error('UNIDAD_NO_ENCONTRADA', MSG.unidadNoEncontrada);
+        x.error('UNIDAD_NO_ENCONTRADA', MSG.unidadNoEncontrada);
+        return {};
       }
       this.unidadActual = letra as Letra;
-      return;
+      return {};
     }
 
     // Orden interna, también pegada a un delimitador (`cd..`, `echo.`).
@@ -465,8 +551,10 @@ export class Shell implements EstadoShell {
       const estado = this.politica.estado(interna.nombre);
       if (estado.tipo === 'noAprendido') {
         codigos.push('NO_APRENDIDO');
-        return x.aula(MSG.noAprendido(interna.nombre.toLowerCase(), estado.mision));
+        x.aula(MSG.noAprendido(interna.nombre.toLowerCase(), estado.mision));
+        return {};
       }
+      let codigo: number | undefined;
       const hijas = () => this.opcionesHijas(ej.op, x.stdout, x.stderr, x.aPantalla);
       const ctx: ContextoOrden = {
         nombre: interna.nombre,
@@ -482,6 +570,7 @@ export class Shell implements EstadoShell {
         senal: ej.op.senal,
         estado: this,
         error: x.error,
+        nota: (texto) => x.aula(texto),
         aviso: (codigo, texto) => {
           codigos.push(codigo);
           x.aula(texto);
@@ -502,18 +591,23 @@ export class Shell implements EstadoShell {
         editor: ej.op.editor,
         permitido: (n) => this.politica.estado(n),
         ficheroGuardado: (ruta) => this.alGuardarFichero?.(ruta),
+        codigoSalida: (n) => {
+          codigo = n;
+        },
+        maquina: this.maquina,
       };
+      const { contenedor, conservaNivel } = interna.comando;
       // `orden /?`: ayuda real de Windows.
       if (ctx.args[0] === '/?') {
         const clave = interna.comando.nombres[0];
         const ayuda = AYUDA[interna.nombre.toLowerCase()] ?? AYUDA[clave];
         if (ayuda) {
           x.stdout.escribir(ayuda);
-          return;
+          return {};
         }
       }
       await interna.comando.ejecutar(ctx);
-      return;
+      return { contenedor, conservaNivel, codigo };
     }
 
     const nombreLimpio = quitarComillas(token);
@@ -521,7 +615,8 @@ export class Shell implements EstadoShell {
 
     if (FUERA_DE_AULA.has(clave)) {
       codigos.push('FUERA_DE_AULA');
-      return x.aula(MSG.fueraDeAula(clave));
+      x.aula(MSG.fueraDeAula(clave));
+      return {};
     }
 
     // Ficheros: PATHEXT en el directorio actual o con ruta (GDD 7.8).
@@ -532,13 +627,14 @@ export class Shell implements EstadoShell {
         const ext = nodo.nombre.toLowerCase().slice(nodo.nombre.lastIndexOf('.'));
         if ((ext === '.exe' || ext === '.com') && nodo.ejecutableSimulado !== undefined) {
           if (nodo.ejecutableSimulado !== '') x.stdout.linea(nodo.ejecutableSimulado);
-          return;
+          return { codigo: 0 };
         }
         if (ext === '.bat' || ext === '.cmd') {
           const estado = this.politica.estado('.bat');
           if (estado.tipo === 'noAprendido') {
             codigos.push('NO_APRENDIDO');
-            return x.aula(MSG.noAprendido(nodo.nombre, estado.mision));
+            x.aula(MSG.noAprendido(nodo.nombre, estado.mision));
+            return {};
           }
           // %0 es el nombre tal como se escribió; las comillas de los parámetros se conservan.
           const params = [token, ...argumentosConComillas(restoToken)];
@@ -549,14 +645,17 @@ export class Shell implements EstadoShell {
           });
           // Sin `call`, un .bat lanzado desde otro no vuelve: el que lo llamó termina.
           if (ej.marco && !ej.llamada) ej.marco.fin = true;
-          return;
+          // Tras un .bat, ERRORLEVEL es el que dejó su última orden (o `exit /b n`).
+          return { codigo: this.nivelError };
         }
         codigos.push('NO_SOPORTADO');
-        return x.aula(MSG.abrirFichero(nodo.nombre));
+        x.aula(MSG.abrirFichero(nodo.nombre));
+        return {};
       }
     }
 
     x.error('NO_RECONOCIDO', MSG.noReconocido(nombreLimpio));
+    return { codigo: 9009 };
   }
 
   // ---------------------------------------------------------------- scripts .bat (GDD 9)

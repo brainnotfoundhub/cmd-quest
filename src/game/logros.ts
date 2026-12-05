@@ -12,6 +12,7 @@ export type IdLogro =
   | 'domador_bucles'
   | 'perfeccionista'
   | 'cazador'
+  | 'agente_caido'
   | 'explorador'
   | 'neo';
 
@@ -30,6 +31,7 @@ export const LOGROS: readonly Logro[] = [
   { id: 'domador_bucles', nombre: 'Domador de bucles', descripcion: 'Para un script con Ctrl+C.' },
   { id: 'perfeccionista', nombre: 'Perfeccionista', descripcion: 'Consigue 3 estrellas en una misión.' },
   { id: 'cazador', nombre: 'Cazador de virus', descripcion: 'Completa la misión 6.' },
+  { id: 'agente_caido', nombre: 'Agente caído', descripcion: 'Cierra el proceso de un agente con taskkill.' },
   { id: 'explorador', nombre: 'Explorador', descripcion: 'Ejecuta 25 comandos en el Laboratorio.' },
   { id: 'neo', nombre: 'Neo', descripcion: 'Consigue el rango Neo.' },
 ];
@@ -63,6 +65,7 @@ export function logrosDeOrden(o: OrdenParaLogros, ctx: ContextoOrdenLogros): IdL
   if (o.linea.trim() !== '') r.push('primer_comando');
   if (o.hechos.some((h) => h.t === 'confirmacion' && !h.si && BORRADO.has(h.orden))) r.push('cuidado_s');
   if (o.hechos.some((h) => h.t === 'interrupcion')) r.push('domador_bucles');
+  if (o.hechos.some((h) => h.t === 'proceso' && /^agente/i.test(h.imagen))) r.push('agente_caido');
   if (o.codigos.length === 0 && o.hechos.some((h) => h.t === 'script' && ctx.scriptPropio(h.ruta))) r.push('escritor');
   if (ctx.laboratorio && ctx.laboratorio.ordenes >= ORDENES_EXPLORADOR) r.push('explorador');
   return r;

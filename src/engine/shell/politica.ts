@@ -12,15 +12,17 @@ export const MISION_DE_COMANDO: Readonly<Record<string, number>> = {
   notepad: 9, rem: 9, pause: 9, // nano no existe en Windows: NO_RECONOCIDO
   '.bat': 9, 'copy con': 9, // ejecutar scripts y crear ficheros con copy con
   set: 10,
-  if: 11, goto: 11,
+  if: 11, goto: 11, errorlevel: 11, '&&': 11, '||': 11, // %errorlevel%, if errorlevel y los operadores
   for: 12, call: 12,
+  ipconfig: 13, ping: 13, hostname: 13, whoami: 13, tasklist: 13, taskkill: 13, shutdown: 13,
+  findstr: 13, choice: 13, robocopy: 13,
 };
 
 /** Existen en Windows pero el simulador no los ofrece (aviso [Aula] FUERA_DE_AULA). */
 export const FUERA_DE_AULA = new Set([
-  'ping', 'ipconfig', 'color', 'title', 'shutdown', 'shift', 'else', 'tasklist', 'taskkill', 'netstat',
-  'powershell', 'pwsh', 'cmd', 'chcp', 'robocopy', 'findstr', 'where', 'whoami', 'hostname', 'start',
-  'timeout', 'choice', 'pushd', 'popd', 'setlocal', 'endlocal', 'vol', 'label', 'path', 'mode', 'assoc',
+  'color', 'title', 'shift', 'else', 'netstat',
+  'powershell', 'pwsh', 'cmd', 'chcp', 'where', 'start',
+  'timeout', 'pushd', 'popd', 'setlocal', 'endlocal', 'vol', 'label', 'path', 'mode', 'assoc',
   'ftype', 'format', 'diskpart', 'chkdsk', 'reg', 'net', 'sc', 'wmic', 'tracert', 'nslookup', 'arp',
   'route', 'cipher', 'icacls', 'mklink', 'subst', 'fc', 'comp', 'replace', 'doskey', 'break', 'verify',
   'curl', 'tar', 'winget', 'explorer', 'regedit', 'taskmgr', 'msconfig', 'control', 'mstsc', 'runas',

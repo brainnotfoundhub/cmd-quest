@@ -2,7 +2,7 @@
 // se actualiza al momento. Sin Firebase configurado, modo local: progreso en el navegador.
 
 import { Link } from 'react-router';
-import { MISIONES } from '../content/missions';
+import { MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { type Acceso, misionAccesible } from '../game/acceso';
 import { progresoDe } from '../game/progreso';
 import { useDatos } from './contexto';
@@ -25,7 +25,7 @@ export function Hub() {
   const profesor = usuario?.rol === 'profesor';
   const todas = useTodasAbiertas(local);
   // Modo local: sin límite del profesor. El profesor entra en todas para revisarlas.
-  const limite = local || profesor ? 13 : (config?.desbloqueadoHasta ?? 0);
+  const limite = local || profesor ? NUMERO_PRUEBA : (config?.desbloqueadoHasta ?? 0);
   const acceso = (n: number): Acceso => (todas || profesor ? 'ok' : misionAccesible(n, limite, progreso));
 
   const hechas = MISIONES.filter((m) => progresoDe(progreso, m.id).completada).length;
@@ -94,7 +94,7 @@ export function Hub() {
             </li>
           );
         })}
-        <MisionPrueba acceso={acceso(13)} mejorNivel={progreso.mejorNivelPrueba ?? 0} enCurso={!!progreso.pruebaEnCurso} />
+        <MisionPrueba acceso={acceso(NUMERO_PRUEBA)} mejorNivel={progreso.mejorNivelPrueba ?? 0} enCurso={!!progreso.pruebaEnCurso} />
       </ol>
 
       {local && (
@@ -122,7 +122,7 @@ export function Hub() {
   );
 }
 
-/** Barra de progreso de estilo consola: [██████░░░░░░] 5/12 */
+/** Barra de progreso de estilo consola: [██████░░░░░░] 5/13 */
 function BarraProgreso({ hechas, total }: { hechas: number; total: number }) {
   const ancho = 24;
   const llenos = Math.round((hechas / total) * ancho);
@@ -136,12 +136,12 @@ function BarraProgreso({ hechas, total }: { hechas: number; total: number }) {
   );
 }
 
-/** La Prueba en el mapa (misión 13): solo el nivel alcanzado, nunca la nota. */
+/** La Prueba en el mapa (detrás de la última misión): solo el nivel alcanzado, nunca la nota. */
 function MisionPrueba({ acceso, mejorNivel, enCurso }: { acceso: Acceso; mejorNivel: number; enCurso: boolean }) {
   const estado = mejorNivel >= 5 ? 'completada' : acceso !== 'ok' ? 'bloqueada' : enCurso || mejorNivel > 0 ? 'en-curso' : 'disponible';
   return (
     <li className={`hub__mision hub__mision--${estado}`}>
-      <span className="hub__numero">13</span>
+      <span className="hub__numero">{NUMERO_PRUEBA}</span>
       <div className="hub__info">
         <h2>La Prueba</h2>
         <p>El examen final: 22 tareas en 5 niveles, sin ayuda. {mejorNivel > 0 && `Tu mejor nivel: ${mejorNivel} de 5.`}</p>

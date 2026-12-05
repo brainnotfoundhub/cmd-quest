@@ -3,7 +3,7 @@
 // completo llega en la F4; aquí se comprueba con una versión mínima de la comparación.
 
 import { describe, expect, it } from 'vitest';
-import { MISIONES_2_12 } from '../../src/content/missions';
+import { MISIONES_SIN_M01 } from '../../src/content/missions';
 import type { CasoScript, FsAssert, Validator } from '../../src/content/missions/types';
 import {
   type Editor,
@@ -17,7 +17,7 @@ import {
 } from '../../src/engine';
 import { relojFijo } from './ayudante';
 
-const retos = MISIONES_2_12.filter((m) => m.numero >= 9).flatMap((m) => m.retos.map((r) => [r.id, m, r] as const));
+const retos = MISIONES_SIN_M01.filter((m) => m.numero >= 9).flatMap((m) => m.retos.map((r) => [r.id, m, r] as const));
 
 function scripts(v: Validator): { ruta: string; casos: CasoScript[] }[] {
   if (v.t === 'script') return [v];

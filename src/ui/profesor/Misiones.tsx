@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MISIONES } from '../../content/missions';
+import { MISIONES, NUM_MISIONES, NUMERO_PRUEBA } from '../../content/missions';
 import type { ConfigGlobal } from '../../firebase/modelo';
 import type { ServicioFirebase } from '../../firebase/servicio';
 import { completadasPorMision } from '../../profesor/estadisticas';
@@ -19,7 +19,7 @@ export function Misiones({ datos, config, servicio }: { datos: DatosPanel; confi
         setError('No se ha podido guardar el cambio.');
       });
   };
-  const desbloquear = (n: number) => cambiar({ desbloqueadoHasta: Math.max(0, Math.min(13, n)) });
+  const desbloquear = (n: number) => cambiar({ desbloqueadoHasta: Math.max(0, Math.min(NUMERO_PRUEBA, n)) });
 
   return (
     <>
@@ -32,19 +32,19 @@ export function Misiones({ datos, config, servicio }: { datos: DatosPanel; confi
         <h2 id="t-misiones">Misiones</h2>
         <p>
           Desbloqueadas hasta la <strong>misión {config.desbloqueadoHasta}</strong>
-          {config.desbloqueadoHasta > 0 && config.desbloqueadoHasta <= 12 && <> ({MISIONES[config.desbloqueadoHasta - 1].titulo})</>}
-          {config.desbloqueadoHasta === 13 && <> (incluida la Prueba)</>}. Los alumnos lo ven al momento.
+          {config.desbloqueadoHasta > 0 && config.desbloqueadoHasta <= NUM_MISIONES && <> ({MISIONES[config.desbloqueadoHasta - 1].titulo})</>}
+          {config.desbloqueadoHasta === NUMERO_PRUEBA && <> (incluida la Prueba)</>}. Los alumnos lo ven al momento.
         </p>
         <div className="profesor__fila">
-          <button type="button" className="boton" onClick={() => desbloquear(config.desbloqueadoHasta + 1)} disabled={config.desbloqueadoHasta >= 13}>
+          <button type="button" className="boton" onClick={() => desbloquear(config.desbloqueadoHasta + 1)} disabled={config.desbloqueadoHasta >= NUMERO_PRUEBA}>
             Desbloquear la siguiente
           </button>
           <label>
             Elegir:{' '}
             <select className="campo" value={config.desbloqueadoHasta} onChange={(e) => desbloquear(Number(e.target.value))}>
-              {Array.from({ length: 14 }, (_, n) => (
+              {Array.from({ length: NUMERO_PRUEBA + 1 }, (_, n) => (
                 <option key={n} value={n}>
-                  {n === 0 ? '0 · ninguna' : n === 13 ? '13 · La Prueba' : `${n} · ${MISIONES[n - 1].titulo}`}
+                  {n === 0 ? '0 · ninguna' : n === NUMERO_PRUEBA ? `${NUMERO_PRUEBA} · La Prueba` : `${n} · ${MISIONES[n - 1].titulo}`}
                 </option>
               ))}
             </select>

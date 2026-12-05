@@ -1,0 +1,3 @@
+notas.txt:3:Tercera linea: error 404
+registro.log:2:10:05 ERROR disco lleno
+registro.log:4:10:09 ERROR red caida

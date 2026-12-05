@@ -1,0 +1,6 @@
+No se encuentra el archivo
+A_NO 
+El sistema no puede encontrar la ruta especificada.
+C_fallo 
+No se pudo encontrar C:\CMDQUEST_PRUEBA4\noexiste.txt
+D_bien 

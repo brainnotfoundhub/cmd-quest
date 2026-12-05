@@ -1,0 +1,16 @@
+No se encuentra el archivo
+A_NO
+B_SI 
+El sistema no puede encontrar la ruta especificada.
+C_fallo
+No se pudo encontrar C:\CMDQUEST_PRUEBA4\noexiste.txt
+D_del_dice_bien 
+Ya existe el subdirectorio o el archivo origen.
+E_NO
+F_NO
+uno 
+dos
+G_SI
+"comandoinexistente" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+H_NO

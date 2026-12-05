@@ -284,6 +284,13 @@ export class Consola {
         this.modo = 'tecla';
         void this.procesar();
       }),
+    cancelar: () => {
+      const pendiente = this.resolverLectura;
+      if (!pendiente) return;
+      this.resolverLectura = null;
+      this.modo = 'ocupado';
+      pendiente(null);
+    },
   };
 
   private mostrarPrompt(lineaEnBlanco: boolean): void {

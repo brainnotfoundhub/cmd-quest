@@ -28,7 +28,7 @@ export function formatoHoraCorta(d: Date): string {
 export const PATHEXT = '.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC';
 
 /** Variables que el simulador no soporta (avisan con [Aula]). */
-const VARIABLES_FUERA = new Set(['errorlevel', 'random', 'cmdcmdline', 'cmdextversion']);
+const VARIABLES_FUERA = new Set(['random', 'cmdcmdline', 'cmdextversion']);
 
 export class Entorno {
   /** Clave en minúsculas; se guarda el nombre original para `set`. */

@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMANDOS, type FichaComando } from '../content/comandos';
-import { MISIONES } from '../content/missions';
+import { MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { TECLAS } from '../content/teclado';
 import { buscarComandos, nivelChuleta } from '../game/chuleta';
 import { useDatos } from './contexto';
@@ -19,7 +19,7 @@ export function ChuletaComandos() {
   const local = sesion.t === 'local';
   const profesor = sesion.t === 'dentro' && sesion.usuario.rol === 'profesor';
   const todas = useTodasAbiertas(local);
-  const nivel = nivelChuleta(progreso, local ? 13 : (config?.desbloqueadoHasta ?? 0), todas || profesor);
+  const nivel = nivelChuleta(progreso, local ? NUMERO_PRUEBA : (config?.desbloqueadoHasta ?? 0), todas || profesor);
 
   const [consulta, setConsulta] = useState('');
   const buscador = useRef<HTMLInputElement>(null);

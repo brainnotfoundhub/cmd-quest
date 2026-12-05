@@ -1,0 +1,2 @@
+No se puede anular el apagado del sistema porque no se estaba apagando.(1116)
+ERRORLEVEL=1116
