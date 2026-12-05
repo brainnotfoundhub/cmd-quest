@@ -203,11 +203,11 @@ function Prueba() {
             Chuleta de teclado
           </button>
           {fase === 'tarea' ? (
-            <button type="button" className="boton boton--secundario mision__salir" onClick={() => setSalir(true)}>
+            <button type="button" className="boton mision__salir" onClick={() => setSalir(true)}>
               Salir
             </button>
           ) : (
-            <Link to="/" className="boton boton--secundario mision__salir">
+            <Link to="/" className="boton mision__salir">
               Salir
             </Link>
           )}

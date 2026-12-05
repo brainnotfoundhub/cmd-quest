@@ -99,7 +99,7 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
           <button type="button" className="boton boton--secundario" onClick={() => setChuleta(true)}>
             Chuleta de teclado
           </button>
-          <Link to="/" className="boton boton--secundario mision__salir">
+          <Link to="/" className="boton mision__salir">
             Salir
           </Link>
         </div>
