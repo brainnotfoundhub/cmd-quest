@@ -117,7 +117,7 @@ export function Bocadillo({ id, etiqueta, texto, boton, alSeguir, alTerminarDeHa
       }}
     >
       <div className="bocadillo__avatar">
-        <Avatar variante={AVATAR_TUTOR} hablando={!terminado} ancho={180} />
+        <Avatar variante={AVATAR_TUTOR} hablando={!terminado} />
       </div>
       <div className="bocadillo__cuerpo">
         <p className="bocadillo__nombre">
