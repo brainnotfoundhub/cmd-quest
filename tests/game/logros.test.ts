@@ -34,6 +34,14 @@ describe('hechos del motor y logros de una orden', () => {
     expect(logrosDeOrden(o, propio)).toEqual(['primer_comando']);
   });
 
+  it('cerrar un agente con taskkill da "Agente caído"; otro proceso no', async () => {
+    const s = shell();
+    expect(logrosDeOrden(await correr(s, 'taskkill /im notepad.exe'), propio)).not.toContain('agente_caido');
+    const smith = await correr(s, 'taskkill /im agente_smith.exe /f');
+    expect(smith.hechos).toEqual([{ t: 'proceso', imagen: 'agente_smith.exe' }]);
+    expect(logrosDeOrden(smith, propio)).toContain('agente_caido');
+  });
+
   it('responder N a rd /s y a del *.* da "Cuidado con /s"; S no', async () => {
     const s = shell();
     const rd = await correr(s, 'rd /s a', ['N']);
@@ -101,8 +109,8 @@ describe('logros de retos y misiones', () => {
     expect(logrosDeMision(2, 1, 2)).toEqual([]);
   });
 
-  it('hay 10 logros con id único', () => {
-    expect(new Set(LOGROS.map((l) => l.id)).size).toBe(10);
+  it('hay 11 logros con id único', () => {
+    expect(new Set(LOGROS.map((l) => l.id)).size).toBe(11);
   });
 });
 
@@ -116,7 +124,8 @@ describe('rangos', () => {
     expect(rangoDe(progresoVacio(), numero).id).toBe('novato');
     expect(rangoDe(con(1, 2), numero).id).toBe('despierto');
     expect(rangoDe(con(1, 2, 3, 4, 5, 6, 7, 8), numero).id).toBe('operador');
-    expect(rangoDe(con(12), numero).id).toBe('oraculo');
+    expect(rangoDe(con(12), numero).id).toBe('novato'); // Oráculo es la misión 13
+    expect(rangoDe(con(13), numero).id).toBe('oraculo');
     expect(rangoDe({ ...con(1), mejorNivelPrueba: 5 }, numero).id).toBe('neo');
     expect(RANGOS).toHaveLength(7);
   });

@@ -175,7 +175,7 @@ describe('variables', () => {
 
   it('avisa de lo que no soporta', async () => {
     const { shell } = crearShell();
-    const r = await ejecutar(shell, 'echo %errorlevel%');
+    const r = await ejecutar(shell, 'echo %random%');
     expect(r.salida.aula).toContain('[Aula]');
     expect(r.codigos).toEqual(['FUERA_DE_AULA']);
     expect((await ejecutar(shell, 'echo %cd:~0,2%')).codigos).toEqual(['NO_SOPORTADO']);
@@ -194,9 +194,12 @@ describe('resolución de órdenes', () => {
 
   it('fuera del aula y no aprendido', async () => {
     const { shell } = crearShell({ politica: politicaDeMision(2) });
-    const ping = await ejecutar(shell, 'ping 8.8.8.8');
-    expect(ping.salida.aula).toBe("[Aula] El comando 'ping' existe en Windows, pero está desactivado en este simulador.\n");
-    expect(ping.codigos).toEqual(['FUERA_DE_AULA']);
+    const color = await ejecutar(shell, 'color 0a');
+    expect(color.salida.aula).toBe("[Aula] El comando 'color' existe en Windows, pero está desactivado en este simulador.\n");
+    expect(color.codigos).toEqual(['FUERA_DE_AULA']);
+    expect((await ejecutar(shell, 'ping 8.8.8.8')).salida.aula).toContain('misión 13');
+    expect((await ejecutar(shell, 'dir && cls')).salida.aula).toBe("[Aula] Todavía no has aprendido '&&'. Llegarás a él en la misión 11.\n");
+    expect((await ejecutar(shell, 'echo %errorlevel%')).codigos).toEqual(['NO_APRENDIDO']);
     const echo = await ejecutar(shell, 'echo hola');
     expect(echo.salida.aula).toBe("[Aula] Todavía no has aprendido 'echo'. Llegarás a él en la misión 8.\n");
     expect(echo.codigos).toEqual(['NO_APRENDIDO']);
@@ -237,12 +240,13 @@ describe('resolución de órdenes', () => {
     expect((await ejecutar(shell, 'cd')).limpiar).toBe(false);
   });
 
-  it('error de sintaxis y operadores no soportados', async () => {
+  it('error de sintaxis y operadores && y ||', async () => {
     const { shell } = crearShell();
     expect((await ejecutar(shell, 'echo a >')).salida.stderr).toBe('La sintaxis del comando no es correcta.\n');
-    expect((await ejecutar(shell, 'cd .. && cd ..')).salida.aula).toBe(
-      "[Aula] El operador '&&' no está disponible en este simulador.\n",
+    expect((await ejecutar(shell, 'cd noexiste && echo si || echo no')).salida.texto).toBe(
+      'El sistema no puede encontrar la ruta especificada.\nno\n',
     );
+    expect(shell.nivelError).toBe(1); // echo no cambia ERRORLEVEL (capturado)
   });
 
   it('una línea vacía o solo espacios no hace nada', async () => {

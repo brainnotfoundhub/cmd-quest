@@ -1,0 +1,2 @@
+FINDSTR: error en la línea de comandos
+ERRORLEVEL=2

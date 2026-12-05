@@ -1,0 +1,3 @@
+La solicitud de ping no pudo encontrar el host noexiste.cmdquest.invalid. Compruebe el nombre y
+vuelva a intentarlo.
+ERRORLEVEL=1

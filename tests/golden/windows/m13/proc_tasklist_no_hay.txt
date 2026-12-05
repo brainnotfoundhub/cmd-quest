@@ -1,0 +1,3 @@
+INFORMACIÓN: no hay tareas ejecutándose que coincidan con los
+criterios especificados.
+ERRORLEVEL=0

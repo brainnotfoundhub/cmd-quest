@@ -141,8 +141,8 @@ describe('Vfs', () => {
   });
 
   it('carga las semillas de todas las misiones', async () => {
-    const { MISIONES_2_12 } = await import('../../src/content/missions');
-    for (const m of MISIONES_2_12) {
+    const { MISIONES_SIN_M01 } = await import('../../src/content/missions');
+    for (const m of MISIONES_SIN_M01) {
       const vfs = new Vfs(m.baseFs, { reloj: relojFijo() });
       expect(vfs.esCarpeta(R(m.cwdInicial)), `${m.id}: ${m.cwdInicial}`).toBe(true);
       if (m.tutorialFs) vfs.aplicarSemilla(m.tutorialFs);

@@ -2,7 +2,7 @@
 // tutorial y por reto) y por alumno. Todo sale del progreso que ya se lee; no hay lecturas extra.
 
 import { Fragment, useMemo, useState } from 'react';
-import { MISIONES } from '../../content/missions';
+import { MISIONES, NUM_MISIONES } from '../../content/missions';
 import type { ConfigGlobal } from '../../firebase/modelo';
 import { aCsv } from '../../profesor/csv';
 import { celdaAlumnoMision, duracion, estadisticasMisiones } from '../../profesor/estadisticas';
@@ -22,7 +22,7 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
   const progresos = alumnos.map((u) => datos.progresos[u.uid]?.progreso);
   const porMision = useMemo(() => estadisticasMisiones(progresos, (id) => PASOS.get(id) ?? id), [progresos]);
   // Columnas por alumno: hasta la última misión desbloqueada (o con datos).
-  const ultima = Math.max(1, Math.min(12, config.desbloqueadoHasta), ...porMision.filter((e) => e.etapas.some((x) => x.hechos)).map((e) => e.numero));
+  const ultima = Math.max(1, Math.min(NUM_MISIONES, config.desbloqueadoHasta), ...porMision.filter((e) => e.etapas.some((x) => x.hechos)).map((e) => e.numero));
   const columnas = porMision.slice(0, ultima);
 
   const exportar = () =>

@@ -36,6 +36,7 @@ function errorSintaxis(ctx: ContextoOrden, mensaje: string): void {
 
 export const set: ComandoInterno = {
   nombres: ['set'],
+  conservaNivel: true,
   async ejecutar(ctx) {
     const entorno = ctx.estado.entorno;
     let texto = ctx.resto.replace(/^[ \t]+/, '');
@@ -86,6 +87,7 @@ const COMPARADORES = new Set(['equ', 'neq', 'lss', 'leq', 'gtr', 'geq']);
 
 export const si: ComandoInterno = {
   nombres: ['if'],
+  contenedor: true,
   async ejecutar(ctx) {
     let texto = ctx.resto;
     let mayusculas = true;
@@ -101,13 +103,23 @@ export const si: ComandoInterno = {
 
     const primera = palabra(texto);
     const clave = primera.palabra.toLowerCase();
-    if (clave === 'errorlevel' || clave === 'defined' || clave === 'cmdextversion') {
+    if (clave === 'defined' || clave === 'cmdextversion') {
       return ctx.aviso('FUERA_DE_AULA', MSG.fueraDeAula(`if ${clave}`));
     }
 
     let cumple: boolean;
     let orden: string;
-    if (clave === 'exist') {
+    if (clave === 'errorlevel') {
+      // `if errorlevel 1` = "ERRORLEVEL es 1 o más" (GDD 9.9).
+      const estado = ctx.permitido('errorlevel');
+      if (estado.tipo === 'noAprendido') {
+        return ctx.aviso('NO_APRENDIDO', MSG.noAprendido('if errorlevel', estado.mision));
+      }
+      const n = palabra(primera.resto);
+      if (!/^-?\d+$/.test(n.palabra)) return errorSintaxis(ctx, n.palabra === '' ? MSG.sintaxis : MSG.noSeEsperaba(n.palabra));
+      cumple = ctx.estado.nivelError >= parseInt(n.palabra, 10);
+      orden = n.resto;
+    } else if (clave === 'exist') {
       const ruta = palabra(primera.resto);
       if (ruta.palabra === '') return errorSintaxis(ctx, MSG.sintaxis);
       cumple = existe(ctx, ruta.palabra);
@@ -119,23 +131,48 @@ export const si: ComandoInterno = {
       if (izq.palabra === '') return errorSintaxis(ctx, MSG.sintaxis);
       let resto = izq.resto.replace(/^[ \t]+/, '');
       if (!resto.startsWith('==')) {
-        const siguiente = palabra(resto).palabra;
-        if (COMPARADORES.has(siguiente.toLowerCase())) {
-          return ctx.aviso('NO_SOPORTADO', MSG.noSoportado(`El comparador '${siguiente.toUpperCase()}'`));
+        const sig = palabra(resto);
+        const comparador = sig.palabra.toLowerCase();
+        if (!COMPARADORES.has(comparador)) {
+          return errorSintaxis(ctx, sig.palabra === '' ? MSG.sintaxis : MSG.noSeEsperaba(sig.palabra));
         }
-        return errorSintaxis(ctx, siguiente === '' ? MSG.sintaxis : MSG.noSeEsperaba(siguiente));
+        const der = palabra(sig.resto);
+        if (der.palabra === '') return errorSintaxis(ctx, MSG.sintaxis);
+        cumple = comparar(izq.palabra, der.palabra, comparador, mayusculas);
+        orden = der.resto;
+      } else {
+        resto = resto.slice(2);
+        const der = palabra(resto);
+        if (der.palabra === '') return errorSintaxis(ctx, MSG.sintaxis);
+        cumple = mayusculas ? izq.palabra === der.palabra : izq.palabra.toLowerCase() === der.palabra.toLowerCase();
+        orden = der.resto;
       }
-      resto = resto.slice(2);
-      const der = palabra(resto);
-      if (der.palabra === '') return errorSintaxis(ctx, MSG.sintaxis);
-      cumple = mayusculas ? izq.palabra === der.palabra : izq.palabra.toLowerCase() === der.palabra.toLowerCase();
-      orden = der.resto;
     }
     orden = orden.replace(/^[ \t]+/, '');
     if (orden === '') return errorSintaxis(ctx, MSG.sintaxis);
     if (cumple !== negar) await ctx.ejecutar(orden);
   },
 };
+
+/** `equ`, `neq`, `lss`, `leq`, `gtr`, `geq`: con dos números compara números; si no, textos. */
+function comparar(a: string, b: string, op: string, mayusculas: boolean): boolean {
+  const numero = /^-?\d+$/;
+  let d: number;
+  if (numero.test(a) && numero.test(b)) d = parseInt(a, 10) - parseInt(b, 10);
+  else {
+    const x = mayusculas ? a : a.toLowerCase();
+    const y = mayusculas ? b : b.toLowerCase();
+    d = x < y ? -1 : x > y ? 1 : 0;
+  }
+  switch (op) {
+    case 'equ': return d === 0;
+    case 'neq': return d !== 0;
+    case 'lss': return d < 0;
+    case 'leq': return d <= 0;
+    case 'gtr': return d > 0;
+    default: return d >= 0;
+  }
+}
 
 function existe(ctx: ContextoOrden, escrito: string): boolean {
   if (tieneComodin(escrito)) {
@@ -150,6 +187,7 @@ function existe(ctx: ContextoOrden, escrito: string): boolean {
 
 export const goto: ComandoInterno = {
   nombres: ['goto'],
+  conservaNivel: true,
   ejecutar(ctx) {
     const etiqueta = palabra(ctx.resto).palabra.replace(/^:/, '');
     if (!ctx.lote) return ctx.aviso('NO_SOPORTADO', MSG.soloEnBatch('goto'));
@@ -169,6 +207,7 @@ export const goto: ComandoInterno = {
 
 export const call: ComandoInterno = {
   nombres: ['call'],
+  contenedor: true,
   async ejecutar(ctx) {
     const texto = ctx.resto.trim();
     if (texto === '') return;
@@ -191,6 +230,7 @@ export const call: ComandoInterno = {
 
 export const para: ComandoInterno = {
   nombres: ['for'],
+  contenedor: true,
   async ejecutar(ctx) {
     const opcion = /^[ \t]*\/([a-z])/i.exec(ctx.resto);
     if (opcion) return ctx.aviso('FUERA_DE_AULA', MSG.fueraDeAula(`for /${opcion[1].toLowerCase()}`));
@@ -231,6 +271,7 @@ export const para: ComandoInterno = {
 
 export const pause: ComandoInterno = {
   nombres: ['pause'],
+  conservaNivel: true,
   async ejecutar(ctx) {
     ctx.stdout.escribir(MSG.pausa);
     await ctx.stdin.leerTecla();
@@ -240,6 +281,7 @@ export const pause: ComandoInterno = {
 
 export const rem: ComandoInterno = {
   nombres: ['rem'],
+  conservaNivel: true,
   ejecutar() {
     // Comentario: no hace nada.
   },

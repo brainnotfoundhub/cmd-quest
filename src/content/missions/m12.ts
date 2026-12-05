@@ -5,7 +5,7 @@ export const m12: MissionDef = {
   id: 'm12',
   numero: 12,
   titulo: 'Bucles y llamadas',
-  introduccion: 'Última lección: repetir sin copiar y pegar, y hacer que unos scripts trabajen para otros.',
+  introduccion: 'Repetir sin copiar y pegar, y hacer que unos scripts trabajen para otros. Tus scripts ya casi están listos para la batalla.',
   comandosNuevos: ['for', '%%i', 'call'],
   cwdInicial: 'C:\\Scripts',
   baseFs: {

@@ -1,0 +1,2 @@
+Elige una opcion [A,B,C]?B
+ERRORLEVEL=2

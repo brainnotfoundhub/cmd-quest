@@ -18,7 +18,7 @@ describe('cifras del panel', () => {
 
   it('detalle por misión', () => {
     const d = detalleAlumno(p);
-    expect(d).toHaveLength(12);
+    expect(d).toHaveLength(13);
     expect(d[0]).toMatchObject({ numero: 1, completada: true, retosHechos: 2, xp: 25, errores: 3, pistas: 1 });
     expect(d[2]).toMatchObject({ numero: 3, completada: false, retosHechos: 0 });
   });

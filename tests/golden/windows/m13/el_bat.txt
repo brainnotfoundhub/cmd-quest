@@ -1,0 +1,32 @@
+ El volumen de la unidad C es Windows
+ El número de serie del volumen es: 1234-ABCD
+
+ Directorio de C:\CMDQUEST_PRUEBA4
+
+No se encuentra el archivo
+dir_noexiste=1
+tras_ver=0
+tras_echo=0
+El sistema no puede encontrar la ruta especificada.
+cd_noexiste=1
+cd_punto=0
+El sistema no puede encontrar el archivo especificado.
+type_noexiste=1
+type_ok=0
+No se pudo encontrar C:\CMDQUEST_PRUEBA4\noexiste.txt
+del_noexiste=0
+Ya existe el subdirectorio o el archivo origen.
+md_existe=1
+El sistema no puede encontrar el archivo especificado.
+copy_noexiste=1
+
+---------- NOTAS.TXT
+find_no=1
+find_si=0
+Variable de entorno noexistevariable no definida
+set_noexiste=1
+dir_ok=0
+"comandoinexistente" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+comando_desconocido=9009
+exit_b_3=3

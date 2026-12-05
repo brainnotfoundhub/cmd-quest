@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ConfigGlobal } from '../../firebase/modelo';
-import { MISIONES } from '../../content/missions';
+import { MISIONES, NUMERO_PRUEBA } from '../../content/missions';
 import { cifrasAlumno } from '../../profesor/estadisticas';
 import type { DatosPanel } from '../Profesor';
 import { fechaHora } from './comun';
@@ -20,7 +20,7 @@ export function Resumen({ datos, config }: { datos: DatosPanel; config: ConfigGl
     ['Alumnos activos', `${activos.length}${alumnos.length > activos.length ? ` (${alumnos.length - activos.length} desactivados)` : ''}`],
     ['Con actividad en 7 días', conActividad],
     ['Última actividad', fechaHora(ultima || null)],
-    ['Misión desbloqueada', desbloqueada === 0 ? 'Ninguna' : desbloqueada === 13 ? '13 · La Prueba' : `${desbloqueada} · ${MISIONES[desbloqueada - 1].titulo}`],
+    ['Misión desbloqueada', desbloqueada === 0 ? 'Ninguna' : desbloqueada === NUMERO_PRUEBA ? `${NUMERO_PRUEBA} · La Prueba` : `${desbloqueada} · ${MISIONES[desbloqueada - 1].titulo}`],
     ['Media de misiones completadas', media((c) => c.completadas)],
     ['Media de XP', media((c) => c.xp)],
     ['Media de estrellas', media((c) => c.estrellas)],

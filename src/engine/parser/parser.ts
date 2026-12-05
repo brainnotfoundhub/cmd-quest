@@ -18,11 +18,23 @@ export interface Orden {
   redirecciones: Redireccion[];
 }
 
+/** Cómo se une un tramo con el anterior: `&` siempre, `&&` si fue bien, `||` si falló. */
+export type Union = '&' | '&&' | '||';
+
+export interface Tramo {
+  /** `null` en el primer tramo. */
+  union: Union | null;
+  /** Órdenes separadas por `|`. */
+  tuberia: Orden[];
+}
+
 export interface LineaAnalizada {
   /** La línea empezaba por `@` (solo tiene efecto en .bat). */
   arroba: boolean;
-  /** Órdenes separadas por `|`. Una línea vacía da una lista vacía. */
+  /** Órdenes del primer tramo, separadas por `|`. Una línea vacía da una lista vacía. */
   tuberia: Orden[];
+  /** Tramos unidos por `&`, `&&` o `||` (el primero es `tuberia`). */
+  tramos: Tramo[];
 }
 
 export type ErrorParser =
@@ -46,7 +58,9 @@ export function analizarLinea(linea: string): ResultadoParser {
   }
   if (linea[i] === '(') return { ok: false, error: { tipo: 'NO_SOPORTADO', que: 'Los bloques entre paréntesis' } };
 
-  const tuberia: Orden[] = [];
+  const tramos: Tramo[] = [];
+  let tuberia: Orden[] = [];
+  let union: Union | null = null;
   let cuerpo = '';
   let redirecciones: Redireccion[] = [];
   let comillas = false;
@@ -78,12 +92,23 @@ export function analizarLinea(linea: string): ResultadoParser {
       i += 2;
       continue;
     }
-    if (c === '&') {
-      const que = linea[i + 1] === '&' ? "El operador '&&'" : "El operador '&'";
-      return { ok: false, error: { tipo: 'NO_SOPORTADO', que } };
+    const operador: Union | null =
+      c === '&' ? (linea[i + 1] === '&' ? '&&' : '&') : c === '|' && linea[i + 1] === '|' ? '||' : null;
+    if (operador) {
+      // Tras `if` y `for`, CMD toma el resto de la línea como parte de la orden (`if x echo a & echo b`).
+      if (tuberia.length === 0 && /^[ \t]*(if|for)[ \t]/i.test(cuerpo)) {
+        cuerpo += operador;
+        i += operador.length;
+        continue;
+      }
+      if (!cerrarOrden()) return { ok: false, error: { tipo: 'SINTAXIS' } };
+      tramos.push({ union, tuberia });
+      tuberia = [];
+      union = operador;
+      i += operador.length;
+      continue;
     }
     if (c === '|') {
-      if (linea[i + 1] === '|') return { ok: false, error: { tipo: 'NO_SOPORTADO', que: "El operador '||'" } };
       if (!cerrarOrden()) return { ok: false, error: { tipo: 'SINTAXIS' } };
       i++;
       continue;
@@ -124,8 +149,9 @@ export function analizarLinea(linea: string): ResultadoParser {
     cuerpo += c;
     i++;
   }
-  if (!cerrarOrden() && tuberia.length > 0) return { ok: false, error: { tipo: 'SINTAXIS' } };
-  return { ok: true, linea: { arroba, tuberia } };
+  if (!cerrarOrden() && (tuberia.length > 0 || union !== null)) return { ok: false, error: { tipo: 'SINTAXIS' } };
+  if (tuberia.length > 0 || tramos.length === 0) tramos.push({ union, tuberia });
+  return { ok: true, linea: { arroba, tuberia: tramos[0].tuberia, tramos } };
 }
 
 /** Separa en argumentos por espacios respetando comillas. Quita las comillas. */

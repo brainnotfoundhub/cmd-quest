@@ -1,0 +1,4 @@
+10:05 ERROR disco lleno
+10:07 info reintento
+---
+10:09 ERROR red caida

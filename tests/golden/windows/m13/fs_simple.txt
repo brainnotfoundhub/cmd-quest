@@ -1,0 +1,4 @@
+Primera linea de notas
+segunda linea con PALABRA
+Tercera linea: error 404
+cuarta linea sin nada

@@ -1,0 +1,5 @@
+
+Muestra el nombre del host actual.
+
+hostname
+

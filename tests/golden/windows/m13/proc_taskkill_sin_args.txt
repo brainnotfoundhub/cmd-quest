@@ -1,0 +1,3 @@
+Error: Sintaxis incorrecta. No se han especificado los parámetros /FI ni /PID ni /IM.
+Escriba "TASKKILL /?" para obtener más información de uso.
+ERRORLEVEL=1

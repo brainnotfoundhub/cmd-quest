@@ -1,0 +1,5 @@
+Correcto: se envío la señal de término al proceso con PID 2056.
+ERRORLEVEL=0
+---
+ERROR: no se encontró el proceso "2056".
+ERRORLEVEL=128

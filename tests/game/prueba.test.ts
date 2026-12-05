@@ -15,18 +15,18 @@ import {
 import { type EventoOrden, validar } from '../../src/game/validadores';
 
 describe('La Prueba (GDD 12)', () => {
-  it('22 tareas, 5 niveles, 67 puntos', () => {
-    expect(TAREAS_PRUEBA).toHaveLength(22);
-    expect(PUNTOS_MAXIMOS).toBe(67);
-    expect(TAREAS_PRUEBA.map((t) => t.nivel).join('')).toBe('1111222223333444455555');
-    expect(new Set(TAREAS_PRUEBA.map((t) => t.id)).size).toBe(22);
+  it('25 tareas, 5 niveles, 75 puntos', () => {
+    expect(TAREAS_PRUEBA).toHaveLength(25);
+    expect(PUNTOS_MAXIMOS).toBe(75);
+    expect(TAREAS_PRUEBA.map((t) => t.nivel).join('')).toBe('1111122222333334444455555');
+    expect(new Set(TAREAS_PRUEBA.map((t) => t.id)).size).toBe(25);
   });
 
   it('nota y nivel', () => {
     const ids = (n: number) => TAREAS_PRUEBA.filter((t) => t.nivel <= n).map((t) => t.id);
     expect(nota([])).toBe(0);
-    expect(nota(ids(3))).toBe(3.9);
-    expect(nota(ids(4))).toBe(6.3);
+    expect(nota(ids(3))).toBe(4);
+    expect(nota(ids(4))).toBe(6.7);
     expect(nota(ids(5))).toBe(10);
     expect(nivelAlcanzado(ids(2))).toBe(2);
     expect(nivelAlcanzado([...ids(2), '3.1'])).toBe(2);
@@ -37,7 +37,7 @@ describe('La Prueba (GDD 12)', () => {
   it('completar todas las tareas finaliza el intento', () => {
     let i = nuevoIntento('x', 0);
     for (const t of TAREAS_PRUEBA) i = completarTarea(i, t.id);
-    expect(i).toMatchObject({ estado: 'finalizado', nota: 10, nivelAlcanzado: 5, puntos: 67 });
+    expect(i).toMatchObject({ estado: 'finalizado', nota: 10, nivelAlcanzado: 5, puntos: 75 });
   });
 
   it('el historial se corta en 500', () => {
@@ -49,7 +49,7 @@ describe('La Prueba (GDD 12)', () => {
 
 describe('cada tarea se supera con su solución de referencia', () => {
   it.each(TAREAS_PRUEBA.map((t) => [t.id, t] as const))('%s', async (_id, t) => {
-    const shell = escenarioTarea(t);
+    const shell = escenarioTarea(t, async () => {});
     const ficheros = Object.entries(t.solucion.ficheros ?? {});
     const editor: Editor = {
       async abrir(datos) {

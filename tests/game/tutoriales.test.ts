@@ -9,7 +9,7 @@ import { type EventoOrden, validar } from '../../src/game/validadores';
 
 describe('cada tutorial se completa con sus comandos sugeridos', () => {
   it.each(MISIONES.map((m) => [m.id, m] as const))('%s', async (_id, m) => {
-    const shell = crearEscenario(m, null);
+    const shell = crearEscenario(m, null, async () => {});
     for (const paso of m.tutorial) {
       if (!paso.validador) continue;
       const sol = paso.solucion ?? { comandos: [paso.comandoSugerido ?? ''] };

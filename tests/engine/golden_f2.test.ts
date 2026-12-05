@@ -170,7 +170,8 @@ describe('golden F2: otras capturas', () => {
     const lineas = r.salida.texto.split('\n');
     expect(lineas[0]).toBe(HELP_WINDOWS.split('\n')[0]);
     for (const n of ['ATTRIB', 'CD ', 'XCOPY', 'FIND ', 'SORT', 'TREE']) expect(r.salida.texto).toContain(`\n${n}`);
-    for (const n of ['ASSOC', 'ROBOCOPY', 'SHUTDOWN', 'BCDEDIT']) expect(r.salida.texto).not.toContain(n);
+    for (const n of ['ASSOC', 'BCDEDIT', 'WMIC']) expect(r.salida.texto).not.toContain(n);
+    for (const n of ['ROBOCOPY', 'SHUTDOWN', 'TASKLIST', 'FINDSTR']) expect(r.salida.texto).toContain(`\n${n}`);
     for (const l of lineas.slice(0, lineas.indexOf(''))) expect(HELP_WINDOWS).toContain(l);
   });
 
