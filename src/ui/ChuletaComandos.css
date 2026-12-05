@@ -56,62 +56,6 @@
   margin: 0.5rem 0 1rem;
 }
 
-.chuleta-cmd__cuerpo {
-  display: grid;
-  grid-template-columns: 11rem 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-/* Índice lateral */
-.chuleta-cmd__indice {
-  position: sticky;
-  top: 4.5rem;
-  max-height: calc(100vh - 6rem);
-  overflow-y: auto;
-  font-size: 0.85rem;
-  padding-right: 0.25rem;
-}
-
-.chuleta-cmd__indice button {
-  background: none;
-  border: 0;
-  padding: 0.1rem 0;
-  color: var(--texto);
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.chuleta-cmd__indice button:hover,
-.chuleta-cmd__indice button:focus-visible {
-  color: var(--acento-vivo);
-}
-
-.chuleta-cmd__indice .chuleta-cmd__mision {
-  color: var(--texto-suave);
-  margin-top: 0.6rem;
-}
-
-.chuleta-cmd__mision span {
-  font-family: var(--fuente-mono);
-  color: var(--acento);
-}
-
-.chuleta-cmd__indice ul {
-  list-style: none;
-  margin: 0.15rem 0 0;
-  padding: 0 0 0 0.6rem;
-  border-left: 1px solid var(--borde);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.7rem;
-}
-
-.chuleta-cmd__indice li button {
-  font-family: var(--fuente-mono);
-}
-
 /* Lista de fichas */
 .chuleta-cmd__lista section {
   scroll-margin-top: 4.5rem;
@@ -147,17 +91,6 @@
 
 .ficha-cmd:hover {
   border-color: var(--acento);
-}
-
-.ficha-cmd--resaltada {
-  animation: ficha-resaltada 1.4s ease-out;
-}
-
-@keyframes ficha-resaltada {
-  from {
-    border-color: var(--acento-vivo);
-    box-shadow: var(--halo);
-  }
 }
 
 .ficha-cmd h3 {
@@ -256,20 +189,4 @@
 .chuleta-cmd__teclado {
   max-width: 30rem;
   margin-top: 2rem;
-}
-
-@media (max-width: 760px) {
-  .chuleta-cmd__cuerpo {
-    grid-template-columns: 1fr;
-  }
-
-  .chuleta-cmd__indice {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ficha-cmd--resaltada {
-    animation: none;
-  }
 }
