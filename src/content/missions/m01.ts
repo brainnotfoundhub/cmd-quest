@@ -21,6 +21,18 @@ export const m01: MissionDef = {
         'Esto es una **consola** de Windows (CMD): escribes una orden, pulsas Enter y Windows responde. En un PC de verdad se abre con `Win+R`, escribiendo `cmd` y pulsando Enter, o buscando "cmd" en el menú Inicio. Ojo: en Windows 11 el Terminal puede abrir PowerShell; si es así, escribe `cmd` para pasar a CMD.\n\nLa línea `C:\\Users\\Alumno>` es el **prompt**: te dice en qué carpeta estás y que Windows espera una orden.',
     },
     {
+      id: 'm01-t0a',
+      informativo: true,
+      texto:
+        'Antes de escribir nada: casi todas las órdenes de CMD siguen el mismo esquema, con las partes separadas por **espacios**:\n\n```\ncomando [opciones] [rutas]\n```\n**Comando**: qué quieres hacer. Por ejemplo, `copy` copia.\n**Opciones** (o modificadores): empiezan por `/` y cambian cómo lo hace. Por ejemplo, `/y` copia sin preguntar.\n**Rutas**: sobre qué fichero o carpeta actúa. Puede no haber ninguna, haber una o varias. En `copy`, primero va el origen y después el destino.\n\nEjemplo:\n\n```\ncopy /y C:\\Datos\\notas.txt D:\\Copias\n```\n`copy` es el comando, `/y` la opción, `C:\\Datos\\notas.txt` la ruta de origen y `D:\\Copias` la de destino. A CMD le dan igual las mayúsculas: `COPY` y `copy` son lo mismo.',
+    },
+    {
+      id: 'm01-t0b',
+      informativo: true,
+      texto:
+        'Una **ruta** (en inglés, **path**) es la dirección de un fichero o de una carpeta: la unidad, las carpetas separadas por `\\` y, al final, el fichero.\n\n```\nC:\\Users\\Alumno\\Documents\\notas.txt\n```\nHay dos tipos:\n**Ruta absoluta**: empieza por la unidad (`C:\\`). Es la dirección completa y funciona estés donde estés.\n**Ruta relativa**: no empieza por la unidad y se cuenta desde la carpeta en la que estás, la que dice el prompt. Si estás en `C:\\Users\\Alumno`, la ruta relativa `Documents\\notas.txt` es lo mismo que la absoluta `C:\\Users\\Alumno\\Documents\\notas.txt`.\n\nDos atajos: `.` es la carpeta actual y `..` la carpeta de arriba. Si un nombre tiene espacios, escribe la ruta entre comillas: `"C:\\Mis datos\\lista.txt"`. Moverte por carpetas con rutas lo practicarás en la misión 2.',
+    },
+    {
       id: 'm01-t1',
       texto:
         '`help` muestra la lista de órdenes. Escribe `help`. Después pide la ayuda de una orden concreta: `help cls` o `cls /?` (todas las órdenes tienen su ayuda con `/?`).',
