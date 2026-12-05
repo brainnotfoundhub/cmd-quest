@@ -13,6 +13,7 @@ const PantallaMision = lazy(() => import('./Mision').then((m) => ({ default: m.P
 const Laboratorio = lazy(() => import('./Laboratorio').then((m) => ({ default: m.Laboratorio })));
 const Perfil = lazy(() => import('./Perfil').then((m) => ({ default: m.Perfil })));
 const PantallaPrueba = lazy(() => import('./Prueba').then((m) => ({ default: m.PantallaPrueba })));
+const ChuletaComandos = lazy(() => import('./ChuletaComandos').then((m) => ({ default: m.ChuletaComandos })));
 const Ranking = lazy(() => import('./Ranking').then((m) => ({ default: m.Ranking })));
 const Profesor = lazy(() => import('./Profesor').then((m) => ({ default: m.Profesor })));
 
@@ -27,6 +28,7 @@ export function App() {
             <Route path="/mision/:id" element={<PantallaMision />} />
             <Route path="/laboratorio" element={<Laboratorio />} />
             <Route path="/profesor" element={<Profesor />} />
+            <Route path="/chuleta" element={<ChuletaComandos />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/ranking" element={<Ranking />} />
             <Route path="/prueba" element={<PantallaPrueba />} />

@@ -50,6 +50,9 @@ export function Cabecera() {
         <NavLink to="/" end className={clase}>
           Misiones
         </NavLink>
+        <NavLink to="/chuleta" className={clase}>
+          Chuleta
+        </NavLink>
         {profesor && (
           <NavLink to="/profesor" className={clase}>
             Panel del profesor
