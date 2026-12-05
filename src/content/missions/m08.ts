@@ -32,7 +32,7 @@ export const m08: MissionDef = {
     {
       id: 'm08-t1',
       texto:
-        '`>` manda la salida de un comando a un fichero en vez de a la pantalla. Escribe `echo Hola > saludo.txt` y luego `type saludo.txt`.',
+        'Lo que muestra un comando sale en pantalla y, al cerrar, se pierde. `>` lo **guarda en un fichero** en vez de mostrarlo: sirve para guardar un listado o un informe y mirarlo luego. `echo texto` solo escribe ese texto, así que es perfecto para probar. Escribe `echo Hola > saludo.txt` y luego `type saludo.txt`.',
       comandoSugerido: 'echo Hola > saludo.txt',
       solucion: { comandos: ["echo Hola > saludo.txt", "type saludo.txt"] },
       validador: {
@@ -59,7 +59,7 @@ export const m08: MissionDef = {
     {
       id: 'm08-t4',
       texto:
-        '`<` hace lo contrario: el comando **lee** de un fichero. `sort < nombres.txt` muestra los nombres ordenados. Para ficheros largos usa `more largo.txt` (Espacio avanza una página, Enter una línea, `q` sale). Prueba los dos.',
+        '`<` hace lo contrario: el comando **lee** de un fichero. `sort` ordena líneas alfabéticamente, por ejemplo una lista de nombres: `sort < nombres.txt` los muestra ordenados. Y para leer un fichero largo sin que se te escape nada por arriba usa `more largo.txt` (Espacio avanza una página, Enter una línea, `q` sale). Prueba los dos.',
       comandoSugerido: 'sort < nombres.txt',
       solucion: { comandos: ["sort < nombres.txt", "more largo.txt"], respuestas: ["q"] },
       validador: {
@@ -73,7 +73,7 @@ export const m08: MissionDef = {
     {
       id: 'm08-t5',
       texto:
-        '`find "texto" fichero` muestra solo las líneas que contienen ese texto (distingue mayúsculas; con `/i` no). La tubería `|` pasa la salida de un comando a otro: `systeminfo | find "Windows"`. Y `> nul` tira la salida a la basura. Prueba `find /i "madrid" agenda.txt` y `systeminfo | find "Windows"`.',
+        '`find` es como Ctrl+F: `find "texto" fichero` muestra solo las líneas que contienen ese texto (distingue mayúsculas; con `/i` no). La tubería `|` pasa la salida de un comando a otro: `systeminfo` (un informe del equipo: Windows, memoria, procesador…) es muy largo, y con `systeminfo | find "Windows"` ves solo lo que te interesa. Y `> nul` tira la salida a la basura. Prueba `find /i "madrid" agenda.txt` y `systeminfo | find "Windows"`.',
       comandoSugerido: 'systeminfo | find "Windows"',
       solucion: { comandos: ["find /i \"madrid\" agenda.txt", "systeminfo | find \"Windows\""] },
       validador: {

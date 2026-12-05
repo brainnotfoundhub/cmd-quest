@@ -27,27 +27,27 @@ export const m04: MissionDef = {
   tutorial: [
     {
       id: 'm04-t1',
-      texto: '`type` muestra el contenido de un fichero de texto. Escribe `type nota.txt`.',
+      texto: '`type` muestra en pantalla lo que hay escrito dentro de un fichero de texto, sin abrir ningún programa. Sirve para leer una nota o comprobar qué guardaste. Escribe `type nota.txt`.',
       comandoSugerido: 'type nota.txt',
       validador: { t: 'out', contiene: 'Reunión el lunes a las 10.', ambito: 'ultimo' },
     },
     {
       id: 'm04-t2',
-      texto: '`copy origen destino` hace una copia. Escribe `copy nota.txt copia.txt` y mira el mensaje `1 archivo(s) copiado(s).`',
+      texto: '`copy origen destino` hace una **copia**: el original se queda donde estaba y aparece otro igual en el destino. Sirve para tener un duplicado antes de cambiar algo o para llevar un fichero a otro disco. Escribe `copy nota.txt copia.txt` y mira el mensaje `1 archivo(s) copiado(s).`',
       comandoSugerido: 'copy nota.txt copia.txt',
       validador: { t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\copia.txt' }, { existe: 'C:\\Trabajo\\nota.txt' }] },
     },
     {
       id: 'm04-t3',
       texto:
-        '`ren` cambia el nombre. El nombre nuevo va **sin ruta**, solo el nombre: `ren copia.txt nuevo.txt`. `ren` también sirve para renombrar carpetas.',
+        '`ren` (*rename*) cambia el nombre de un fichero sin moverlo de sitio. El nombre nuevo va **sin ruta**, solo el nombre: `ren copia.txt nuevo.txt`. `ren` también sirve para renombrar carpetas.',
       comandoSugerido: 'ren copia.txt nuevo.txt',
       validador: { t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\copia.txt' }] },
     },
     {
       id: 'm04-t4',
       texto:
-        '`move` lleva un fichero a otro sitio. A diferencia de `copy`, el original **desaparece** de donde estaba. Escribe `move nuevo.txt Archivo` y comprueba con `dir` y `dir Archivo`.',
+        '`move` lleva un fichero a otra carpeta, como arrastrarlo en el Explorador. A diferencia de `copy`, el original **desaparece** de donde estaba. Escribe `move nuevo.txt Archivo` y comprueba con `dir` y `dir Archivo`.',
       comandoSugerido: 'move nuevo.txt Archivo',
       validador: {
         t: 'fs',
@@ -57,7 +57,7 @@ export const m04: MissionDef = {
     {
       id: 'm04-t5',
       texto:
-        '`del` borra ficheros (no carpetas). No pasan por la papelera. Borra el que acabas de mover: `del Archivo\\nuevo.txt`.',
+        '`del` (*delete*) borra ficheros (no carpetas), para quitar los que sobran. Cuidado: no pasan por la papelera y no se pueden recuperar. Borra el que acabas de mover: `del Archivo\\nuevo.txt`.',
       comandoSugerido: 'del Archivo\\nuevo.txt',
       validador: { t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\Archivo\\nuevo.txt' }] },
     },

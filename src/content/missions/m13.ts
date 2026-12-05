@@ -54,7 +54,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t1',
       texto:
-        'Empieza por ti. `hostname` muestra el **nombre del equipo** y `whoami` quién eres, con el formato `equipo\\usuario`. Escribe `hostname` y después `whoami`.',
+        'Empieza por ti. `hostname` muestra el **nombre del equipo** y `whoami` con qué usuario has entrado, con el formato `equipo\\usuario`. Es lo primero que te pide un técnico para saber de qué PC le hablas. Escribe `hostname` y después `whoami`.',
       comandoSugerido: 'whoami',
       solucion: { comandos: ['hostname', 'whoami'] },
       validador: {
@@ -68,14 +68,14 @@ export const m13: MissionDef = {
     {
       id: 'm13-t2',
       texto:
-        '`ipconfig` muestra tu configuración de red: la **Dirección IPv4** (la tuya), la **Máscara de subred** (qué parte de la IP es la red) y la **Puerta de enlace** (el router por el que se sale a otras redes). Con `ipconfig /all` sale todo, también la **dirección física** (MAC) de la tarjeta. Escribe `ipconfig`.',
+        'Cuando un equipo no tiene internet, lo primero que se mira es `ipconfig`, que muestra la configuración de red: la **Dirección IPv4** (la tuya), la **Máscara de subred** (qué parte de la IP es la red) y la **Puerta de enlace** (el router por el que se sale a otras redes). Con `ipconfig /all` sale todo, también la **dirección física** (MAC) de la tarjeta. Escribe `ipconfig`.',
       comandoSugerido: 'ipconfig',
       validador: { t: 'ran', patron: r`^ipconfig(\s+/all)?$`, flags: 'i' },
     },
     {
       id: 'm13-t3',
       texto:
-        '`ping` manda 4 mensajes a otro equipo y espera su respuesta. Si responde, ves cuánto **tarda** (en milisegundos) y al final un resumen: enviados, recibidos y perdidos. Prueba `ping zion`.',
+        '`ping` sirve para comprobar si otro equipo está encendido y conectado, o si llegas a internet: le manda 4 mensajes y espera su respuesta. Si responde, ves cuánto **tarda** (en milisegundos) y al final un resumen: enviados, recibidos y perdidos. Prueba `ping zion`.',
       comandoSugerido: 'ping zion',
       validador: {
         t: 'all',
@@ -95,7 +95,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t5',
       texto:
-        'Cada programa en marcha es un **proceso**, con un número que lo identifica: el **PID**. `tasklist` los muestra todos. Escribe `tasklist` y busca alguno que no debería estar ahí…',
+        'Cada programa en marcha es un **proceso**, con un número que lo identifica: el **PID**. `tasklist` los muestra todos, como el Administrador de tareas. Escribe `tasklist` y busca alguno que no debería estar ahí…',
       comandoSugerido: 'tasklist',
       validador: { t: 'ran', patron: r`^tasklist$`, flags: 'i' },
     },
@@ -109,7 +109,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t7',
       texto:
-        '`taskkill /im nombre` cierra un proceso por su nombre, con su `.exe`. También por número: `taskkill /pid 7340`. Cierra el Bloc de notas: `taskkill /im notepad.exe`.',
+        '`taskkill` cierra un programa que se ha colgado o que no debería estar en marcha. `taskkill /im nombre` lo cierra por su nombre, con su `.exe`. También por número: `taskkill /pid 7340`. Cierra el Bloc de notas: `taskkill /im notepad.exe`.',
       comandoSugerido: 'taskkill /im notepad.exe',
       validador: { t: 'out', regex: r`^Correcto: .*PID 7340\.`, ambito: 'ultimo' },
     },
@@ -123,7 +123,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t9',
       texto:
-        '`findstr` es el hermano mayor de `find`: no necesita comillas para una palabra y busca **varias a la vez**. Prueba `findstr ALERTA registro.txt`.',
+        '`findstr` busca texto en ficheros, como `find`, pero es su hermano mayor: no necesita comillas para una palabra y busca **varias a la vez**. Prueba `findstr ALERTA registro.txt`.',
       comandoSugerido: 'findstr ALERTA registro.txt',
       validador: {
         t: 'all',
@@ -143,7 +143,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t11',
       texto:
-        '`robocopy origen destino` copia una carpeta entera y es **listo**: si lo repites, solo copia lo que ha cambiado. Con `/e` incluye las subcarpetas, también las vacías. Pon a salvo los datos: `robocopy Datos C:\\Copia /e`. (`/mir` deja el destino **idéntico** y borra lo que sobra: cuidado).',
+        '`robocopy` es la orden de los profesionales para las copias de seguridad. `robocopy origen destino` copia una carpeta entera y es **listo**: si lo repites, solo copia lo que ha cambiado. Con `/e` incluye las subcarpetas, también las vacías. Pon a salvo los datos: `robocopy Datos C:\\Copia /e`. (`/mir` deja el destino **idéntico** y borra lo que sobra: cuidado).',
       comandoSugerido: 'robocopy Datos C:\\Copia /e',
       validador: {
         t: 'fs',
@@ -153,7 +153,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t12',
       texto:
-        '`choice` hace una pregunta de opciones y deja en **ERRORLEVEL** el número de la elegida: 1 la primera, 2 la segunda… Prueba `choice /c abc /m "Elige"`, pulsa una letra y luego `echo %errorlevel%`.',
+        '`choice` sirve para que un script haga una pregunta de opciones, como ¿Continuar? (S/N). Espera una tecla y deja en **ERRORLEVEL** el número de la elegida: 1 la primera, 2 la segunda… Prueba `choice /c abc /m "Elige"`, pulsa una letra y luego `echo %errorlevel%`.',
       comandoSugerido: 'choice /c abc /m "Elige"',
       solucion: { comandos: ['choice /c abc /m "Elige"', 'echo %errorlevel%'], respuestas: ['b'] },
       validador: {
@@ -167,7 +167,7 @@ export const m13: MissionDef = {
     {
       id: 'm13-t13',
       texto:
-        'Por último, `shutdown /s /t 60` apagaría el equipo dentro de 60 segundos (`/r` lo reiniciaría) y `shutdown /a` lo anula. Aquí es **simulado**. Prueba los dos, en ese orden.',
+        'Por último, `shutdown` apaga o reinicia el equipo con una orden, por ejemplo para programar que se apague más tarde. `shutdown /s /t 60` apagaría el equipo dentro de 60 segundos (`/r` lo reiniciaría) y `shutdown /a` lo anula. Aquí es **simulado**. Prueba los dos, en ese orden.',
       comandoSugerido: 'shutdown /s /t 60',
       solucion: { comandos: ['shutdown /s /t 60', 'shutdown /a'] },
       validador: {

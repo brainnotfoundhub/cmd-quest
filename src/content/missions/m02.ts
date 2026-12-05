@@ -58,14 +58,14 @@ export const m02: MissionDef = {
     {
       id: 'm02-t1',
       texto:
-        '`dir` lista lo que hay en la carpeta actual. Fíjate en las columnas: fecha, hora, `<DIR>` si es una carpeta o el tamaño en bytes si es un fichero, y el nombre. Escribe `dir`.',
+        '`dir` te enseña qué hay en la carpeta en la que estás, como abrirla en el Explorador. Úsalo siempre que no sepas qué ficheros tienes o cómo se llaman exactamente. Fíjate en las columnas: fecha, hora, `<DIR>` si es una carpeta o el tamaño en bytes si es un fichero, y el nombre. Escribe `dir`.',
       comandoSugerido: 'dir',
       validador: { t: 'ran', patron: r`^dir$`, flags: 'i' },
     },
     {
       id: 'm02-t2',
       texto:
-        '`cd` (change directory) te mueve a otra carpeta. Entra en `Documents` con `cd Documents`. Fíjate en cómo cambia el prompt. Después vuelve atrás con `cd ..` (`..` es siempre la carpeta de arriba).',
+        '`cd` (*change directory*) te **mueve** a otra carpeta, como hacer doble clic en ella en el Explorador. Es importante porque lo que hagas después ocurrirá en la carpeta en la que estés. Entra en `Documents` con `cd Documents`. Fíjate en cómo cambia el prompt. Después vuelve atrás con `cd ..` (`..` es siempre la carpeta de arriba).',
       comandoSugerido: 'cd Documents',
       solucion: { comandos: ["cd Documents", "cd .."] },
       validador: {
@@ -93,7 +93,7 @@ export const m02: MissionDef = {
     {
       id: 'm02-t4',
       texto:
-        'Cada unidad es un disco: `C:` sistema, `D:` datos, `E:` pendrive. Para cambiar de unidad escribe su letra y dos puntos: `D:`. Ojo: `cd D:\\Datos` **no** te cambia de unidad. Para cambiar de unidad y de carpeta a la vez usa `cd /d D:\\Datos`. Escríbelo.',
+        'Cada unidad es un disco: `C:` sistema, `D:` datos, `E:` pendrive. Cambias de unidad cuando quieres trabajar en otro disco, por ejemplo en un pendrive. Para hacerlo escribe su letra y dos puntos: `D:`. Ojo: `cd D:\\Datos` **no** te cambia de unidad. Para cambiar de unidad y de carpeta a la vez usa `cd /d D:\\Datos`. Escríbelo.',
       comandoSugerido: 'cd /d D:\\Datos',
       validador: { t: 'cwd', ruta: 'D:\\Datos' },
     },

@@ -23,7 +23,7 @@ export const m07: MissionDef = {
   tutorial: [
     {
       id: 'm07-t1',
-      texto: '`xcopy` copia como `copy`, pero sabe copiar carpetas enteras. Empieza con un fichero: `xcopy C:\\Proyecto\\leeme.txt E:\\`.',
+      texto: '`xcopy` copia como `copy`, pero sabe copiar carpetas enteras con todo lo que tienen dentro: es la orden para hacer una copia de seguridad de un trabajo en un pendrive. Empieza con un fichero: `xcopy C:\\Proyecto\\leeme.txt E:\\`.',
       comandoSugerido: 'xcopy C:\\Proyecto\\leeme.txt E:\\',
       validador: { t: 'fs', asserts: [{ existe: 'E:\\leeme.txt' }] },
     },

@@ -34,7 +34,7 @@ export const normalizar = (s: string) =>
 
 function textoDe(f: FichaComando): string {
   return normalizar(
-    [f.nombre, ...(f.alias ?? []), f.resumen, ...f.sintaxis, ...(f.opciones ?? []).flatMap((o) => [o.o, o.d]), ...(f.ejemplos ?? []).flat()].join(
+    [f.nombre, ...(f.alias ?? []), f.resumen, f.paraQue, ...f.sintaxis, ...(f.opciones ?? []).flatMap((o) => [o.o, o.d]), ...(f.ejemplos ?? []).flat()].join(
       '\n',
     ),
   );

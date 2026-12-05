@@ -31,7 +31,7 @@ export const m01: MissionDef = {
     {
       id: 'm01-t1',
       texto:
-        '`help` muestra la lista de órdenes. Escribe `help`. Después pide la ayuda de una orden concreta: `help cls` o `cls /?` (todas las órdenes tienen su ayuda con `/?`).',
+        '`help` es tu chuleta: lista las órdenes que hay y dice en una frase qué hace cada una. Úsala cuando no recuerdes cómo se llama una orden. Escribe `help`. Y si sabes el nombre pero no cómo se usa, pide su ayuda: `help cls` o `cls /?` (todas las órdenes explican sus opciones con `/?`).',
       comandoSugerido: 'help',
       solucion: { comandos: ["help", "help cls"] },
       validador: {
@@ -44,7 +44,7 @@ export const m01: MissionDef = {
     },
     {
       id: 'm01-t2',
-      texto: 'La pantalla se llena enseguida. `cls` la limpia. Escribe `cls` y después `ver`, que muestra la versión de Windows.',
+      texto: 'La pantalla se llena enseguida. `cls` la **borra** (solo lo que se ve, no tus ficheros): úsalo cuando haya tanto texto que no encuentres lo importante. Escribe `cls`. Después escribe `ver`, que dice qué versión de Windows tiene el equipo; es lo primero que te pregunta un técnico cuando algo falla.',
       comandoSugerido: 'cls',
       solucion: { comandos: ["cls", "ver"] },
       validador: {
@@ -58,7 +58,7 @@ export const m01: MissionDef = {
     {
       id: 'm01-t3',
       texto:
-        '`date /t` muestra la fecha y `time /t` la hora. Escribe las dos. Si escribes `date` sin `/t`, Windows te pide una fecha nueva para **cambiarla**, y eso solo lo puede hacer un administrador: pulsa Enter sin escribir nada para salir.',
+        '`date /t` muestra la fecha y `time /t` la hora del equipo. Sirven, por ejemplo, para comprobar si el reloj del PC va bien o para apuntar cuándo hiciste algo. Escribe las dos. Si escribes `date` sin `/t`, Windows te pide una fecha nueva para **cambiarla**, y eso solo lo puede hacer un administrador: pulsa Enter sin escribir nada para salir.',
       comandoSugerido: 'date /t',
       solucion: { comandos: ["date /t", "time /t"] },
       validador: {
@@ -72,7 +72,7 @@ export const m01: MissionDef = {
     {
       id: 'm01-t4',
       texto:
-        'El **prompt** se puede cambiar. `$G` es el signo `>` y `$P` la carpeta actual. Escribe `prompt Neo$G` y mira cómo cambia. Después déjalo como estaba con `prompt $P$G` (o `prompt` solo).',
+        'El **prompt** es el texto que sale antes de lo que escribes, y la orden `prompt` lo cambia: por ejemplo, para que sea más corto cuando la ruta es muy larga. `$G` es el signo `>` y `$P` la carpeta actual. Escribe `prompt Neo$G` y mira cómo cambia. Después déjalo como estaba con `prompt $P$G` (o `prompt` solo).',
       comandoSugerido: 'prompt Neo$G',
       solucion: { comandos: ["prompt Neo$G", "prompt $P$G"] },
       validador: {

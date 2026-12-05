@@ -25,7 +25,7 @@ export const m12: MissionDef = {
     {
       id: 'm12-t1',
       texto:
-        '`for` repite un comando para cada elemento de una lista. En la consola: `for %i in (rojo verde azul) do echo %i`. La variable es **una sola letra** y distingue mayúsculas (`%i` no es `%I`).',
+        '`for` repite un comando para cada elemento de una lista, para no escribir lo mismo muchas veces: por ejemplo, hacer algo con cada fichero de una carpeta. En la consola: `for %i in (rojo verde azul) do echo %i`. La variable es **una sola letra** y distingue mayúsculas (`%i` no es `%I`).',
       comandoSugerido: 'for %i in (rojo verde azul) do echo %i',
       validador: { t: 'ran', patron: r`^for\s+%[a-z]\s+in\s+\(.+\)\s+do\s+echo\s+%[a-z]$`, flags: 'i' },
     },
@@ -47,7 +47,7 @@ export const m12: MissionDef = {
     {
       id: 'm12-t4',
       texto:
-        '`call otro.bat` ejecuta otro script y, cuando acaba, **vuelve** a la línea siguiente. Sin `call`, el control pasaría al otro script y no volvería nunca. Crea `jefe.bat` con:\n```\n@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n```\ny ejecútalo.',
+        '`call` sirve para dividir un script grande en piezas. `call otro.bat` ejecuta otro script y, cuando acaba, **vuelve** a la línea siguiente. Sin `call`, el control pasaría al otro script y no volvería nunca. Crea `jefe.bat` con:\n```\n@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n```\ny ejecútalo.',
       comandoSugerido: 'notepad jefe.bat',
       solucion: { comandos: ["notepad jefe.bat", "jefe"], ficheros: { "C:\\Scripts\\jefe.bat": "@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n" } },
       validador: { t: 'out', contiene: 'He vuelto', ambito: 'ultimo' },

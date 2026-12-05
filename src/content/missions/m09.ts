@@ -25,7 +25,7 @@ export const m09: MissionDef = {
     {
       id: 'm09-t1',
       texto:
-        'Un fichero `.bat` es un fichero de texto con comandos, uno por línea. Hay varias formas de crearlo: con el Bloc de notas (`notepad`), con `copy con` o con redirecciones (`echo ... >> fichero`, misión 8). Empieza por la más rápida: escribe `copy con hola.bat`, pulsa Enter, escribe la línea `echo Hola Matrix` y Enter, y termina con **Ctrl+Z** y **Enter**. Verás `1 archivo(s) copiado(s).`',
+        'Un fichero `.bat` (un **script**) es una lista de órdenes guardada en un fichero: al ejecutarlo, CMD las hace todas seguidas. Sirve para automatizar tareas que repites a menudo: las escribes una vez y las lanzas cuando quieras. Hay varias formas de crearlo: con el Bloc de notas (`notepad`), con `copy con` o con redirecciones (`echo ... >> fichero`, misión 8). Empieza por la más rápida, `copy con`, que copia lo que tecleas (*con* es la consola) a un fichero: escribe `copy con hola.bat`, pulsa Enter, escribe la línea `echo Hola Matrix` y Enter, y termina con **Ctrl+Z** y **Enter**. Verás `1 archivo(s) copiado(s).`',
       comandoSugerido: 'copy con hola.bat',
       solucion: { comandos: ["copy con hola.bat"], ficheros: { "C:\\Scripts\\hola.bat": "echo Hola Matrix\n" } },
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`(^|\n)\s*echo\s+Hola Matrix\s*(\n|$)` }] },
@@ -62,7 +62,7 @@ export const m09: MissionDef = {
       titulo: 'Más piezas para scripts',
       informativo: true,
       texto:
-        'Más piezas para tus scripts:\n- `rem texto` o `:: texto`: comentario, no se ejecuta.\n- `echo.`: línea en blanco.\n- `pause`: muestra `Presione una tecla para continuar . . .` y espera.\n\nNota: en el CMD real, las tildes de un `echo` dentro de un `.bat` pueden salir con símbolos raros según la codificación del fichero. Aquí se ven bien.',
+        'Más piezas para tus scripts:\n- `rem texto` o `:: texto`: comentario, no se ejecuta. Sirve para explicar qué hace cada parte.\n- `echo.`: línea en blanco.\n- `pause`: muestra `Presione una tecla para continuar . . .` y espera, para que dé tiempo a leer lo que ha salido.\n\nNota: en el CMD real, las tildes de un `echo` dentro de un `.bat` pueden salir con símbolos raros según la codificación del fichero. Aquí se ven bien.',
     },
     {
       id: 'm09-t5',

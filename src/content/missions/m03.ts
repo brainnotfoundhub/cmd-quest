@@ -22,7 +22,7 @@ export const m03: MissionDef = {
   tutorial: [
     {
       id: 'm03-t1',
-      texto: '`md` (make directory) crea una carpeta. Escribe `md Prueba` y compruébalo con `dir`.',
+      texto: '`md` (*make directory*) crea una carpeta nueva, como «Nueva carpeta» en el Explorador. Sirve para tener tus ficheros ordenados. Escribe `md Prueba` y compruébalo con `dir`.',
       comandoSugerido: 'md Prueba',
       validador: { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Prueba' }] },
     },
@@ -35,7 +35,7 @@ export const m03: MissionDef = {
     {
       id: 'm03-t3',
       texto:
-        '`rd` (remove directory) borra una carpeta **vacía**. Borra `Prueba` con `rd Prueba`. Después intenta `rd a`: verás `El directorio no está vacío.`, porque `a` tiene cosas dentro.',
+        '`rd` (*remove directory*) borra una carpeta **vacía**, para quitar las que ya no usas. Borra `Prueba` con `rd Prueba`. Después intenta `rd a`: verás `El directorio no está vacío.`, porque `a` tiene cosas dentro.',
       comandoSugerido: 'rd Prueba',
       solucion: { comandos: ["rd Prueba", "rd a"] },
       validador: {
@@ -56,7 +56,7 @@ export const m03: MissionDef = {
     },
     {
       id: 'm03-t5',
-      texto: '`tree` dibuja el árbol de carpetas y `tree /f` añade los ficheros. Prueba `tree C:\\Pruebas /f`.',
+      texto: '`tree` dibuja el árbol de carpetas: ves de un vistazo qué carpeta está dentro de cuál, algo que `dir` no enseña. `tree /f` añade los ficheros. Prueba `tree C:\\Pruebas /f`.',
       comandoSugerido: 'tree C:\\Pruebas /f',
       validador: { t: 'ran', patron: r`^tree(\s.*)?\s/f(\s.*)?$`, flags: 'i' },
     },

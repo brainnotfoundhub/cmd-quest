@@ -134,6 +134,9 @@ function Ficha({ f }: { f: FichaComando }) {
         {f.alias && <span className="ficha-cmd__alias">también {f.alias.join(', ')}</span>}
       </h3>
       <p>{f.resumen}</p>
+      <p className="ficha-cmd__para">
+        <strong>Para qué sirve:</strong> {f.paraQue}
+      </p>
       <pre className="ficha-cmd__sintaxis">{f.sintaxis.join('\n')}</pre>
       {f.opciones && f.opciones.length > 0 && (
         <dl className="ficha-cmd__opciones">
