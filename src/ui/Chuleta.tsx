@@ -1,18 +1,7 @@
 // Chuleta de teclado español (GDD 4.6, verificada por el profesor).
 
 import { useEffect, useRef } from 'react';
-
-const FILAS: [string, string][] = [
-  ['\\', 'AltGr + º'],
-  ['%', 'Mayús + 5'],
-  ['<', 'Tecla < (a la izquierda de la Z)'],
-  ['>', 'Mayús + <'],
-  ['|', 'AltGr + 1'],
-  ['"', 'Mayús + 2'],
-  [':', 'Mayús + .'],
-  ['/', 'Mayús + 7'],
-  ['^Z, ^C', 'Ctrl + Z, Ctrl + C'],
-];
+import { TECLAS } from '../content/teclado';
 
 export function Chuleta({ alCerrar }: { alCerrar: () => void }) {
   const boton = useRef<HTMLButtonElement>(null);
@@ -34,7 +23,7 @@ export function Chuleta({ alCerrar }: { alCerrar: () => void }) {
             </tr>
           </thead>
           <tbody>
-            {FILAS.map(([c, t]) => (
+            {TECLAS.map(([c, t]) => (
               <tr key={c}>
                 <td>
                   <code>{c}</code>
