@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { Puerta } from './Acceso';
 import { Avisos } from './Avisos';
+import { AvisoConexion } from './Conexion';
 import { ProveedorDatos } from './datos';
 import { Hub } from './Hub';
 
@@ -9,6 +10,8 @@ import { Hub } from './Hub';
 const PantallaMision = lazy(() => import('./Mision').then((m) => ({ default: m.PantallaMision })));
 const Laboratorio = lazy(() => import('./Laboratorio').then((m) => ({ default: m.Laboratorio })));
 const Perfil = lazy(() => import('./Perfil').then((m) => ({ default: m.Perfil })));
+const PantallaPrueba = lazy(() => import('./Prueba').then((m) => ({ default: m.PantallaPrueba })));
+const Ranking = lazy(() => import('./Ranking').then((m) => ({ default: m.Ranking })));
 const Profesor = lazy(() => import('./Profesor').then((m) => ({ default: m.Profesor })));
 
 export function App() {
@@ -21,10 +24,13 @@ export function App() {
             <Route path="/laboratorio" element={<Laboratorio />} />
             <Route path="/profesor" element={<Profesor />} />
             <Route path="/perfil" element={<Perfil />} />
+            <Route path="/ranking" element={<Ranking />} />
+            <Route path="/prueba" element={<PantallaPrueba />} />
             <Route path="*" element={<Hub />} />
           </Routes>
         </Suspense>
         <Avisos />
+        <AvisoConexion />
       </Puerta>
     </ProveedorDatos>
   );

@@ -12,6 +12,7 @@ import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Insignia } from './Insignia';
 import './Hub.css';
+import { useTitulo } from './titulo';
 
 const CLAVE_TODAS = 'cmdq:local:todasAbiertas';
 
@@ -22,6 +23,7 @@ const TEXTO_BLOQUEO: Record<Exclude<Acceso, 'ok'>, string> = {
 
 export function Hub() {
   const { sesion, progreso, config, servicio, borrarProgresoLocal } = useDatos();
+  useTitulo('Mapa');
   const local = sesion.t === 'local';
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const profesor = usuario?.rol === 'profesor';
@@ -60,12 +62,23 @@ export function Hub() {
               Panel del profesor
             </Link>
           )}
+          {servicio && (profesor || config?.rankingActivo) && (
+            <Link to="/ranking" className="boton boton--secundario">
+              Ranking
+            </Link>
+          )}
           <Link to="/perfil" className="boton boton--secundario">
             Perfil
           </Link>
-          <Link to="/laboratorio" className="boton boton--secundario">
-            Laboratorio
-          </Link>
+          {profesor || todas || progreso.misiones.m01?.completada ? (
+            <Link to="/laboratorio" className="boton boton--secundario">
+              Laboratorio
+            </Link>
+          ) : (
+            <span className="boton boton--secundario hub__desactivado" title="Se abre al completar la misión 1">
+              <span aria-hidden="true">🔒 </span>Laboratorio
+            </span>
+          )}
           {servicio && (
             <button type="button" className="boton boton--secundario" onClick={() => void servicio.salir()}>
               Cerrar sesión
@@ -114,18 +127,7 @@ export function Hub() {
             </li>
           );
         })}
-        <li className="hub__mision hub__mision--bloqueada">
-          <span className="hub__numero">13</span>
-          <div className="hub__info">
-            <h2>La Prueba</h2>
-            <p>El examen final. Llegará en la fase F8.</p>
-          </div>
-          <div className="hub__estado">
-            <span className="hub__bloqueo">
-              <span aria-hidden="true">🔒 </span>Todavía no disponible
-            </span>
-          </div>
-        </li>
+        <MisionPrueba acceso={acceso(13)} mejorNivel={progreso.mejorNivelPrueba ?? 0} enCurso={!!progreso.pruebaEnCurso} />
       </ol>
 
       {local && (
@@ -153,5 +155,31 @@ export function Hub() {
         </section>
       )}
     </main>
+  );
+}
+
+/** La Prueba en el mapa (misión 13): solo el nivel alcanzado, nunca la nota. */
+function MisionPrueba({ acceso, mejorNivel, enCurso }: { acceso: Acceso; mejorNivel: number; enCurso: boolean }) {
+  const estado = mejorNivel >= 5 ? 'completada' : acceso !== 'ok' ? 'bloqueada' : enCurso || mejorNivel > 0 ? 'en-curso' : 'disponible';
+  return (
+    <li className={`hub__mision hub__mision--${estado}`}>
+      <span className="hub__numero">13</span>
+      <div className="hub__info">
+        <h2>La Prueba</h2>
+        <p>El examen final: 22 tareas en 5 niveles, sin ayuda. {mejorNivel > 0 && `Tu mejor nivel: ${mejorNivel} de 5.`}</p>
+      </div>
+      <div className="hub__estado">
+        {acceso === 'ok' ? (
+          <Link to="/prueba" className="boton">
+            {enCurso ? 'Continuar' : mejorNivel > 0 ? 'Repetir' : 'Empezar'}
+          </Link>
+        ) : (
+          <span className="hub__bloqueo">
+            <span aria-hidden="true">🔒 </span>
+            {TEXTO_BLOQUEO[acceso]}
+          </span>
+        )}
+      </div>
+    </li>
   );
 }

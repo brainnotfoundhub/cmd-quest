@@ -10,12 +10,14 @@ import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
 import { guardarPreferencias, leerPreferencias } from './preferencias';
 import './Perfil.css';
+import { useTitulo } from './titulo';
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function Perfil() {
   const { sesion, progreso, claveLocal, servicio } = useDatos();
+  useTitulo('Perfil');
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const actual = rangoDe(progreso, numeroDe);
   const [prefs, setPrefs] = useState(() => leerPreferencias(claveLocal));
@@ -34,6 +36,7 @@ export function Perfil() {
     ['Pistas abiertas', hechos.reduce((s, r) => s + r.pistas, 0)],
     ['Racha actual a la primera', contadores.racha],
     ['Órdenes en el Laboratorio', contadores.laboratorio],
+    ['La Prueba: mejor nivel', `${progreso.mejorNivelPrueba ?? 0} de 5`],
   ];
 
   return (

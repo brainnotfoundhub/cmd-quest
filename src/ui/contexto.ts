@@ -5,6 +5,7 @@ import type { ConfigGlobal, UsuarioDoc } from '../firebase/modelo';
 import type { ServicioFirebase } from '../firebase/servicio';
 import type { Logro } from '../game/logros';
 import type { Progreso, ProgresoMision } from '../game/progreso';
+import type { EntradaHistorial, IntentoPrueba } from '../game/prueba';
 
 export type EstadoSesion =
   | { t: 'local' }
@@ -27,6 +28,9 @@ export interface Datos {
   /** Avisos de logro en pantalla. */
   avisos: AvisoLogro[];
   quitarAviso(clave: number): void;
+  /** Intentos de la Prueba (Firestore, o el navegador en modo local). */
+  crearIntento(i: IntentoPrueba): Promise<void>;
+  guardarIntento(i: IntentoPrueba, nuevas: EntradaHistorial[]): Promise<void>;
   /** Clave del usuario para datos locales (`cmdq:{clave}:…`): uid o `local`. */
   claveLocal: string;
   /** Borra el progreso (solo modo local). */

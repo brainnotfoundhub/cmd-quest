@@ -96,3 +96,15 @@ export interface MissionDef {
 }
 
 export const r = String.raw;
+
+/** [Ampliación] Tarea de La Prueba (GDD 12.3). Sin pistas ni tutorial. */
+export interface TareaPrueba {
+  id: string;                            // '1.1' … '5.5'
+  nivel: 1 | 2 | 3 | 4 | 5;
+  enunciado: string;
+  cwd: string;
+  setup?: VfsSeed;
+  promptInicial?: string;
+  validador: Validator;
+  solucion: Solucion;
+}

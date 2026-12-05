@@ -8,7 +8,15 @@ Web: https://brainnotfoundhub.github.io/cmd-quest/
 
 ## Estado
 
-Fase **F0** (esqueleto). El plan completo (F0–F10) está en el GDD del proyecto.
+Fases **F0 a F9** hechas; falta la **F10** (piloto con 2 o 3 alumnos para calibrar la Prueba).
+
+- 12 misiones con tutorial, retos, pistas, XP, estrellas, rangos y 10 logros.
+- La Prueba final: 22 tareas en 5 niveles, nota 0-10 que solo ve el profesor.
+- Panel del profesor: resumen, alumnos, desbloqueo, ranking, Prueba, altas (también por CSV) y migración.
+- Laboratorio con disco propio en el navegador, Perfil, ranking en tiempo real.
+- Sin las variables de Firebase, la web funciona en **modo local** (sin cuentas, progreso en el navegador).
+
+Para poner en marcha Firebase: [docs/guia_firebase.md](docs/guia_firebase.md).
 
 ## Stack
 
@@ -30,6 +38,7 @@ npm test           # pruebas (Vitest)
 npm run typecheck  # comprobación de tipos
 npm run lint       # oxlint
 npm run build      # genera dist/
+npm run test:reglas  # reglas de Firestore con el emulador (necesita Java)
 ```
 
 ## Estructura
@@ -38,13 +47,16 @@ npm run build      # genera dist/
 src/
   engine/      motor del terminal, sin DOM (F1)
   content/     misiones y textos como datos tipados
-    missions/  m02..m12 (m01 pendiente)
-  game/        XP, estrellas, rangos, validadores (F4)
+    missions/  m01..m12
+    prueba.ts  las 22 tareas de La Prueba
+  game/        validadores, XP, estrellas, rangos, logros, Prueba, Laboratorio
+  profesor/    CSV de usuarios y cifras del panel
   firebase/    Auth y Firestore (F5)
   ui/          pantallas React
   styles/      tokens de diseño y estilos globales
   config.ts    APP_NAME, TUTOR_NAME, EMAIL_DOMAIN...
-tests/         pruebas Vitest
+firebase/      reglas de Firestore
+tests/         pruebas Vitest (tests/reglas: con el emulador)
 ```
 
 ## Despliegue
