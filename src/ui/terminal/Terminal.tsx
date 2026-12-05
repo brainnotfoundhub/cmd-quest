@@ -43,18 +43,22 @@ export interface PropsTerminal {
    * y el texto sale como aviso [Aula].
    */
   alSalir?: () => void | boolean | string;
+  /** Mientras habla el Tutor no se puede escribir en la consola. */
+  bloqueado?: boolean;
 }
 
-export function Terminal({ shell, alEjecutar, alSalir }: PropsTerminal) {
+export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: PropsTerminal) {
   const contenedor = useRef<HTMLDivElement>(null);
   const consola = useRef<Consola | null>(null);
   const xterm = useRef<XTerm | null>(null);
   const ajuste = useRef<FitAddon | null>(null);
   const callback = useRef(alEjecutar);
   const salir = useRef(alSalir);
+  const bloqueadoRef = useRef(bloqueado);
   useLayoutEffect(() => {
     callback.current = alEjecutar;
     salir.current = alSalir;
+    bloqueadoRef.current = bloqueado;
   });
   const [notepad, setNotepad] = useState<{ datos: DatosNotepad; cerrar: () => void } | null>(null);
   const [prefs, setPrefs] = useState(leerPrefs);
@@ -109,12 +113,14 @@ export function Terminal({ shell, alEjecutar, alSalir }: PropsTerminal) {
         return r === false ? 'sigue' : 'cerrada';
       },
     });
-    term.onData((d) => c.recibir(d));
+    term.onData((d) => {
+      if (!bloqueadoRef.current) c.recibir(d);
+    });
     consola.current = c;
     xterm.current = term;
     ajuste.current = fit;
     c.iniciar(shell);
-    term.focus();
+    if (!bloqueadoRef.current) term.focus();
     const observador = new ResizeObserver(() => fit.fit());
     observador.observe(contenedor.current!);
     return () => {
@@ -131,9 +137,14 @@ export function Terminal({ shell, alEjecutar, alSalir }: PropsTerminal) {
     if (c && c.shellActual !== shell) {
       setNotepad(null);
       c.iniciar(shell);
-      xterm.current?.focus();
+      if (!bloqueadoRef.current) xterm.current?.focus();
     }
   }, [shell]);
+
+  useEffect(() => {
+    if (bloqueado) xterm.current?.blur();
+    else xterm.current?.focus();
+  }, [bloqueado]);
 
   useEffect(() => {
     const term = xterm.current;

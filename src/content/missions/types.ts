@@ -61,6 +61,7 @@ export interface Solucion {
 
 export interface TutorialStep {
   id: string;
+  titulo?: string;                       // [Ampliación] nombre corto en la lista de pasos (si falta: comandoSugerido)
   texto: string;
   informativo?: boolean;
   comandoSugerido?: string;
