@@ -298,18 +298,4 @@ export class Consola {
     this.term.write('\x1b[2J\x1b[H');
     this.col = 0;
   }
-
-  /** Botón "Limpiar": como `cls`, conservando lo que se está escribiendo. */
-  limpiarPantalla(): void {
-    if (this.modo !== 'comando') return this.limpiar();
-    const texto = this.ed.texto;
-    this.limpiar();
-    this.mostrarPrompt(false);
-    this.escribirCrudo(this.ed.insertar(texto));
-  }
-
-  /** Escribe texto en la línea actual como si se hubiera tecleado (botón de la UI). */
-  teclear(texto: string): void {
-    this.recibir(texto);
-  }
 }

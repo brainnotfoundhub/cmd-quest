@@ -34,13 +34,6 @@
   border-color: var(--acento);
 }
 
-.terminal__verde {
-  margin-left: auto;
-  display: flex;
-  gap: 0.3rem;
-  align-items: center;
-  color: var(--texto-suave);
-}
 
 .terminal__marco {
   flex: 1;

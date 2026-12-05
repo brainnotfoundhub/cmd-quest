@@ -70,9 +70,3 @@
   z-index: 1;
 }
 
-.acceso__form .acceso__casilla {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-}
