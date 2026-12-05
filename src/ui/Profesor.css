@@ -225,3 +225,8 @@
 .profesor__tabla tr.estad--dificil td {
   background: rgb(217 180 74 / 0.1);
 }
+
+.profesor__tabla tr.estad__profesor:first-of-type td,
+.profesor__tabla tr:not(.estad__profesor) + tr.estad__profesor td {
+  border-top: 2px solid var(--borde);
+}
