@@ -35,10 +35,22 @@ export const m02: MissionDef = {
   },
   tutorial: [
     {
-      id: 'm02-t0',
+      id: 'm02-t0a',
       informativo: true,
       texto:
-        'Para moverte por el disco necesitas **rutas**. Una ruta (en inglés, **path**) es la dirección de un fichero o de una carpeta: la unidad, las carpetas separadas por `\\` y, al final, el fichero.\n\n```\nC:\\Users\\Alumno\\Documents\\horario.txt\n```\nHay dos tipos:\n**Ruta absoluta**: empieza por la unidad (`C:\\`). Es la dirección completa y funciona estés donde estés.\n**Ruta relativa**: no empieza por la unidad y se cuenta desde la carpeta en la que estás, la que dice el prompt. Ahora estás en `C:\\Users\\Alumno`, así que la ruta relativa `Documents\\horario.txt` es lo mismo que la absoluta `C:\\Users\\Alumno\\Documents\\horario.txt`.\n\nDos atajos: `.` es la carpeta actual y `..` la carpeta de arriba. Si un nombre tiene espacios, la ruta va entre comillas. Todo esto lo vas a practicar ahora con `dir` y `cd`.',
+        'Para moverte por el disco necesitas **rutas**. Una ruta (en inglés, **path**) es la dirección de un fichero o de una carpeta: la unidad, las carpetas separadas por `\\` y, al final, el fichero.\n\n```\nC:\\Users\\Alumno\\Documents\\horario.txt\n```\nSe lee de izquierda a derecha: en la unidad `C:`, carpeta `Users`, dentro `Alumno`, dentro `Documents` y, ahí, el fichero `horario.txt`.\n\nSi algún nombre tiene espacios, escribe la ruta entre comillas para que CMD no la confunda con dos rutas:\n\n```\n"C:\\Mis datos\\notas.txt"\n```',
+    },
+    {
+      id: 'm02-t0b',
+      informativo: true,
+      texto:
+        'Hay dos formas de escribir una ruta:\n\n**Ruta absoluta**: empieza por la unidad (`C:\\`). Es la dirección completa y funciona estés donde estés.\n\n**Ruta relativa**: no empieza por la unidad y se cuenta desde la carpeta en la que estás, la que dice el prompt.\n\nAhora estás en `C:\\Users\\Alumno`, así que estas dos rutas llevan al mismo fichero:\n\n```\nDocuments\\horario.txt\nC:\\Users\\Alumno\\Documents\\horario.txt\n```\nLa primera es relativa (más corta, pero solo vale desde aquí) y la segunda absoluta (vale desde cualquier carpeta).',
+    },
+    {
+      id: 'm02-t0c',
+      informativo: true,
+      texto:
+        'Dos atajos que puedes usar dentro de cualquier ruta:\n\n`.` (un punto) es **la carpeta en la que estás**.\n`..` (dos puntos) es **la carpeta de arriba**, la que contiene a la actual.\n\nEjemplos, si estás en `C:\\Users\\Alumno\\Documents`:\n\n```\n.           = C:\\Users\\Alumno\\Documents\n..          = C:\\Users\\Alumno\n..\\Pictures = C:\\Users\\Alumno\\Pictures\n..\\..       = C:\\Users\n```\nAsí, `cd ..` sube una carpeta y `cd ..\\..` sube dos. Lo practicas en los pasos siguientes con `dir` y `cd`.',
     },
     {
       id: 'm02-t1',
