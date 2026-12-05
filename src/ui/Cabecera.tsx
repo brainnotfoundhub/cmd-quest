@@ -32,25 +32,20 @@ export function Cabecera() {
         <TextoDescifrado texto={APP_NAME} />
         <span className="cursor" aria-hidden="true" />
       </h1>
-      <dl className="cabecera__datos">
-        {usuario && (
-          <div>
-            <dt>Alumno</dt>
-            <dd>{usuario.alias}</dd>
-          </div>
+      <div className="usuario" aria-label="Tu sesión">
+        <Insignia rango={rango} tamano={40} />
+        <div className="usuario__texto">
+          <span className="usuario__alias">{usuario?.alias ?? 'Operador'}</span>
+          <span className="usuario__detalle">
+            {rango.nombre} · {xpTotal(progreso)} XP
+          </span>
+        </div>
+        {servicio && (
+          <button type="button" className="boton boton--secundario usuario__salir" onClick={() => void servicio.salir()}>
+            <span aria-hidden="true">⏻ </span>Cerrar sesión
+          </button>
         )}
-        <div>
-          <dt>Rango</dt>
-          <dd className="cabecera__rango">
-            <Insignia rango={rango} tamano={20} />
-            {rango.nombre}
-          </dd>
-        </div>
-        <div>
-          <dt>XP</dt>
-          <dd>{xpTotal(progreso)}</dd>
-        </div>
-      </dl>
+      </div>
       <nav className="cabecera__menu" aria-label="Menú principal">
         <NavLink to="/" end className={clase}>
           Misiones
@@ -76,11 +71,6 @@ export function Cabecera() {
           <span className="boton boton--secundario cabecera__desactivado" title="Se abre al completar la misión 1">
             <span aria-hidden="true">🔒 </span>Laboratorio
           </span>
-        )}
-        {servicio && (
-          <button type="button" className="boton boton--secundario" onClick={() => void servicio.salir()}>
-            Cerrar sesión
-          </button>
         )}
       </nav>
     </header>
