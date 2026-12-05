@@ -92,6 +92,59 @@
   font-size: 1.1rem;
 }
 
+.perfil__logros li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--panel);
+}
+
+.perfil__rangos li {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.7rem;
+}
+
+.perfil__rangos li .insignia {
+  grid-row: span 2;
+}
+
+.perfil__rangos li.conseguido,
+.perfil__logros li.conseguido {
+  border-color: var(--acento);
+}
+
+.perfil__marca {
+  font-family: var(--fuente-mono);
+  color: var(--acento);
+}
+
+.perfil__estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.5rem;
+}
+
+.perfil__estadisticas div {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.perfil__estadisticas dt {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.perfil__estadisticas dd {
+  margin: 0;
+  font-family: var(--fuente-mono);
+  color: var(--acento);
+  font-size: 1.1rem;
+}
+
 .perfil__form {
   display: grid;
   gap: 0.6rem;

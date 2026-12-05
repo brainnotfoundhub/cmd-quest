@@ -1,13 +1,11 @@
-// Perfil del alumno (GDD 19.4): rango e insignias, logros, estadísticas, contraseña y preferencias.
+// Perfil del alumno (GDD 19.4): rango e insignias, logros, y estadísticas.
 
-import { type FormEvent, useState } from 'react';
 import { MISIONES } from '../content/missions';
 import { LOGROS, leerContadores } from '../game/logros';
 import { xpTotal } from '../game/progreso';
 import { RANGOS, rangoDe, tieneRango } from '../game/rangos';
 import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
-import { guardarPreferencias, leerPreferencias } from './preferencias';
 import './Perfil.css';
 import { useTitulo } from './titulo';
 
@@ -15,11 +13,10 @@ const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function Perfil() {
-  const { sesion, progreso, claveLocal, servicio } = useDatos();
+  const { sesion, progreso, claveLocal } = useDatos();
   useTitulo('Perfil');
   const usuario = sesion.t === 'dentro' ? sesion.usuario : null;
   const actual = rangoDe(progreso, numeroDe);
-  const [prefs, setPrefs] = useState(() => leerPreferencias(claveLocal));
   const contadores = leerContadores(claveLocal);
 
   const retos = MISIONES.flatMap((m) => m.retos.map((r) => progreso.misiones[m.id]?.retos[r.id]));
@@ -101,79 +98,6 @@ export function Perfil() {
           ))}
         </dl>
       </section>
-
-      <section aria-labelledby="t-preferencias">
-        <h2 id="t-preferencias">Preferencias</h2>
-        <label className="perfil__casilla">
-          <input
-            type="checkbox"
-            checked={prefs.efectos}
-            onChange={(e) => {
-              const p = { ...prefs, efectos: e.target.checked };
-              guardarPreferencias(claveLocal, p);
-              setPrefs(p);
-            }}
-          />{' '}
-          Animación al subir de rango
-        </label>
-      </section>
-
-      {servicio && usuario && <CambiarContrasena alCambiar={(a, n) => servicio.cambiarContrasena(a, n)} />}
     </main>
-  );
-}
-
-const MENSAJES: Record<'actual' | 'debil' | 'otro' | 'distintas', string> = {
-  actual: 'La contraseña actual no es correcta.',
-  debil: 'La nueva contraseña es demasiado corta (mínimo 6 caracteres).',
-  otro: 'No se ha podido cambiar. Inténtalo más tarde o habla con el profesor.',
-  distintas: 'Las dos contraseñas nuevas no coinciden.',
-};
-
-function CambiarContrasena({ alCambiar }: { alCambiar: (actual: string, nueva: string) => Promise<'ok' | 'actual' | 'debil' | 'otro'> }) {
-  const [actual, setActual] = useState('');
-  const [nueva, setNueva] = useState('');
-  const [repetida, setRepetida] = useState('');
-  const [estado, setEstado] = useState<'ok' | keyof typeof MENSAJES | 'enviando' | null>(null);
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault();
-    if (nueva !== repetida) return setEstado('distintas');
-    if (nueva.length < 6) return setEstado('debil');
-    setEstado('enviando');
-    const r = await alCambiar(actual, nueva);
-    setEstado(r);
-    if (r === 'ok') {
-      setActual('');
-      setNueva('');
-      setRepetida('');
-    }
-  };
-  return (
-    <section aria-labelledby="t-contrasena">
-      <h2 id="t-contrasena">Cambiar contraseña</h2>
-      <form className="perfil__form" onSubmit={enviar}>
-        <label>
-          Contraseña actual
-          <input type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
-        </label>
-        <label>
-          Nueva contraseña
-          <input type="password" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} required />
-        </label>
-        <label>
-          Repite la nueva
-          <input type="password" autoComplete="new-password" value={repetida} onChange={(e) => setRepetida(e.target.value)} required />
-        </label>
-        <button type="submit" className="boton" disabled={estado === 'enviando'}>
-          Cambiar contraseña
-        </button>
-        {estado === 'ok' && <p role="status">Contraseña cambiada.</p>}
-        {estado && estado !== 'ok' && estado !== 'enviando' && (
-          <p role="alert" className="perfil__error">
-            {MENSAJES[estado]}
-          </p>
-        )}
-      </form>
-    </section>
   );
 }
