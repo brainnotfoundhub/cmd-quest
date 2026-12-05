@@ -7,7 +7,6 @@ import { MISIONES } from '../content/missions';
 import { TECLAS } from '../content/teclado';
 import { buscarComandos, nivelChuleta } from '../game/chuleta';
 import { useDatos } from './contexto';
-import { movimientoReducido } from './movimiento';
 import { useTitulo } from './titulo';
 import { useTodasAbiertas } from './todasAbiertas';
 import './ChuletaComandos.css';
@@ -42,17 +41,6 @@ export function ChuletaComandos() {
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   }, []);
-
-  const ir = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: movimientoReducido() ? 'auto' : 'smooth', block: 'start' });
-    if (el.tagName === 'ARTICLE') {
-      el.classList.remove('ficha-cmd--resaltada');
-      void el.offsetWidth; // reinicia la animación
-      el.classList.add('ficha-cmd--resaltada');
-    }
-  };
 
   return (
     <main className="pagina chuleta-cmd">
@@ -90,48 +78,25 @@ export function ChuletaComandos() {
                 : `${fichas.length} comandos.`}
           </p>
 
-          <div className="chuleta-cmd__cuerpo">
-            {grupos.length > 0 && (
-              <nav className="chuleta-cmd__indice" aria-label="Índice de comandos">
-                {grupos.map(({ m, fichas }) => (
-                  <div key={m.id}>
-                    <button type="button" className="chuleta-cmd__mision" onClick={() => ir(`chuleta-${m.id}`)}>
-                      <span>{dosCifras(m.numero)}</span> {m.titulo}
-                    </button>
-                    <ul>
-                      {fichas.map((f) => (
-                        <li key={f.id}>
-                          <button type="button" onClick={() => ir(`cmd-${f.id}`)}>
-                            {f.nombre}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </nav>
+          <div className="chuleta-cmd__lista">
+            {grupos.map(({ m, fichas }) => (
+              <section key={m.id} id={`chuleta-${m.id}`} aria-labelledby={`t-chuleta-${m.id}`}>
+                <h2 id={`t-chuleta-${m.id}`}>
+                  <span className="chuleta-cmd__num">Misión {dosCifras(m.numero)}</span> {m.titulo}
+                </h2>
+                <div className="chuleta-cmd__fichas">
+                  {fichas.map((f) => (
+                    <Ficha key={f.id} f={f} />
+                  ))}
+                </div>
+              </section>
+            ))}
+            {pendientes > 0 && !consulta.trim() && (
+              <p className="chuleta-cmd__pendientes">
+                <span aria-hidden="true">🔒 </span>
+                {pendientes} comandos más por descubrir en las misiones {nivel + 1} a {MISIONES.length}.
+              </p>
             )}
-
-            <div className="chuleta-cmd__lista">
-              {grupos.map(({ m, fichas }) => (
-                <section key={m.id} id={`chuleta-${m.id}`} aria-labelledby={`t-chuleta-${m.id}`}>
-                  <h2 id={`t-chuleta-${m.id}`}>
-                    <span className="chuleta-cmd__num">Misión {dosCifras(m.numero)}</span> {m.titulo}
-                  </h2>
-                  <div className="chuleta-cmd__fichas">
-                    {fichas.map((f) => (
-                      <Ficha key={f.id} f={f} />
-                    ))}
-                  </div>
-                </section>
-              ))}
-              {pendientes > 0 && !consulta.trim() && (
-                <p className="chuleta-cmd__pendientes">
-                  <span aria-hidden="true">🔒 </span>
-                  {pendientes} comandos más por descubrir en las misiones {nivel + 1} a {MISIONES.length}.
-                </p>
-              )}
-            </div>
           </div>
         </>
       )}
