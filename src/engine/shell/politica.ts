@@ -2,14 +2,14 @@
 
 /** Misión en la que se aprende cada orden interna del temario. */
 export const MISION_DE_COMANDO: Readonly<Record<string, number>> = {
-  help: 1, cls: 1, ver: 1, prompt: 1, date: 1, time: 1,
+  help: 1, cls: 1, ver: 1, prompt: 1, date: 1, time: 1, exit: 1,
   dir: 2, cd: 2, chdir: 2,
   md: 3, mkdir: 3, rd: 3, rmdir: 3, tree: 3,
   type: 4, copy: 4, ren: 4, rename: 4, move: 4, del: 4, erase: 4,
   attrib: 6,
   xcopy: 7,
   echo: 8, more: 8, sort: 8, find: 8, systeminfo: 8,
-  notepad: 9, rem: 9, pause: 9, exit: 9, // nano no existe en Windows: NO_RECONOCIDO
+  notepad: 9, rem: 9, pause: 9, // nano no existe en Windows: NO_RECONOCIDO
   '.bat': 9, 'copy con': 9, // ejecutar scripts y crear ficheros con copy con
   set: 10,
   if: 11, goto: 11,

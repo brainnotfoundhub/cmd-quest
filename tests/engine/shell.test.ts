@@ -205,6 +205,13 @@ describe('resolución de órdenes', () => {
     expect((await ejecutar(shell, 'cd ..')).codigos).toEqual([]);
   });
 
+  it('exit se aprende en la misión 1 y pide cerrar la pantalla', async () => {
+    const { shell } = crearShell({ politica: politicaDeMision(1) });
+    const r = await ejecutar(shell, 'exit');
+    expect(r.codigos).toEqual([]);
+    expect(r.salir).toBe(true);
+  });
+
   it('PATHEXT: .exe gana a .bat y las internas ganan a los ficheros', async () => {
     const { shell } = crearShell({
       semilla: {

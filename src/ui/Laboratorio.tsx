@@ -3,7 +3,7 @@
 // navegador (no en la red); se puede restablecer, exportar e importar.
 
 import { type ChangeEvent, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { MISIONES } from '../content/missions';
 import { POLITICA_LIBRE, type Shell, politicaDeLaboratorio } from '../engine';
 import { abrirLaboratorio, borrarLaboratorio, estadoDe, guardarLaboratorio, importarLaboratorio, laboratorioNuevo } from '../game/laboratorio';
@@ -43,6 +43,7 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
   const [shell, setShell] = useState<Shell>(() => abrirLaboratorio(claveLocal, politica));
   const [chuleta, setChuleta] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const navegar = useNavigate();
   const [aviso, setAviso] = useState<string | null>(null);
   const importar = useRef<HTMLInputElement>(null);
 
@@ -134,7 +135,7 @@ function Banco({ libre, completadas }: { libre: boolean; completadas: number[] }
       )}
       <div className="mision__cuerpo mision__cuerpo--solo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={alEjecutar} />
+          <Terminal shell={shell} alEjecutar={alEjecutar} alSalir={() => void navegar('/')} />
         </section>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}

@@ -6,7 +6,7 @@ export const m01: MissionDef = {
   numero: 1,
   titulo: 'Despertar',
   introduccion: 'El sistema te ha despertado. Lo primero es aprender a hablar con él.',
-  comandosNuevos: ['help', '/?', 'cls', 'ver', 'prompt', 'date /t', 'time /t'],
+  comandosNuevos: ['help', '/?', 'cls', 'ver', 'prompt', 'date /t', 'time /t', 'exit'],
   cwdInicial: 'C:\\Users\\Alumno',
   baseFs: {
     C: {
@@ -74,6 +74,14 @@ export const m01: MissionDef = {
           { t: 'prompt', igual: '$P$G' },
         ],
       },
+    },
+    {
+      id: 'm01-t5',
+      texto:
+        'Por último, `exit` **cierra la consola**. En Windows se cierra la ventana de CMD; aquí, `exit` cierra la misión (o el Laboratorio) y te devuelve al mapa, con tu avance guardado. Escribe `exit` ahora y, desde el mapa, pulsa **Continuar** para hacer los retos.',
+      comandoSugerido: 'exit',
+      solucion: { comandos: ['exit'] },
+      validador: { t: 'ran', patron: r`^exit$`, flags: 'i' },
     },
   ],
   retos: [

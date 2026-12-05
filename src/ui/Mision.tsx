@@ -2,7 +2,7 @@
 // Introducción → tutorial guiado → retos (el último es el jefe) → resultado.
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
@@ -96,6 +96,7 @@ function Mision({ m }: { m: MissionDef }) {
   const [shell, setShell] = useState<Shell>(() => crearEscenario(m, null));
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
   const [chuleta, setChuleta] = useState(false);
+  const navegar = useNavigate();
   /** Logros conseguidos desde que se abrió la misión (para el resultado). */
   const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
@@ -254,7 +255,7 @@ function Mision({ m }: { m: MissionDef }) {
       </header>
       <div className="mision__cuerpo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={alEjecutar} />
+          <Terminal shell={shell} alEjecutar={alEjecutar} alSalir={() => void navegar('/')} />
         </section>
         <aside className="tutor" aria-label={`Panel del ${TUTOR_NAME}`} aria-live="polite">
           {fase.t === 'intro' && (

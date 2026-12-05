@@ -215,7 +215,16 @@ function Prueba() {
       </header>
       <div className="mision__cuerpo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={fase === 'tarea' ? alEjecutar : undefined} />
+          <Terminal
+            shell={shell}
+            alEjecutar={fase === 'tarea' ? alEjecutar : undefined}
+            alSalir={() => {
+              // Con una tarea a medias, `exit` hace lo mismo que el botón Salir: pide confirmación.
+              if (fase !== 'tarea') return void navegar('/');
+              setSalir(true);
+              return false;
+            }}
+          />
         </section>
         <aside className="tutor" aria-live="polite" aria-label="Tarea de la Prueba">
           {errorGuardar && (
