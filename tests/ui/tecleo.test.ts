@@ -10,8 +10,8 @@ describe('texto progresivo del Tutor', () => {
     expect(repartir([3, 5, 2], 4)).toEqual([3, 1, 0]);
     expect(repartir([3, 5, 2], 99)).toEqual([3, 5, 2]);
   });
-  it('va a unos 45 caracteres por segundo', () => {
-    expect(caracteresEn(1000)).toBe(45);
+  it('va a unos 65 caracteres por segundo', () => {
+    expect(caracteresEn(1000)).toBe(65);
     expect(caracteresEn(-5)).toBe(0);
   });
   it('todos los pasos informativos tienen título para la lista', () => {

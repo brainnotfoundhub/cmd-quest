@@ -2,7 +2,7 @@
 import type { TutorialStep } from '../content/missions/types';
 
 /** Caracteres por segundo: rápido de leer, pero se nota que «habla». */
-export const VELOCIDAD_TECLEO = 45;
+export const VELOCIDAD_TECLEO = 65;
 
 /** Cuántos caracteres de cada trozo se ven cuando ya se han mostrado `n` en total. */
 export function repartir(longitudes: readonly number[], n: number): number[] {
