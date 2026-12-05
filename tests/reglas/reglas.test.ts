@@ -129,3 +129,24 @@ describe('config y progreso', () => {
     await assertFails(getDoc(doc(como('ana'), 'exams/ana')));
   });
 });
+
+describe('ranking', () => {
+  beforeEach(sembrar);
+  const fila = { alias: 'AnaG', xp: 85, rango: 'novato', misionesCompletadas: 1 };
+
+  it('cada alumno escribe solo su fila, con datos válidos', async () => {
+    await assertSucceeds(setDoc(doc(como('ana'), 'leaderboard/ana'), fila));
+    await assertFails(setDoc(doc(como('ana'), 'leaderboard/luis'), fila));
+    await assertFails(setDoc(doc(como('ana'), 'leaderboard/ana'), { ...fila, nombre: 'Ana García' }));
+    await assertFails(setDoc(doc(como('ana'), 'leaderboard/ana'), { ...fila, xp: -1 }));
+  });
+
+  it('los alumnos solo lo leen si el profesor lo activa; el profesor siempre', async () => {
+    await assertSucceeds(setDoc(doc(como('ana'), 'leaderboard/ana'), fila));
+    await assertFails(getDoc(doc(como('ana'), 'leaderboard/ana')));
+    await assertSucceeds(getDoc(doc(como('prof'), 'leaderboard/ana')));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { rankingActivo: true }));
+    await assertSucceeds(getDoc(doc(como('ana'), 'leaderboard/ana')));
+    await assertFails(getDoc(doc(como('luis'), 'leaderboard/ana')));
+  });
+});

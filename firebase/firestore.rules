@@ -78,10 +78,18 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
-    // Ranking y Prueba: se completan en la F8 y la F9 (GDD 14 y 12).
+    // Fila del ranking (GDD 14): solo el alias, nunca el nombre.
+    function rankingValido(d) {
+      return d.keys().hasOnly(['alias', 'xp', 'rango', 'misionesCompletadas', 'actualizadoEn'])
+        && d.alias is string && d.alias.size() >= 2 && d.alias.size() <= 16
+        && d.xp is int && d.xp >= 0
+        && d.misionesCompletadas is int && d.misionesCompletadas >= 0;
+    }
+
     match /leaderboard/{uid} {
       allow read: if isTeacher() || (isActive() && get(configDoc()).data.rankingActivo == true);
-      allow write: if isOwner(uid) || isTeacher();
+      allow create, update: if (isOwner(uid) || isTeacher()) && rankingValido(request.resource.data);
+      allow delete: if isTeacher();
     }
 
     match /exams/{uid} {

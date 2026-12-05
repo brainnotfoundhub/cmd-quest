@@ -60,6 +60,11 @@ export function Hub() {
               Panel del profesor
             </Link>
           )}
+          {servicio && (profesor || config?.rankingActivo) && (
+            <Link to="/ranking" className="boton boton--secundario">
+              Ranking
+            </Link>
+          )}
           <Link to="/perfil" className="boton boton--secundario">
             Perfil
           </Link>
