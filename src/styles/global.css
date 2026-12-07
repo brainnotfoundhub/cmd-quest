@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './nave.css';
 
 *,
 *::before,
@@ -18,7 +19,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--fuente-mono);
+  font-family: var(--fuente-titulo);
   color: var(--acento);
   font-weight: 600;
 }
@@ -70,6 +71,9 @@ pre {
   border-radius: var(--radio);
   padding: 0.4rem 0.9rem;
   text-decoration: none;
+  font-family: var(--fuente-hud);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     filter var(--transicion),

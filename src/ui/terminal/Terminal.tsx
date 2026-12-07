@@ -25,10 +25,11 @@ function leerPrefs(): Preferencias {
 }
 
 // El terminal siempre es verde (decisión del profesor, 05/12/2026).
+// Estilo «La nave»: fondo transparente para que se vea la pantalla del monitor CRT (Terminal.css).
 const COLORES = {
-  background: '#0c0c0c',
-  foreground: '#5fdc84',
-  cursor: '#5fdc84',
+  background: '#00000000',
+  foreground: '#3dff72',
+  cursor: '#3dff72',
   selectionBackground: '#3a5a46',
   yellow: '#d9b44a',
 };
@@ -86,6 +87,7 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
       cursorStyle: 'underline',
       scrollback: 3000,
       theme: COLORES,
+      allowTransparency: true,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
@@ -161,6 +163,9 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
   return (
     <div className="terminal">
       <div className="terminal__barra" role="toolbar" aria-label="Herramientas del terminal">
+        <span className="terminal__rotulo" aria-hidden="true">
+          <span className="terminal__led" /> Enlace con la Matrix
+        </span>
         <button type="button" onClick={() => setPrefs((p) => ({ ...p, fuente: Math.max(10, p.fuente - 1) }))} aria-label="Reducir la letra">
           A−
         </button>

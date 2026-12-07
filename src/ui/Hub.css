@@ -209,3 +209,333 @@
   }
 }
 
+
+/* --- Estilo «La nave»: puente de mando ------------------------------------------------- */
+
+.nave {
+  position: relative;
+  z-index: 1;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.2rem 3rem;
+}
+
+.nave__estado {
+  margin: 1rem 0 1.2rem;
+  padding: 0.7rem 1rem;
+  font-family: var(--fuente-hud);
+  background: rgb(10 16 13 / 0.9);
+  border: 1px solid var(--borde);
+}
+
+.nave__puente {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 20rem;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+.nave__tripulacion ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tripulante {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+}
+
+.tripulante__retrato {
+  width: 46px;
+  height: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #06110a;
+  border: 1px solid var(--borde);
+  color: var(--texto-suave);
+  font-family: var(--fuente-hud);
+}
+
+.tripulante__nombre {
+  display: block;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.1;
+}
+
+.tripulante__papel {
+  display: block;
+  font-family: var(--fuente-hud);
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.tripulante--ausente {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.nave__monitor {
+  padding: 16px;
+}
+
+.nave__monitor .crt {
+  aspect-ratio: 4 / 3;
+}
+
+.crt__rotulo {
+  position: absolute;
+  left: 1.1rem;
+  top: 0.7rem;
+  margin: 0;
+  z-index: 2;
+  font-family: var(--fuente-hud);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--acento-vivo);
+}
+
+.crt__ruta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.crt__ruta polyline {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  opacity: 0.45;
+}
+
+.crt__puntos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nave__monitor .crt {
+  background-image:
+    linear-gradient(rgb(0 255 65 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 255 65 / 0.07) 1px, transparent 1px),
+    radial-gradient(ellipse at center, #062a10 0%, #021406 70%, #010a03 100%);
+  background-size:
+    34px 34px,
+    34px 34px,
+    100% 100%;
+}
+
+.punto {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-9px, -50%);
+}
+
+.punto button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.2rem;
+  font: inherit;
+  font-family: var(--fuente-hud);
+  font-size: 0.85rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.punto--izquierda {
+  transform: translate(calc(-100% + 9px), -50%);
+}
+
+.punto--izquierda button {
+  flex-direction: row-reverse;
+}
+
+.punto__marca {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  transform: rotate(45deg);
+  background: #0b2a14;
+  border: 1px solid #4e6b57;
+  transition:
+    transform var(--transicion),
+    box-shadow var(--transicion);
+}
+
+.punto__texto {
+  padding: 0 0.3rem;
+  background: rgb(1 10 3 / 0.75);
+}
+
+.punto--bloqueada {
+  color: #6f9c7c;
+}
+
+.punto--completada,
+.punto--en-curso {
+  color: var(--acento-vivo);
+}
+
+.punto--completada .punto__marca {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.punto--en-curso .punto__marca {
+  background: var(--aviso);
+  border-color: var(--aviso);
+}
+
+.punto--disponible {
+  color: #ffffff;
+}
+
+.punto--disponible .punto__marca {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.punto--prueba .punto__marca {
+  background: #5a1414;
+  border-color: #ff6b6b;
+}
+
+.punto--prueba {
+  color: #ff9a9a;
+}
+
+.punto button:hover .punto__marca,
+.punto--elegido .punto__marca {
+  transform: rotate(45deg) scale(1.5);
+  box-shadow:
+    0 0 12px #ffffff,
+    0 0 26px var(--acento);
+}
+
+.punto--elegido .punto__texto {
+  color: #ffffff;
+  outline: 1px solid var(--acento);
+}
+
+.nave__leyenda {
+  margin: 1.6rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.nave__leyenda .punto--completada {
+  color: var(--acento);
+}
+
+.nave__leyenda .punto--bloqueada {
+  color: #4e6b57;
+}
+
+.nave__leyenda .punto--prueba {
+  color: #ff6b6b;
+}
+
+.nave__informe {
+  padding: 1rem 1.1rem 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+}
+
+.informe__numero {
+  margin: 0;
+  font-family: var(--fuente-hud);
+  color: var(--acento-vivo);
+}
+
+.informe__titulo {
+  margin: 0.1rem 0 0.5rem;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: var(--texto);
+}
+
+.informe__texto {
+  margin: 0 0 0.9rem;
+}
+
+.informe__datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.8rem;
+  margin: 0 0 1.2rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.9rem;
+}
+
+.informe__datos dt {
+  color: var(--texto-suave);
+}
+
+.informe__datos dd {
+  margin: 0;
+}
+
+.informe__boton {
+  display: block;
+  text-align: center;
+  padding: 0.85rem 1rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+}
+
+.informe__boton:not(.boton--secundario) {
+  box-shadow: 0 0 20px rgb(46 230 107 / 0.35);
+}
+
+@media (max-width: 1100px) {
+  .nave__puente {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+  .nave__tripulacion {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .nave__tripulacion ul {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .nave__puente {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nave__monitor .crt {
+    aspect-ratio: 3 / 4;
+  }
+  .punto button {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .punto:not(.punto--elegido) .punto__nombre {
+    display: none;
+  }
+}

@@ -20,6 +20,7 @@ import { explicarError } from '../game/explicacion';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Avatar } from './avatar/Avatar';
 import { Bocadillo } from './Bocadillo';
+import { HISTORIA, type Linea, PERSONAJES } from './nave/historia';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
@@ -105,6 +106,10 @@ function Mision({ m }: { m: MissionDef }) {
   const [escuchando, setEscuchando] = useState(true);
   /** El Tutor ha terminado de escribir el texto del bocadillo. */
   const [dicho, setDicho] = useState(false);
+  /** Escena de la tripulación (al empezar y al terminar la misión): líneas y la que se dice. */
+  const [escena, setEscena] = useState<{ lineas: Linea[]; i: number } | null>(() =>
+    HISTORIA[m.numero]?.inicio.length ? { lineas: HISTORIA[m.numero].inicio, i: 0 } : null,
+  );
   const navegar = useNavigate();
   /** `exit` acaba de completar un paso del tutorial: no se sale (se está aprendiendo). */
   const exitEnsenado = useRef(false);
@@ -261,6 +266,7 @@ function Mision({ m }: { m: MissionDef }) {
     const rangoAntes = rangoDe(antes, numeroDe);
     const rangoDespues = rangoDe(despues, numeroDe);
     setFase({ t: 'resultado', subida: rangoDespues !== rangoAntes ? rangoDespues : null });
+    if (HISTORIA[m.numero]?.fin.length) setEscena({ lineas: HISTORIA[m.numero].fin, i: 0 });
   };
 
   const progresoTexto =
@@ -274,8 +280,10 @@ function Mision({ m }: { m: MissionDef }) {
 
   // Paso del tutorial que cuenta ahora el Tutor en el bocadillo.
   const pasoActual = fase.t === 'tutorial' ? m.tutorial[fase.paso] : undefined;
-  const bocadillo = pasoActual && escuchando ? pasoActual : null;
+  const linea = escena ? escena.lineas[escena.i] : null;
+  const bocadillo = linea ? null : pasoActual && escuchando ? pasoActual : null;
   const botonBocadillo = bocadillo?.informativo ? 'Continuar' : '¡A practicar!';
+  const seguirEscena = () => setEscena((e) => (e && e.i + 1 < e.lineas.length ? { ...e, i: e.i + 1 } : null));
   const seguirBocadillo = () => {
     if (fase.t !== 'tutorial') return;
     if (!m.tutorial[fase.paso]?.informativo) {
@@ -288,6 +296,7 @@ function Mision({ m }: { m: MissionDef }) {
   return (
     <div className="mision">
       <header className="mision__barra">
+        <span className="mision__lugar">Dentro de la Matrix</span>
         <h1>
           <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>
@@ -308,7 +317,7 @@ function Mision({ m }: { m: MissionDef }) {
         <section className="mision__terminal" aria-label="Terminal">
           <Terminal
             shell={shell}
-            bloqueado={bocadillo !== null}
+            bloqueado={bocadillo !== null || linea !== null}
             alEjecutar={alEjecutar}
             alSalir={() => {
               if (exitEnsenado.current) {
@@ -318,10 +327,27 @@ function Mision({ m }: { m: MissionDef }) {
               void navegar('/');
             }}
           />
+          {linea && escena && (
+            <>
+              <div className="bloqueo" aria-hidden="true">
+                {dicho ? '🔒 Pulsa «Continuar ▸» para seguir' : `🔒 Escucha a ${PERSONAJES[linea.quien].nombre}…`}
+              </div>
+              <Bocadillo
+                key={`escena-${fase.t}-${escena.i}`}
+                id={`escena-${fase.t}-${escena.i}`}
+                etiqueta={fase.t === 'resultado' ? 'Misión completada' : `Misión ${m.numero}`}
+                texto={linea.texto}
+                quien={PERSONAJES[linea.quien]}
+                boton={escena.i + 1 < escena.lineas.length ? 'Continuar' : fase.t === 'resultado' ? 'Cerrar' : '¡Vamos!'}
+                alSeguir={seguirEscena}
+                alTerminarDeHablar={setDicho}
+              />
+            </>
+          )}
           {bocadillo && (
             <>
               <div className="bloqueo" aria-hidden="true">
-                {dicho ? `🔒 Pulsa «${botonBocadillo} ▸» para seguir` : `🔒 Escucha al ${TUTOR_NAME}…`}
+                {dicho ? `🔒 Pulsa «${botonBocadillo} ▸» para seguir` : `🔒 Escucha a ${TUTOR_NAME}…`}
               </div>
               <Bocadillo
                 key={bocadillo.id}
@@ -338,7 +364,7 @@ function Mision({ m }: { m: MissionDef }) {
         <aside
           key={fase.t === 'tutorial' && !escuchando ? `practica-${fase.paso}` : 'panel'}
           className={`tutor${fase.t === 'tutorial' && !escuchando ? ' tutor--llega' : ''}`}
-          aria-label={`Panel del ${TUTOR_NAME}`}
+          aria-label={`Panel de ${TUTOR_NAME}`}
           aria-live="polite"
         >
           {fase.t === 'intro' && (

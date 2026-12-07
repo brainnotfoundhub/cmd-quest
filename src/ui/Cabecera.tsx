@@ -31,6 +31,7 @@ export function Cabecera() {
       <h1 className="cabecera__titulo">
         <TextoDescifrado texto={APP_NAME} />
         <span className="cursor" aria-hidden="true" />
+        <span className="cabecera__lugar">Puente de mando · nave de la resistencia</span>
       </h1>
       <div className="usuario" aria-label="Tu sesión">
         <Insignia rango={rango} tamano={40} />
