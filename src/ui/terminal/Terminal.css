@@ -45,3 +45,69 @@
   height: 100%;
   overflow: hidden;
 }
+
+/* --- Estilo «La nave»: la consola es la pantalla de un monitor CRT ----------------------- */
+
+.terminal {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.terminal__marco {
+  order: 1;
+  position: relative;
+  padding: 1rem 1.2rem;
+  border-radius: 18px / 26px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #04210b 0%, #021406 65%, #010a03 100%);
+  box-shadow:
+    inset 0 0 60px rgb(0 0 0 / 0.9),
+    0 0 0 2px #000;
+}
+
+/* Brillo del fósforo verde en las letras. */
+.terminal__pantalla .xterm-rows {
+  text-shadow: 0 0 6px rgb(61 255 114 / 0.55);
+}
+
+.terminal__pantalla .xterm-viewport,
+.terminal__pantalla .xterm-screen {
+  background: transparent !important;
+}
+
+/* Barra del monitor, debajo de la pantalla, sobre la carcasa metálica. */
+.terminal__barra {
+  order: 2;
+  padding: 0.55rem 0.2rem 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--fuente-hud);
+}
+
+.terminal__rotulo {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9fb0a7;
+}
+
+.terminal__led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3dff72;
+  box-shadow: 0 0 8px #3dff72;
+}
+
+.terminal__barra button {
+  background: #1d2320;
+  border-color: var(--metal-borde);
+  border-radius: 3px;
+  color: #c9d6cf;
+}
