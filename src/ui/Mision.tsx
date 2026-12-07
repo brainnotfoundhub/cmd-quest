@@ -288,6 +288,7 @@ function Mision({ m }: { m: MissionDef }) {
   return (
     <div className="mision">
       <header className="mision__barra">
+        <span className="mision__lugar">Dentro de la Matrix</span>
         <h1>
           <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>

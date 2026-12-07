@@ -1,15 +1,15 @@
 /* Tokens de diseño (GDD 19.2). Valores orientativos, ajustables. */
 :root {
-  --bg: #0b0f0c;
-  --panel: #111a14;
-  --borde: #1f3a28;
-  --acento: #5fbf7f;
+  --bg: #0e1311;
+  --panel: #161d1a;
+  --borde: #2b3a33;
+  --acento: #2ee66b;
   /* Verde más vivo, solo para detalles (cursor, cabeza del código, siguiente misión). */
   --acento-vivo: #7dffa0;
   /* Halo suave: solo al pasar el ratón o en un elemento destacado, nunca en reposo. */
   --halo: 0 0 10px rgb(95 220 132 / 0.25);
-  --texto: #cfe8d5;
-  --texto-suave: #7fa58a;
+  --texto: #e3ede7;
+  --texto-suave: #93a89e;
   --error: #e06c6c;
   --aviso: #d9b44a;
 
@@ -18,8 +18,13 @@
   --term-verde: #5fdc84;
 
   --fuente-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  /* Estilo «La nave»: rótulos de consola y títulos de puente de mando. */
+  --fuente-hud: 'Share Tech Mono', var(--fuente-mono);
+  --fuente-titulo: 'Rajdhani', var(--fuente-texto);
+  --metal: #2a302d;
+  --metal-borde: #3a423e;
   --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --radio: 6px;
+  --radio: 2px;
   --transicion: 200ms;
 }

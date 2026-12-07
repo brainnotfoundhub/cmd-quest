@@ -1,14 +1,15 @@
 name: Desplegar en GitHub Pages
 
-# Un solo sitio con dos versiones:
-#   main → https://<usuario>.github.io/cmd-quest/      (la que usan los alumnos)
-#   dev  → https://<usuario>.github.io/cmd-quest/dev/  (desarrollo y pruebas)
-# Un push a cualquiera de las dos ramas reconstruye y publica ambas. El despliegue
+# Un solo sitio con varias versiones:
+#   main → https://<usuario>.github.io/cmd-quest/       (la que usan los alumnos)
+#   dev  → https://<usuario>.github.io/cmd-quest/dev/   (desarrollo y pruebas)
+#   nave → https://<usuario>.github.io/cmd-quest/nave/  (prueba del estilo «La nave»)
+# Un push a cualquiera de las ramas reconstruye y publica todas. El despliegue
 # siempre se ejecuta desde main (el entorno github-pages solo admite main): un push
-# a dev solo relanza este workflow sobre main.
+# a dev o nave solo relanza este workflow sobre main.
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, nave]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +32,7 @@ env:
 
 jobs:
   relanzar:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/nave'
     runs-on: ubuntu-latest
     steps:
       - name: Relanzar el despliegue desde main
@@ -40,7 +41,7 @@ jobs:
         run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
 
   build:
-    if: github.ref != 'refs/heads/dev'
+    if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/nave'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v7
@@ -83,12 +84,37 @@ jobs:
           npm test
           npm run build -- --base=/cmd-quest/dev/
 
-      - name: Juntar las dos versiones
+      - name: ¿Existe la rama nave?
+        id: nave
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" nave >/dev/null; then
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "existe=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Descargar nave
+        if: steps.nave.outputs.existe == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: nave
+          path: nave
+      - name: Compilar nave
+        if: steps.nave.outputs.existe == 'true'
+        working-directory: nave
+        env:
+          VITE_CANAL: nave
+        run: |
+          npm ci
+          npm test
+          npm run build -- --base=/cmd-quest/nave/
+
+      - name: Juntar las versiones
         run: |
           mkdir sitio
           cp -r principal/dist/. sitio/
           if [ -d desarrollo/dist ]; then mkdir -p sitio/dev && cp -r desarrollo/dist/. sitio/dev/; fi
-          ls sitio sitio/dev 2>/dev/null || true
+          if [ -d nave/dist ]; then mkdir -p sitio/nave && cp -r nave/dist/. sitio/nave/; fi
+          ls sitio sitio/dev sitio/nave 2>/dev/null || true
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

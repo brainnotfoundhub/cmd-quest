@@ -1,0 +1,55 @@
+/* Estilo «La nave» (rama nave): el juego se ve como el puente de mando de una nave de la
+   resistencia. Ajustes globales sobre el estilo consola: títulos, botones y fondo metálico. */
+
+body {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 64px);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.boton {
+  font-family: var(--fuente-hud);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+}
+
+/* Rótulo pequeño de panel: TRIPULACIÓN, INFORME DE MISIÓN… */
+.nave__rotulo {
+  margin: 0 0 0.7rem;
+  font-family: var(--fuente-hud);
+  font-weight: 400;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+/* Monitor CRT: carcasa metálica y pantalla verde con líneas de barrido. */
+.crt {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px / 30px;
+  background: radial-gradient(ellipse at center, #062a10 0%, #021406 70%, #010a03 100%);
+  box-shadow:
+    inset 0 0 60px rgb(0 0 0 / 0.9),
+    0 0 0 14px var(--metal),
+    0 0 0 16px var(--metal-borde),
+    0 12px 30px 16px rgb(0 0 0 / 0.45);
+}
+
+.crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+}
