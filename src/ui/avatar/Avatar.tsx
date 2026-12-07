@@ -18,11 +18,18 @@ interface Region {
   dentro: Float32Array;
   borde: Float32Array;
   pelo: boolean;
+  claro: boolean;
 }
 
 /** Máscaras de cada región (de atrás hacia delante) al tamaño en píxeles del lienzo. */
 function regiones(v: VarianteAvatar, ancho: number, alto: number): Region[] {
-  const lista: [string, boolean][] = [...v.detras.map((p): [string, boolean] => [p, true]), [CUELLO, false], [v.cara, false], ...v.pelo.map((p): [string, boolean] => [p, true])];
+  const lista: [string, boolean][] = [
+    ...v.detras.map((p): [string, boolean] => [p, true]),
+    [CUELLO, false],
+    ...(v.ropa ?? []).map((p): [string, boolean] => [p, false]),
+    [v.cara, false],
+    ...v.pelo.map((p): [string, boolean] => [p, true]),
+  ];
   const lienzo = document.createElement('canvas');
   lienzo.width = ancho;
   lienzo.height = alto;
@@ -40,8 +47,70 @@ function regiones(v: VarianteAvatar, ancho: number, alto: number): Region[] {
     for (let i = 0; i < dentro.length; i++) dentro[i] = a[i * 4 + 3] / 255;
     const borde = dentro.slice();
     desenfocar(borde, ancho, alto, 3.2 * esc);
-    return { dentro, borde, pelo };
+    return { dentro, borde, pelo, claro: pelo && !!v.claro };
   });
+}
+
+/** Gafas de sol: cristales oscuros con el borde y un reflejo que brillan. */
+function gafas(c: CanvasRenderingContext2D, tipo: 'redondas' | 'finas', ey: number, rellenar: boolean) {
+  c.lineWidth = 1.6;
+  for (const cx of [52, 80]) {
+    c.beginPath();
+    if (tipo === 'redondas') c.ellipse(cx, ey, 8.5, 8, 0, 0, Math.PI * 2);
+    else c.roundRect(cx - 12, ey - 5, 23, 10, [2, 2, 6, 6]);
+    if (rellenar) {
+      c.fillStyle = '#000000';
+      c.fill();
+    }
+    c.stroke();
+    c.globalAlpha = 0.8;
+    c.lineWidth = 1;
+    c.beginPath();
+    if (tipo === 'redondas') c.arc(cx - 2, ey - 2, 3.5, Math.PI * 1.05, Math.PI * 1.5);
+    else {
+      c.moveTo(cx - 6, ey - 1);
+      c.lineTo(cx - 2, ey - 1);
+    }
+    c.stroke();
+    c.globalAlpha = 1;
+    c.lineWidth = 1.6;
+  }
+  const media = tipo === 'redondas' ? 8.5 : 12;
+  c.beginPath();
+  c.moveTo(52 + media, ey - 1);
+  c.quadraticCurveTo(66, ey - 4, 80 - media, ey - 1);
+  c.moveTo(52 - media, ey - 1);
+  c.lineTo(36, ey - 3);
+  c.moveTo(80 + media, ey - 1);
+  c.lineTo(96, ey - 3);
+  c.stroke();
+}
+
+/** Cascos de operador con micrófono. */
+function cascos(c: CanvasRenderingContext2D, rellenar: boolean) {
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(32, 58);
+  c.bezierCurveTo(28, 2, 104, 2, 100, 58);
+  c.stroke();
+  for (const cx of [32, 100]) {
+    c.beginPath();
+    c.roundRect(cx - 5, 52, 10, 18, 4);
+    if (rellenar) {
+      c.fillStyle = '#020403';
+      c.fill();
+    }
+    c.lineWidth = 1.8;
+    c.stroke();
+  }
+  c.lineWidth = 1.6;
+  c.beginPath();
+  c.moveTo(32, 68);
+  c.quadraticCurveTo(36, 88, 54, 88);
+  c.stroke();
+  c.beginPath();
+  c.ellipse(56, 88, 3, 2.2, 0, 0, Math.PI * 2);
+  c.stroke();
 }
 
 function dibujar(ctx: CanvasRenderingContext2D, halo: CanvasRenderingContext2D, v: VarianteAvatar, rs: Region[], f: number, boca: number, parpado: boolean) {
@@ -65,11 +134,13 @@ function dibujar(ctx: CanvasRenderingContext2D, halo: CanvasRenderingContext2D, 
       const o = y * W + x;
       let val = -1;
       let pelo = false;
+      let claro = false;
       for (let k = rs.length - 1; k >= 0; k--) {
         const b = bordeInterior(rs[k].dentro[o], rs[k].borde[o]);
         if (b >= 0) {
           val = b;
           pelo = rs[k].pelo;
+          claro = rs[k].claro;
           break;
         }
       }
@@ -85,9 +156,9 @@ function dibujar(ctx: CanvasRenderingContext2D, halo: CanvasRenderingContext2D, 
       // La cabeza de cada gota que cae es algo más clara; el pelo tiene mechones.
       const fase = (((j - cae) % 17) + 17) % 17;
       const gota = fase < 1 ? 1 : Math.max(0, 1 - fase / 9);
-      const interior = pelo ? 0.26 + 0.2 * (hash(i * 7, j) > 0.5 ? 1 : 0.5) : 0.3;
+      const interior = claro ? 0.72 + 0.2 * (hash(i * 7, j) > 0.5 ? 1 : 0.5) : pelo ? 0.26 + 0.2 * (hash(i * 7, j) > 0.5 ? 1 : 0.5) : 0.3;
       const n = Math.min(1, interior + 0.2 * gota + 0.75 * Math.pow(val, 1.3));
-      ctx.fillStyle = `rgba(${Math.round(10 + 200 * n ** 3)},${Math.round(70 + 185 * n)},${Math.round(40 + 150 * n ** 3)},${(0.35 + 0.65 * n).toFixed(2)})`;
+      ctx.fillStyle = claro ? `rgba(225,255,230,${(0.5 + 0.5 * n).toFixed(2)})` : `rgba(${Math.round(10 + 200 * n ** 3)},${Math.round(70 + 185 * n)},${Math.round(40 + 150 * n ** 3)},${(0.35 + 0.65 * n).toFixed(2)})`;
       ctx.fillText(g, i * CW, j * CH);
       if (val > 0.45) {
         halo.fillStyle = `rgba(90,255,140,${((val - 0.45) * 1.4).toFixed(2)})`;
@@ -102,7 +173,9 @@ function dibujar(ctx: CanvasRenderingContext2D, halo: CanvasRenderingContext2D, 
     c.lineCap = 'round';
     const ey = v.ojos;
     const ew = v.fina ? 5.5 : 6;
-    for (const cx of [52, 80]) {
+    if (v.gafas) gafas(c, v.gafas, ey, c === ctx);
+    if (v.cascos) cascos(c, c === ctx);
+    for (const cx of v.gafas ? [] : [52, 80]) {
       const fuera = cx < 66 ? -1 : 1;
       c.lineWidth = parpado ? 1.2 : 2.6;
       c.beginPath();

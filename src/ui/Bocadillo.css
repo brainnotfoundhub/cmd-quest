@@ -217,3 +217,9 @@
   letter-spacing: 0.18em;
   color: var(--texto-suave);
 }
+
+.bocadillo__atajo {
+  margin-right: 0.8rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.78rem;
+}

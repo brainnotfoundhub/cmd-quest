@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HISTORIA, PERSONAJES } from '../../src/ui/nave/historia';
 import { caracteresEn, repartir, tituloPaso } from '../../src/ui/tecleo';
 import { MISIONES } from '../../src/content/missions';
 import { AVATARES, bordeInterior, desenfocar } from '../../src/ui/avatar/variantes';
@@ -10,8 +11,8 @@ describe('texto progresivo del Tutor', () => {
     expect(repartir([3, 5, 2], 4)).toEqual([3, 1, 0]);
     expect(repartir([3, 5, 2], 99)).toEqual([3, 5, 2]);
   });
-  it('va a unos 65 caracteres por segundo', () => {
-    expect(caracteresEn(1000)).toBe(65);
+  it('va a unos 110 caracteres por segundo', () => {
+    expect(caracteresEn(1000)).toBe(110);
     expect(caracteresEn(-5)).toBe(0);
   });
   it('todos los pasos informativos tienen título para la lista', () => {
@@ -20,10 +21,15 @@ describe('texto progresivo del Tutor', () => {
   });
 });
 
-describe('avatar del Tutor', () => {
-  it('la variante configurada existe y hay dos hombres y dos mujeres', () => {
+describe('avatares', () => {
+  it('la variante configurada existe y las cuatro del Tutor siguen siendo dos hombres y dos mujeres', () => {
     expect(AVATARES[AVATAR_TUTOR]).toBeDefined();
-    expect(Object.values(AVATARES).filter((a) => a.fina)).toHaveLength(2);
+    const tutor = (['pelo-corto', 'barba', 'melena', 'mono'] as const).map((id) => AVATARES[id]);
+    expect(tutor.filter((a) => a.fina)).toHaveLength(2);
+  });
+  it('cada personaje de la historia tiene su avatar', () => {
+    for (const p of Object.values(PERSONAJES)) expect(AVATARES[p.avatar]).toBeDefined();
+    for (const e of Object.values(HISTORIA)) for (const l of [...e.inicio, ...e.fin]) expect(PERSONAJES[l.quien]).toBeDefined();
   });
   it('el borde interior brilla en el contorno y no en el centro', () => {
     const W = 40;

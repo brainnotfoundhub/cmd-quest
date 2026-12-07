@@ -1,28 +1,32 @@
 // Estilo «La nave»: quién de la tripulación acompaña cada misión y dónde está cada misión en el
 // mapa de la Matrix del monitor. Solo ambientación: no cambia reglas ni contenido de las misiones.
 
-import { TUTOR_NAME } from '../../config';
 import type { IdAvatar } from '../avatar/variantes';
+import { HISTORIA, PERSONAJES } from './historia';
 
 export interface Tripulante {
   nombre: string;
   papel: string;
   avatar: IdAvatar;
-  /** Número de la misión en la que aparece por primera vez (0 = desde el principio). */
+  /** Número de la misión en la que aparece por primera vez (1 = desde el principio). */
   desde: number;
 }
 
 export const TRIPULACION: Tripulante[] = [
-  { nombre: TUTOR_NAME, papel: 'Operador · te guía', avatar: 'barba', desde: 0 },
-  { nombre: 'Trinity', papel: 'En la Matrix', avatar: 'melena', desde: 6 },
-  { nombre: 'Niobe', papel: 'Capitana', avatar: 'pelo-corto', desde: 8 },
-  { nombre: 'Morfeo', papel: 'Capitán', avatar: 'mono', desde: 10 },
-  { nombre: 'Switch', papel: 'Tripulante', avatar: 'pelo-corto', desde: 10 },
+  { nombre: 'Morfeo', papel: 'Capitán', avatar: 'morfeo', desde: 1 },
+  { nombre: 'Tanque', papel: 'Operador · te guía', avatar: 'tanque', desde: 1 },
+  { nombre: 'Switch', papel: 'Tripulante', avatar: 'switch', desde: 3 },
+  { nombre: 'Apoc', papel: 'Tripulante', avatar: 'apoc', desde: 4 },
+  { nombre: 'Mouse', papel: 'Programador', avatar: 'mouse', desde: 5 },
+  { nombre: 'Trinity', papel: 'Infiltración', avatar: 'trinity', desde: 6 },
+  { nombre: 'Cypher', papel: 'Tripulante', avatar: 'cypher', desde: 11 },
 ];
 
-/** Contacto principal de cada misión (los que salen en su historia; si no, el Tutor). */
-const CONTACTO: Record<number, string> = { 6: 'Trinity', 8: 'Niobe', 10: 'Morfeo', 12: 'Switch', 13: 'Trinity' };
-export const contactoDe = (numero: number) => CONTACTO[numero] ?? TUTOR_NAME;
+/** Contacto de cada misión: quien la presenta en su escena (si no hay escena, Tanque). */
+export const contactoDe = (numero: number) => {
+  const l = HISTORIA[numero]?.inicio;
+  return PERSONAJES[l?.[l.length - 1]?.quien ?? 'tanque'].nombre;
+};
 
 /** Puntos del mapa en % del monitor (x, y). Si hay más misiones que puntos, siguen en rejilla. */
 const PUNTOS: [number, number][] = [

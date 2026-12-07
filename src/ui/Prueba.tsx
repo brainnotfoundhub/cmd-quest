@@ -4,6 +4,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { TUTOR_NAME } from '../config';
+import { Avatar } from './avatar/Avatar';
+import { LINEA_PRUEBA, PERSONAJES } from './nave/historia';
 import { MISIONES, NUM_MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { NIVELES_PRUEBA, TAREAS_PRUEBA } from '../content/prueba';
 import { type Shell, formatearRuta } from '../engine';
@@ -310,10 +312,16 @@ function Intro({
     <div className="tutor__bloque">
       <p className="tutor__etiqueta">Misión {NUMERO_PRUEBA}</p>
       <h2>La Prueba</h2>
+      <div className="prueba__morfeo">
+        <Avatar variante={PERSONAJES[LINEA_PRUEBA.quien].avatar} hablando={false} ancho={64} />
+        <p>
+          <strong>{PERSONAJES[LINEA_PRUEBA.quien].nombre}:</strong> {LINEA_PRUEBA.texto}
+        </p>
+      </div>
       <p>Es el examen final: {TAREAS_PRUEBA.length} tareas en 5 niveles, de lo más fácil a lo más difícil.</p>
       <ul className="prueba__reglas">
         <li>
-          <strong>Sin ayuda:</strong> no hay pistas ni explicaciones del {TUTOR_NAME}, solo los mensajes de CMD.
+          <strong>Sin ayuda:</strong> no hay pistas ni explicaciones de {TUTOR_NAME}, solo los mensajes de CMD.
         </li>
         <li>
           <strong>En orden:</strong> cada tarea se desbloquea al completar la anterior. No hay cronómetro.
