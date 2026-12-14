@@ -12,7 +12,7 @@ import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 let env: RulesTestEnvironment;
 
-const ficha = (usuario: string, rol: 'alumno' | 'profesor', extra: Record<string, unknown> = {}) => ({
+const ficha = (usuario: string, rol: 'alumno' | 'profesor' | 'tester', extra: Record<string, unknown> = {}) => ({
   usuario,
   nombre: 'Nombre',
   apellidos: 'Apellido',
@@ -101,6 +101,14 @@ describe('usuarios', () => {
     await assertFails(setDoc(doc(db, 'users/malo'), ficha('Mal Usuario', 'alumno')));
   });
 
+  it('el profesor da de alta testers y cambia el rol; un tester no se lo cambia', async () => {
+    const db = como('prof');
+    await assertSucceeds(setDoc(doc(db, 'users/tes'), ficha('tester.uno', 'tester')));
+    await assertSucceeds(updateDoc(doc(db, 'users/ana'), { rol: 'tester' }));
+    await assertFails(updateDoc(doc(db, 'users/ana'), { rol: 'jefe' }));
+    await assertFails(updateDoc(doc(como('ana'), 'users/ana'), { rol: 'alumno' }));
+  });
+
   it('el profesor inicial no se puede desactivar', async () => {
     await assertFails(updateDoc(doc(como('prof'), 'users/prof'), { activo: false }));
   });
@@ -140,6 +148,11 @@ describe('ranking', () => {
     await assertFails(setDoc(doc(como('ana'), 'leaderboard/luis'), fila));
     await assertFails(setDoc(doc(como('ana'), 'leaderboard/ana'), { ...fila, nombre: 'Ana García' }));
     await assertFails(setDoc(doc(como('ana'), 'leaderboard/ana'), { ...fila, xp: -1 }));
+  });
+
+  it('un tester no tiene fila en el ranking', async () => {
+    await assertSucceeds(updateDoc(doc(como('prof'), 'users/ana'), { rol: 'tester' }));
+    await assertFails(setDoc(doc(como('ana'), 'leaderboard/ana'), fila));
   });
 
   it('los alumnos solo lo leen si el profesor lo activa; el profesor siempre', async () => {

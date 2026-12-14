@@ -22,6 +22,12 @@ describe('CSV de usuarios (GDD 15.1)', () => {
     expect(r.filas[0]).toMatchObject({ usuario: 'marta.s', apellidos: 'Sanz, Vera', rol: 'profesor', alias: 'MartaS', errores: [] });
   });
 
+  it('acepta el rol tester', () => {
+    const r = leerCsv('usuario;nombre;apellidos;contrasena;rol\nprueba.t;Prueba;Tester;secreto;Tester\n', vacio);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.filas[0]).toMatchObject({ rol: 'tester', errores: [] });
+  });
+
   it('marca filas inválidas con su motivo', () => {
     const csv = [
       'usuario;nombre;apellidos;alias;contrasena;rol',

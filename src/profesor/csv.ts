@@ -1,6 +1,6 @@
 // Alta de usuarios por CSV (GDD 15.1): lectura, validación y vista previa. Sin Firebase.
 
-import { PATRON_USUARIO, type Rol, aliasPorDefecto } from '../firebase/modelo';
+import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto } from '../firebase/modelo';
 
 export const CABECERA = ['usuario', 'nombre', 'apellidos', 'alias', 'contrasena', 'rol'] as const;
 
@@ -79,7 +79,8 @@ export function leerCsv(texto: string, existentes: { usuarios: Set<string>; alia
     if (!nombre) errores.push('falta el nombre');
     if (!apellidos) errores.push('faltan los apellidos');
     if (contrasena.length < 6) errores.push('contraseña de menos de 6 caracteres');
-    if (rolTexto !== 'alumno' && rolTexto !== 'profesor') errores.push(`rol "${rolTexto}" no válido`);
+    const rol = ROLES.find((r) => r === rolTexto);
+    if (!rol) errores.push(`rol "${rolTexto}" no válido`);
     if (existentes.usuarios.has(usuario)) errores.push('ya existe un usuario con ese nombre');
     else if (vistosUsuario.has(usuario)) errores.push(`usuario repetido (línea ${vistosUsuario.get(usuario)})`);
 
@@ -99,7 +100,7 @@ export function leerCsv(texto: string, existentes: { usuarios: Set<string>; alia
     const linea = i + 2;
     if (!vistosUsuario.has(usuario)) vistosUsuario.set(usuario, linea);
     if (alias && !vistosAlias.has(alias.toLowerCase())) vistosAlias.set(alias.toLowerCase(), linea);
-    filas.push({ linea, usuario, nombre, apellidos, alias, contrasena, rol: rolTexto === 'profesor' ? 'profesor' : 'alumno', errores });
+    filas.push({ linea, usuario, nombre, apellidos, alias, contrasena, rol: rol ?? 'alumno', errores });
   });
   if (!filas.length) return { ok: false, error: 'El fichero no tiene filas de usuarios.' };
   return { ok: true, filas, separador };

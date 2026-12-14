@@ -15,12 +15,16 @@ const decimal = (x: number | null) => (x === null ? '—' : x.toLocaleString('es
 
 export function Estadisticas({ datos, config }: { datos: DatosPanel; config: ConfigGlobal }) {
   const [abierta, setAbierta] = useState<string | null>(null);
-  // Alumnos activos y, al final, los profesores (sus partidas salen en la tabla, pero no cuentan en las medias).
+  const [verTesters, setVerTesters] = useState(false);
+  // Alumnos activos, después los desactivados y, al final, los testers si se piden. Solo los alumnos
+  // activos cuentan en las medias (una cuenta desactivada puede ser la vieja de un progreso migrado).
+  // Los profesores no salen.
   const porApellido = (a: { apellidos: string }, b: { apellidos: string }) => a.apellidos.localeCompare(b.apellidos, 'es');
   const alumnos = useMemo(() => datos.usuarios.filter((u) => u.rol === 'alumno' && u.activo).sort(porApellido), [datos.usuarios]);
-  const profesores = useMemo(() => datos.usuarios.filter((u) => u.rol === 'profesor' && u.activo).sort(porApellido), [datos.usuarios]);
-  const personas = [...alumnos, ...profesores];
-  const progresos = alumnos.map((u) => datos.progresos[u.uid]?.progreso);
+  const inactivos = useMemo(() => datos.usuarios.filter((u) => u.rol === 'alumno' && !u.activo).sort(porApellido), [datos.usuarios]);
+  const testers = useMemo(() => datos.usuarios.filter((u) => u.rol === 'tester').sort(porApellido), [datos.usuarios]);
+  const personas = [...alumnos, ...inactivos, ...(verTesters ? testers : [])];
+  const progresos = useMemo(() => alumnos.map((u) => datos.progresos[u.uid]?.progreso), [alumnos, datos.progresos]);
   const porMision = useMemo(() => estadisticasMisiones(progresos, (id) => PASOS.get(id) ?? id), [progresos]);
   // Columnas por alumno: hasta la última misión desbloqueada (o con datos).
   const ultima = Math.max(1, Math.min(NUM_MISIONES, config.desbloqueadoHasta), ...porMision.filter((e) => e.etapas.some((x) => x.hechos)).map((e) => e.numero));
@@ -30,12 +34,13 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
     descargar(
       'estadisticas_cmdquest.csv',
       aCsv(
-        ['usuario', 'nombre', 'apellidos', 'rol', ...columnas.flatMap((e) => [`m${e.numero}_fallos`, `m${e.numero}_pistas`, `m${e.numero}_minutos`])],
+        ['usuario', 'nombre', 'apellidos', 'rol', 'activo', ...columnas.flatMap((e) => [`m${e.numero}_fallos`, `m${e.numero}_pistas`, `m${e.numero}_minutos`])],
         personas.map((u) => [
           u.usuario,
           u.nombre,
           u.apellidos,
           u.rol,
+          u.activo ? 'si' : 'no',
           ...columnas.flatMap((e) => {
             const c = celdaAlumnoMision(datos.progresos[u.uid]?.progreso, e.id);
             return c.empezada ? [c.fallos, c.pistas, c.ms === null ? '' : Math.round(c.ms / 60_000)] : ['', '', ''];
@@ -49,7 +54,7 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
       <section className="profesor__seccion" aria-labelledby="t-est-misiones">
         <h2 id="t-est-misiones">Por misión</h2>
         <p className="acceso__nota">
-          Medias de los alumnos activos que han completado cada misión (los profesores no cuentan). El tiempo es de trabajo: las pausas de más de 3 minutos cuentan como 3. Los
+          Medias de los alumnos activos que han completado cada misión (los desactivados y los testers no cuentan). El tiempo es de trabajo: las pausas de más de 3 minutos cuentan como 3. Los
           tiempos y el detalle del tutorial se guardan desde esta versión; lo anterior sale como «—». Pulsa una misión para ver cada paso y reto.
         </p>
         <div className="profesor__scroll">
@@ -123,13 +128,18 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
       <section className="profesor__seccion" aria-labelledby="t-est-alumnos">
         <div className="profesor__fila">
           <h2 id="t-est-alumnos">Por persona</h2>
+          {testers.length > 0 && (
+            <label>
+              <input type="checkbox" checked={verTesters} onChange={(e) => setVerTesters(e.target.checked)} /> Mostrar testers ({testers.length})
+            </label>
+          )}
           <button type="button" className="boton boton--secundario" onClick={exportar} disabled={!personas.length}>
             Exportar CSV
           </button>
         </div>
         <p className="acceso__nota">
-          Fallos (tutorial y retos) y tiempo de cada alumno en cada misión. En amarillo, los alumnos que fallan bastante más que la media de la clase. Al
-          final salen los profesores, que no cuentan en las medias.
+          Fallos (tutorial y retos) y tiempo de cada alumno en cada misión. En amarillo, los alumnos que fallan bastante más que la media de la clase. Después
+          de los activos salen los alumnos desactivados y, si los muestras, los testers; ninguno de ellos cuenta en las medias.
         </p>
         {!personas.length ? (
           <p>Todavía no hay alumnos.</p>
@@ -148,15 +158,16 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
               </thead>
               <tbody>
                 {personas.map((u) => (
-                  <tr key={u.uid} className={u.rol === 'profesor' ? 'estad__profesor' : ''}>
+                  <tr key={u.uid} className={[u.activo ? '' : 'inactivo', u.rol === 'tester' ? 'estad__aparte' : ''].join(' ').trim() || undefined}>
                     <td>
                       {u.nombre} {u.apellidos}
-                      {u.rol === 'profesor' && <span className="profesor__etiqueta"> profesor</span>}
+                      {u.rol === 'tester' && <span className="profesor__etiqueta"> tester</span>}
+                      {!u.activo && <span className="profesor__etiqueta"> desactivada</span>}
                     </td>
                     {columnas.map((e) => {
                       const c = celdaAlumnoMision(datos.progresos[u.uid]?.progreso, e.id);
                       if (!c.empezada) return <td key={e.id} className="num estad__vacia">·</td>;
-                      const alto = u.rol === 'alumno' && e.fallosMedios !== null && c.fallos >= 3 && c.fallos > e.fallosMedios * 1.5;
+                      const alto = u.rol === 'alumno' && u.activo && e.fallosMedios !== null && c.fallos >= 3 && c.fallos > e.fallosMedios * 1.5;
                       return (
                         <td key={e.id} className={`num${alto ? ' estad--alto' : ''}`} title={`${e.titulo}: ${c.fallos} fallos, ${c.pistas} pistas, ${duracion(c.ms)}${c.completada ? '' : ' (sin terminar)'}`}>
                           <span className="estad__fallos">{c.fallos} f</span>

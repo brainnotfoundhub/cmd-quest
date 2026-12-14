@@ -22,7 +22,7 @@ service cloud.firestore {
         && d.nombre is string && d.nombre.size() > 0
         && d.apellidos is string
         && d.alias is string && d.alias.size() >= 2 && d.alias.size() <= 16
-        && d.rol in ['alumno', 'profesor']
+        && d.rol in ['alumno', 'profesor', 'tester']
         && d.activo is bool;
     }
 
@@ -90,7 +90,8 @@ service cloud.firestore {
 
     match /leaderboard/{uid} {
       allow read: if isTeacher() || (isActive() && get(configDoc()).data.rankingActivo == true);
-      allow create, update: if (isOwner(uid) || isTeacher()) && rankingValido(request.resource.data);
+      // Solo los alumnos tienen fila: un tester juega igual, pero no sale en el ranking.
+      allow create, update: if ((isOwner(uid) && me().rol == 'alumno') || isTeacher()) && rankingValido(request.resource.data);
       allow delete: if isTeacher();
     }
 
