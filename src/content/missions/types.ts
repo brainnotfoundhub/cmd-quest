@@ -64,6 +64,8 @@ export interface TutorialStep {
   titulo?: string;                       // [Ampliación] nombre corto en la lista de pasos (si falta: comandoSugerido)
   texto: string;
   informativo?: boolean;
+  /** [Ampliación] Qué acaba de ver el alumno: se muestra al completar el paso, antes del siguiente. */
+  explicacion?: string;
   comandoSugerido?: string;
   validador?: Validator;
   solucion?: Solucion;                   // [Ampliación] órdenes del paso cuando no basta con comandoSugerido (pruebas)
