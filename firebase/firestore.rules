@@ -48,9 +48,11 @@ service cloud.firestore {
     }
 
     function configValida(d) {
-      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo'])
+      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo', 'rankingTop'])
         && d.desbloqueadoHasta is int && d.desbloqueadoHasta >= 0 && d.desbloqueadoHasta <= 14
-        && d.rankingActivo is bool;
+        && d.rankingActivo is bool
+        // Puestos del ranking que ven los alumnos (0 = todos). Opcional: las bases ya creadas no lo tienen.
+        && (!('rankingTop' in d) || (d.rankingTop is int && d.rankingTop >= 0 && d.rankingTop <= 100));
     }
 
     match /config/global {

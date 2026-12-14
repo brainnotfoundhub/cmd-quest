@@ -51,3 +51,13 @@
   color: var(--acento);
   text-align: right;
 }
+
+.ranking__sub {
+  color: var(--texto-suave);
+}
+
+.ranking__hueco {
+  margin: 0.2rem 0;
+  text-align: center;
+  color: var(--texto-suave);
+}

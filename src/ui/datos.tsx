@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CONFIG_FIREBASE } from '../firebase/config';
-import type { ConfigGlobal } from '../firebase/modelo';
+import { CONFIG_INICIAL, type ConfigGlobal } from '../firebase/modelo';
 import { ServicioFirebase, esPermisoDenegado } from '../firebase/servicio';
 import { logro } from '../game/logros';
 import type { EntradaHistorial, IntentoPrueba } from '../game/prueba';
@@ -230,7 +230,7 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     () => ({
       sesion,
       progreso,
-      config: config ?? { desbloqueadoHasta: 0, rankingActivo: false },
+      config: config ?? { ...CONFIG_INICIAL, desbloqueadoHasta: 0 },
       actualizarMision,
       actualizarProgreso,
       ganarLogros,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MISIONES, NUM_MISIONES, NUMERO_PRUEBA } from '../../content/missions';
-import type { ConfigGlobal } from '../../firebase/modelo';
+import { OPCIONES_RANKING_TOP, type ConfigGlobal } from '../../firebase/modelo';
 import type { ServicioFirebase } from '../../firebase/servicio';
 import { completadasPorMision } from '../../profesor/estadisticas';
 import type { DatosPanel } from '../Profesor';
@@ -80,8 +80,24 @@ export function Misiones({ datos, config, servicio }: { datos: DatosPanel; confi
           <input type="checkbox" checked={config.rankingActivo} onChange={(e) => cambiar({ rankingActivo: e.target.checked })} /> Mostrar el
           ranking a los alumnos
         </label>
+        <div className="profesor__fila">
+          <label>
+            Los alumnos ven:{' '}
+            <select className="campo" value={config.rankingTop} onChange={(e) => cambiar({ rankingTop: Number(e.target.value) })}>
+              {(OPCIONES_RANKING_TOP.includes(config.rankingTop as (typeof OPCIONES_RANKING_TOP)[number])
+                ? OPCIONES_RANKING_TOP
+                : [...OPCIONES_RANKING_TOP, config.rankingTop]
+              ).map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? 'todo el ranking' : `los ${n} primeros`}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <p className="acceso__nota">
-          El ranking solo muestra el alias, el rango y la XP. Tú lo ves siempre desde el mapa, aunque esté desactivado para los alumnos.
+          El ranking solo muestra el alias, el rango y la XP. Si un alumno queda fuera de los primeros, ve también su propia fila con su
+          puesto. Tú lo ves siempre entero desde el mapa, aunque esté desactivado para los alumnos.
         </p>
       </section>
     </>

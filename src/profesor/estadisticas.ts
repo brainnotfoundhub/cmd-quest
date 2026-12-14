@@ -74,6 +74,21 @@ export function ordenarRanking<T extends { xp: number; misionesCompletadas: numb
   return [...filas].sort((a, b) => b.xp - a.xp || b.misionesCompletadas - a.misionesCompletadas || a.alias.localeCompare(b.alias, 'es'));
 }
 
+/**
+ * Lo que ve un alumno del ranking ya ordenado: los `top` primeros (0 = todos) y, si su fila
+ * se queda fuera, esa fila aparte con su puesto (1 = primero).
+ */
+export function recortarRanking<T extends { uid: string }>(
+  filas: readonly T[],
+  top: number,
+  uid: string | null,
+): { visibles: T[]; propia: { fila: T; puesto: number } | null } {
+  if (top <= 0 || filas.length <= top) return { visibles: [...filas], propia: null };
+  const visibles = filas.slice(0, top);
+  const i = uid === null ? -1 : filas.findIndex((f) => f.uid === uid);
+  return { visibles, propia: i >= top ? { fila: filas[i], puesto: i + 1 } : null };
+}
+
 // ── Estadísticas (fallos y tiempos) ─────────────────────────────────────────────────────────
 
 /** Media de los valores que hay; null si no hay ninguno. */

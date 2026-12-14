@@ -19,9 +19,16 @@ export interface UsuarioDoc {
 export interface ConfigGlobal {
   desbloqueadoHasta: number;
   rankingActivo: boolean;
+  /** Cuántos puestos del ranking ven los alumnos; 0 = todos. Los profesores lo ven entero. */
+  rankingTop: number;
 }
 
-export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false };
+/** Puestos del ranking que ven los alumnos si el profesor no lo cambia. */
+export const RANKING_TOP_INICIAL = 10;
+/** Opciones del panel del profesor (0 = todos). Las reglas aceptan de 0 a 100. */
+export const OPCIONES_RANKING_TOP = [3, 5, 10, 15, 20, 30, 0] as const;
+
+export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false, rankingTop: RANKING_TOP_INICIAL };
 
 interface RetoDoc {
   xp: number;

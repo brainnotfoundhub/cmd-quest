@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cifrasAlumno, completadasPorMision, detalleAlumno, ordenarRanking } from '../../src/profesor/estadisticas';
+import { cifrasAlumno, completadasPorMision, detalleAlumno, ordenarRanking, recortarRanking } from '../../src/profesor/estadisticas';
 import { type Progreso, progresoVacio } from '../../src/game/progreso';
 
 const p: Progreso = {
@@ -35,5 +35,27 @@ describe('cifras del panel', () => {
       { alias: 'Eva', xp: 90, misionesCompletadas: 1 },
     ];
     expect(ordenarRanking(f).map((x) => x.alias)).toEqual(['Eva', 'Luis', 'Ana', 'Zoe']);
+  });
+});
+
+describe('recortarRanking', () => {
+  const filas = Array.from({ length: 15 }, (_, i) => ({ uid: `u${i + 1}` }));
+  const uids = (f: { uid: string }[]) => f.map((x) => x.uid);
+
+  it('deja los N primeros y la fila propia aparte con su puesto', () => {
+    const r = recortarRanking(filas, 10, 'u13');
+    expect(uids(r.visibles)).toEqual(uids(filas.slice(0, 10)));
+    expect(r.propia).toEqual({ fila: { uid: 'u13' }, puesto: 13 });
+  });
+
+  it('sin fila propia aparte si ya está entre los primeros o no tiene fila', () => {
+    expect(recortarRanking(filas, 10, 'u10').propia).toBeNull();
+    expect(recortarRanking(filas, 10, 'nadie').propia).toBeNull();
+    expect(recortarRanking(filas, 10, null).propia).toBeNull();
+  });
+
+  it('0 o un N mayor que la lista: todo', () => {
+    expect(recortarRanking(filas, 0, 'u15').visibles).toHaveLength(15);
+    expect(recortarRanking(filas, 20, 'u15')).toEqual({ visibles: filas, propia: null });
   });
 });
