@@ -20,12 +20,16 @@ export const m11: MissionDef = {
       id: 'm11-t1',
       texto:
         '`if` sirve para que un script **decida**: hace algo solo si se cumple una condición. `if exist fichero comando` ejecuta el comando **solo si** el fichero existe. Funciona también en la consola. Prueba `if exist leeme.txt echo Esta aqui`.',
+      explicacion:
+        'Salió `Esta aqui` porque `leeme.txt` existe en la carpeta. Si no existiera, no habría salido **nada**: ni el mensaje ni un error. El `if` solo decide si la orden de detrás se ejecuta o no.',
       comandoSugerido: 'if exist leeme.txt echo Esta aqui',
       validador: { t: 'ran', patron: r`^if\s+exist\s+leeme\.txt\s+echo\s`, flags: 'i' },
     },
     {
       id: 'm11-t2',
       texto: '`not` le da la vuelta a la condición. Prueba `if not exist nada.txt echo No esta`.',
+      explicacion:
+        'Salió `No esta` porque `nada.txt` no existe, y `not` da la vuelta a la condición. `if not exist` se usa mucho para crear una carpeta o un fichero solo si todavía no está.',
       comandoSugerido: 'if not exist nada.txt echo No esta',
       validador: { t: 'ran', patron: r`^if\s+not\s+exist\s+\S+\s+echo\s`, flags: 'i' },
     },
@@ -33,6 +37,8 @@ export const m11: MissionDef = {
       id: 'm11-t3',
       texto:
         'Para comparar textos se usa **doble igual** `==`. Pon siempre comillas a los dos lados: si la variable está vacía, `if %1==` da error de sintaxis, pero `if "%1"==""` funciona. Crea `vacio.bat` con:\n```\n@echo off\nif "%1"=="" echo Falta el parametro\n```\ny ejecútalo **sin** parámetros: `vacio`.',
+      explicacion:
+        'Como lo ejecutaste sin parámetros, `%1` quedó vacío, `""==""` fue verdadero y salió `Falta el parametro`. Con un parámetro (`vacio algo`) no saldría nada. Así comprueba un script que le has dado los datos que necesita.',
       comandoSugerido: 'notepad vacio.bat',
       solucion: { comandos: ["notepad vacio.bat", "vacio"], ficheros: { "C:\\Scripts\\vacio.bat": "@echo off\nif \"%1\"==\"\" echo Falta el parametro\n" } },
       validador: { t: 'out', contiene: 'Falta el parametro', ambito: 'ultimo' },
@@ -41,6 +47,8 @@ export const m11: MissionDef = {
       id: 'm11-t4',
       texto:
         'Los nombres de comandos y ficheros no distinguen mayúsculas, pero `==` **sí**: `"SI"=="si"` es falso. Con `if /i` se ignoran las mayúsculas. Prueba en la consola `set r=SI` y después `if /i "%r%"=="si" echo Coincide`.',
+      explicacion:
+        'Salió `Coincide` aunque la variable vale `SI` y comparaste con `si`: `/i` hace que dé igual mayúsculas o minúsculas. Sin `/i` no habría salido nada. Úsalo cuando compares respuestas que escribe un usuario.',
       comandoSugerido: 'if /i "%r%"=="si" echo Coincide',
       solucion: { comandos: ["set r=SI", "if /i \"%r%\"==\"si\" echo Coincide"] },
       validador: { t: 'out', contiene: 'Coincide', ambito: 'ultimo' },
@@ -49,6 +57,8 @@ export const m11: MissionDef = {
       id: 'm11-t5',
       texto:
         '`goto` sirve para saltarse partes de un script o volver atrás, por ejemplo en un menú. `goto etiqueta` salta a la línea `:etiqueta` (con dos puntos al definirla, **sin** ellos en el `goto`). Crea `salta.bat` con:\n```\n@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n```\ny ejecútalo.\n\n**Bonus:** un `goto` que vuelve hacia arriba (`:inicio` … `goto inicio`) crea un bucle infinito. Si lo pruebas, páralo con Ctrl+C.',
+      explicacion:
+        'Salieron `Antes` y `Despues`, pero no `Esto nunca se ve`: `goto final` saltó directamente a la línea `:final` y se saltó lo de en medio. Las etiquetas no se ejecutan; solo marcan un sitio al que saltar.',
       comandoSugerido: 'notepad salta.bat',
       solucion: { comandos: ["notepad salta.bat", "salta"], ficheros: { "C:\\Scripts\\salta.bat": "@echo off\necho Antes\ngoto final\necho Esto nunca se ve\n:final\necho Despues\n" } },
       validador: {
@@ -63,6 +73,8 @@ export const m11: MissionDef = {
       id: 'm11-t6',
       texto:
         'Cada orden, al acabar, deja un número en `%errorlevel%`: **0** si fue bien y otro número si algo falló. Sirve para saber si la orden anterior funcionó. `find` deja 1 si no encuentra nada. Prueba `find "Adios" leeme.txt` y después `echo %errorlevel%`.',
+      explicacion:
+        '`find` no encontró «Adios» y solo mostró la cabecera del fichero. `echo %errorlevel%` mostró `1`: el aviso de que la orden anterior **no** tuvo éxito. Si `find` lo hubiera encontrado, habría salido `0`.',
       comandoSugerido: 'echo %errorlevel%',
       solucion: { comandos: ['find "Adios" leeme.txt', 'echo %errorlevel%'] },
       validador: {
@@ -77,6 +89,8 @@ export const m11: MissionDef = {
       id: 'm11-t7',
       texto:
         'Atajos para decidir en una sola línea: `orden1 && orden2` hace la segunda **solo si** la primera fue bien, y `orden1 || orden2` **solo si** falló. Prueba `find "Adios" leeme.txt > nul && echo Esta || echo No esta`. En un .bat también vale `if errorlevel 1 orden`: "si ERRORLEVEL es 1 **o más**".',
+      explicacion:
+        'Salió `No esta`: `find` falló, así que se saltó lo que va tras `&&` y se ejecutó lo que va tras `||`. El `> nul` escondió la salida de `find`, para que solo se vea el mensaje final. Es un `if` en una línea.',
       comandoSugerido: 'find "Adios" leeme.txt > nul && echo Esta || echo No esta',
       validador: {
         t: 'all',

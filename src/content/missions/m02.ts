@@ -59,6 +59,8 @@ export const m02: MissionDef = {
       id: 'm02-t1',
       texto:
         '`dir` te enseña qué hay en la carpeta en la que estás, como abrirla en el Explorador. Úsalo siempre que no sepas qué ficheros tienes o cómo se llaman exactamente. Fíjate en las columnas: fecha, hora, `<DIR>` si es una carpeta o el tamaño en bytes si es un fichero, y el nombre. Escribe `dir`.',
+      explicacion:
+        'Cada línea es una cosa que hay en `C:\\Users\\Alumno`. Las que llevan `<DIR>` son **carpetas** (`Desktop`, `Documents`, `Pictures`) y la que lleva un número es un **fichero** (`notas.txt`, de 42 bytes). `.` y `..` son los atajos que ya conoces: esta carpeta y la de arriba. Abajo tienes el resumen: cuántos ficheros, cuánto ocupan y cuánto espacio libre queda en el disco.',
       comandoSugerido: 'dir',
       validador: { t: 'ran', patron: r`^dir$`, flags: 'i' },
     },
@@ -66,6 +68,8 @@ export const m02: MissionDef = {
       id: 'm02-t2',
       texto:
         '`cd` (*change directory*) te **mueve** a otra carpeta, como hacer doble clic en ella en el Explorador. Es importante porque lo que hagas después ocurrirá en la carpeta en la que estés. Entra en `Documents` con `cd Documents`. Fíjate en cómo cambia el prompt. Después vuelve atrás con `cd ..` (`..` es siempre la carpeta de arriba).',
+      explicacion:
+        'Con `cd Documents` el prompt pasó a `C:\\Users\\Alumno\\Documents>`: el prompt siempre te dice dónde estás. Con `cd ..` subiste un nivel y volviste a `C:\\Users\\Alumno>`. Si `cd` funciona, no escribe nada: la única pista de que te has movido es el prompt.',
       comandoSugerido: 'cd Documents',
       solucion: { comandos: ["cd Documents", "cd .."] },
       validador: {
@@ -80,6 +84,8 @@ export const m02: MissionDef = {
       id: 'm02-t3',
       texto:
         'Una **ruta relativa** parte de donde estás (`cd Documents`). Una **ruta absoluta** empieza en la raíz de la unidad (`cd \\Matrix`). `cd \\` te lleva a la raíz. Prueba `cd \\` y luego `cd \\Users\\Alumno` para volver.',
+      explicacion:
+        '`cd \\` te llevó a la **raíz** de la unidad, `C:\\`, la carpeta de más arriba. Para volver, `\\Users\\Alumno` es una ruta **absoluta**: empieza por `\\` y funciona estés donde estés. Una ruta relativa, como `Documents`, solo funciona si esa carpeta está dentro de la carpeta actual.',
       comandoSugerido: 'cd \\',
       solucion: { comandos: ["cd \\", "cd Users\\Alumno"] },
       validador: {
@@ -94,6 +100,8 @@ export const m02: MissionDef = {
       id: 'm02-t4',
       texto:
         'Cada unidad es un disco: `C:` sistema, `D:` datos, `E:` pendrive. Cambias de unidad cuando quieres trabajar en otro disco, por ejemplo en un pendrive. Para hacerlo escribe su letra y dos puntos: `D:`. Ojo: `cd D:\\Datos` **no** te cambia de unidad. Para cambiar de unidad y de carpeta a la vez usa `cd /d D:\\Datos`. Escríbelo.',
+      explicacion:
+        'El prompt ahora empieza por `D:\\Datos>`: has cambiado de **unidad** y de carpeta con una sola orden. Sin `/d`, `cd D:\\Datos` habría cambiado la carpeta «guardada» de D:, pero tú seguirías en C:. Recuerda: cada unidad recuerda su propia carpeta actual.',
       comandoSugerido: 'cd /d D:\\Datos',
       validador: { t: 'cwd', ruta: 'D:\\Datos' },
     },
@@ -101,6 +109,8 @@ export const m02: MissionDef = {
       id: 'm02-t5',
       texto:
         'Si un nombre tiene espacios, ponlo entre comillas: `cd /d "C:\\Users\\Alumno\\Documents\\Apuntes de clase"`. CMD a veces lo acepta sin comillas, pero con comillas nunca falla.',
+      explicacion:
+        'Has llegado a `Apuntes de clase`, una carpeta con **espacios** en el nombre. Las comillas le dicen a CMD que todo lo que va entre ellas es una sola ruta; sin ellas, en muchas órdenes el espacio partiría la ruta en dos trozos. Acostúmbrate a usarlas siempre que un nombre lleve espacios.',
       comandoSugerido: 'cd /d "C:\\Users\\Alumno\\Documents\\Apuntes de clase"',
       validador: { t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents\\Apuntes de clase' },
     },
