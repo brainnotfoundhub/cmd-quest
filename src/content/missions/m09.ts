@@ -26,6 +26,8 @@ export const m09: MissionDef = {
       id: 'm09-t1',
       texto:
         'Un fichero `.bat` (un **script**) es una lista de órdenes guardada en un fichero: al ejecutarlo, CMD las hace todas seguidas. Sirve para automatizar tareas que repites a menudo: las escribes una vez y las lanzas cuando quieras. Hay varias formas de crearlo: con el Bloc de notas (`notepad`), con `copy con` o con redirecciones (`echo ... >> fichero`, misión 8). Empieza por la más rápida, `copy con`, que copia lo que tecleas (*con* es la consola) a un fichero: escribe `copy con hola.bat`, pulsa Enter, escribe la línea `echo Hola Matrix` y Enter, y termina con **Ctrl+Z** y **Enter**. Verás `1 archivo(s) copiado(s).`',
+      explicacion:
+        'Mientras escribías no pasaba nada: `copy con` iba guardando cada línea. **Ctrl+Z** marcó el final, y el mensaje `1 archivo(s) copiado(s).` confirma que `hola.bat` existe. Es un fichero de texto normal: podrías verlo con `type hola.bat`.',
       comandoSugerido: 'copy con hola.bat',
       solucion: { comandos: ["copy con hola.bat"], ficheros: { "C:\\Scripts\\hola.bat": "echo Hola Matrix\n" } },
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`(^|\n)\s*echo\s+Hola Matrix\s*(\n|$)` }] },
@@ -34,6 +36,8 @@ export const m09: MissionDef = {
       id: 'm09-t2',
       texto:
         'Ejecútalo escribiendo su nombre: `hola` (o `hola.bat`). Verás primero la orden con el prompt y luego su resultado: CMD te enseña cada comando antes de ejecutarlo.',
+      explicacion:
+        'Primero salió `C:\\Scripts>echo Hola Matrix`, la orden con su prompt, y debajo el resultado, `Hola Matrix`. Es el **eco**: por defecto, un script enseña cada orden antes de ejecutarla. Útil para buscar errores, pero queda feo para quien lo usa.',
       comandoSugerido: 'hola',
       validador: {
         t: 'all',
@@ -47,6 +51,8 @@ export const m09: MissionDef = {
       id: 'm09-t3',
       texto:
         'Con `copy con` no puedes volver a una línea ya escrita, así que para corregir o para scripts largos se usa un editor: `notepad hola.bat` abre el Bloc de notas del aula. Para que no se vean los comandos, añade **al principio** la línea `@echo off` (`echo off` apaga el eco; la `@` oculta esa misma línea). Guarda con **Ctrl+S**, cierra con **Esc** y vuelve a ejecutar `hola`.',
+      explicacion:
+        'Ahora solo sale `Hola Matrix`: `@echo off` apagó el eco y ya no se ven las órdenes. Por eso casi todos los scripts empiezan con esa línea. Y con `notepad` puedes volver a abrir el fichero y cambiar lo que quieras.',
       comandoSugerido: 'notepad hola.bat',
       solucion: { comandos: ["notepad hola.bat", "hola"], ficheros: { "C:\\Scripts\\hola.bat": "@echo off\necho Hola Matrix\n" } },
       validador: {
@@ -68,6 +74,8 @@ export const m09: MissionDef = {
       id: 'm09-t5',
       texto:
         'Si un script se queda esperando o no acaba, **Ctrl+C** lo interrumpe y CMD pregunta `¿Desea terminar el trabajo por lotes (S/N)?`. Ejecuta `pausa`, pulsa Ctrl+C cuando se pare y responde `S`.',
+      explicacion:
+        'El script se paró en `pause` esperando una tecla. Al pulsar Ctrl+C, CMD preguntó `¿Desea terminar el trabajo por lotes (S/N)?`; con `S` el script terminó sin hacer el resto. Si un script se te queda colgado, ya sabes cómo pararlo.',
       comandoSugerido: 'pausa',
       solucion: { comandos: ["pausa"], respuestas: ["^C", "S"] },
       validador: { t: 'out', contiene: '¿Desea terminar el trabajo por lotes (S/N)?', ambito: 'cualquiera' },
@@ -76,6 +84,8 @@ export const m09: MissionDef = {
       id: 'm09-t6',
       texto:
         'En esta carpeta hay `programa.exe` y `programa.bat`. Si escribes solo `programa`, Windows busca en este orden: `.COM`, `.EXE`, `.BAT`, `.CMD` (variable `PATHEXT`), así que **gana el `.exe`**. Compruébalo escribiendo `programa`. (Para ejecutar el `.bat` tendrías que escribir `programa.bat`.) Recuerda que `exit` escrito en la consola cierra la misión; dentro de un `.bat`, en Windows cerraría la ventana entera (aquí solo termina el script), por eso para acabar un script se usa `exit /b`.',
+      explicacion:
+        'Respondió `programa.exe`, no el `.bat`: con el mismo nombre, el `.exe` va antes en el orden de `PATHEXT`. Por eso conviene no llamar a tus scripts igual que un programa que ya exista.',
       comandoSugerido: 'programa',
       validador: { t: 'out', contiene: 'Soy programa.exe', ambito: 'ultimo' },
     },

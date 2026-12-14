@@ -26,6 +26,8 @@ export const m12: MissionDef = {
       id: 'm12-t1',
       texto:
         '`for` repite un comando para cada elemento de una lista, para no escribir lo mismo muchas veces: por ejemplo, hacer algo con cada fichero de una carpeta. En la consola: `for %i in (rojo verde azul) do echo %i`. La variable es **una sola letra** y distingue mayúsculas (`%i` no es `%I`).',
+      explicacion:
+        'La orden `echo` se repitió tres veces, una por color: en cada vuelta, `%i` valía un elemento de la lista. Como en la consola el eco está encendido, cada vuelta enseña también la orden con su prompt (`C:\\Scripts>echo rojo`) antes del resultado.',
       comandoSugerido: 'for %i in (rojo verde azul) do echo %i',
       validador: { t: 'ran', patron: r`^for\s+%[a-z]\s+in\s+\(.+\)\s+do\s+echo\s+%[a-z]$`, flags: 'i' },
     },
@@ -33,6 +35,8 @@ export const m12: MissionDef = {
       id: 'm12-t2',
       texto:
         'Dentro de un `.bat` la variable lleva **dos** `%`: `%%i`. Crea `colores.bat` con:\n```\n@echo off\nfor %%i in (rojo verde azul) do echo Color: %%i\n```\ny ejecútalo.',
+      explicacion:
+        'Ahora solo salen las tres líneas `Color: …`, sin las órdenes, porque el script tiene `@echo off`. Recuerda: en la consola, `%i`; dentro de un `.bat`, `%%i`. Si te equivocas, el bucle no funciona.',
       comandoSugerido: 'notepad colores.bat',
       solucion: { comandos: ["notepad colores.bat", "colores"], ficheros: { "C:\\Scripts\\colores.bat": "@echo off\nfor %%i in (rojo verde azul) do echo Color: %%i\n" } },
       validador: { t: 'out', contiene: 'Color: azul', ambito: 'ultimo' },
@@ -41,6 +45,8 @@ export const m12: MissionDef = {
       id: 'm12-t3',
       texto:
         'La lista puede llevar comodines: `(*.txt)` recorre todos los `.txt` de la carpeta. Prueba en la consola `for %i in (*.txt) do type %i`.',
+      explicacion:
+        'El bucle encontró `notas1.txt` y `notas2.txt` y ejecutó `type` con cada uno: salen sus contenidos, `Uno` y `Dos`. Si mañana hubiera veinte `.txt`, la misma orden los mostraría todos.',
       comandoSugerido: 'for %i in (*.txt) do type %i',
       validador: { t: 'ran', patron: r`^for\s+%([a-z])\s+in\s+\(\*\.txt\)\s+do\s+type\s+%\1$`, flags: 'i' },
     },
@@ -48,6 +54,8 @@ export const m12: MissionDef = {
       id: 'm12-t4',
       texto:
         '`call` sirve para dividir un script grande en piezas. `call otro.bat` ejecuta otro script y, cuando acaba, **vuelve** a la línea siguiente. Sin `call`, el control pasaría al otro script y no volvería nunca. Crea `jefe.bat` con:\n```\n@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n```\ny ejecútalo.',
+      explicacion:
+        'El orden de las líneas lo dice todo: `Empiezo`, luego el mensaje de `otro.bat` y, al final, `He vuelto`. `call` ejecutó el otro script y después **regresó** a `jefe.bat`. Sin `call`, `He vuelto` no habría salido nunca.',
       comandoSugerido: 'notepad jefe.bat',
       solucion: { comandos: ["notepad jefe.bat", "jefe"], ficheros: { "C:\\Scripts\\jefe.bat": "@echo off\necho Empiezo\ncall otro.bat\necho He vuelto\n" } },
       validador: { t: 'out', contiene: 'He vuelto', ambito: 'ultimo' },
@@ -56,6 +64,8 @@ export const m12: MissionDef = {
       id: 'm12-t5',
       texto:
         'A `call` se le pueden pasar parámetros, que el otro script recibe como `%1`, `%2`… Cambia la línea por `call otro.bat Zion` y ejecuta `jefe` de nuevo.',
+      explicacion:
+        'Ahora `otro.bat` dice `he recibido: Zion`: lo que pones detrás de `call otro.bat` le llega como `%1`, igual que cuando lo ejecutas tú desde la consola. Así un script puede pasarle datos a otro.',
       comandoSugerido: 'notepad jefe.bat',
       solucion: { comandos: ["notepad jefe.bat", "jefe"], ficheros: { "C:\\Scripts\\jefe.bat": "@echo off\necho Empiezo\ncall otro.bat Zion\necho He vuelto\n" } },
       validador: { t: 'out', contiene: 'he recibido: Zion', ambito: 'ultimo' },

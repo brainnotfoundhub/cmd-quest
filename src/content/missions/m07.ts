@@ -24,6 +24,8 @@ export const m07: MissionDef = {
     {
       id: 'm07-t1',
       texto: '`xcopy` copia como `copy`, pero sabe copiar carpetas enteras con todo lo que tienen dentro: es la orden para hacer una copia de seguridad de un trabajo en un pendrive. Empieza con un fichero: `xcopy C:\\Proyecto\\leeme.txt E:\\`.',
+      explicacion:
+        '`xcopy` muestra la ruta de cada fichero que copia y termina con `1 archivo(s) copiado(s)`. Con un solo fichero hace lo mismo que `copy`; su ventaja está en las carpetas, que es lo que viene ahora.',
       comandoSugerido: 'xcopy C:\\Proyecto\\leeme.txt E:\\',
       validador: { t: 'fs', asserts: [{ existe: 'E:\\leeme.txt' }] },
     },
@@ -31,6 +33,8 @@ export const m07: MissionDef = {
       id: 'm07-t2',
       texto:
         'Ojo con dos detalles. (1) `xcopy Proyecto destino` copia **el contenido** de `Proyecto`, no la carpeta en sí: el destino ya debe llevar el nombre que quieras. (2) Si el destino no existe, `xcopy` pregunta si es un archivo (`F`) o un directorio (`D`). Prueba `xcopy C:\\Proyecto E:\\Prueba` y responde `D`.',
+      explicacion:
+        'Como `E:\\Prueba` no existía, `xcopy` no sabía si querías un fichero con ese nombre o una carpeta, y preguntó `(F = archivo, D = directorio)`. Al responder `D` creó la carpeta y copió dentro `leeme.txt`. Solo ese: las subcarpetas no se copiaron.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba',
       solucion: { comandos: ["xcopy C:\\Proyecto E:\\Prueba"], respuestas: ["D"] },
       validador: { t: 'fs', asserts: [{ existe: 'E:\\Prueba\\leeme.txt' }] },
@@ -39,12 +43,16 @@ export const m07: MissionDef = {
       id: 'm07-t3',
       texto:
         'Fíjate: solo ha copiado `leeme.txt`. Sin modificadores, `xcopy` no entra en subcarpetas. `/s` copia las subcarpetas **que tienen algo**; `/e` copia **también las vacías**. `/i` evita la pregunta F/D (da por hecho que es carpeta). Escribe `xcopy C:\\Proyecto E:\\Prueba2 /s /i` y mira con `tree E:\\Prueba2 /f` qué falta.',
+      explicacion:
+        'Esta vez salen 4 ficheros: también los de `docs`, `src` y `src\\util`, y no hubo pregunta gracias a `/i`. Pero si miras con `tree`, faltan `vacia` e `img\\iconos`: con `/s`, las carpetas vacías se quedan fuera.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba2 /s /i',
       validador: { t: 'fs', asserts: [{ existe: 'E:\\Prueba2\\src\\util\\ayuda.txt' }, { noExiste: 'E:\\Prueba2\\vacia' }] },
     },
     {
       id: 'm07-t4',
       texto: 'Ahora con `/e`: `xcopy C:\\Proyecto E:\\Prueba3 /e /i`. Esta vez aparecen `vacia` e `img\\iconos`.',
+      explicacion:
+        'El mensaje dice lo mismo, 4 ficheros, porque las carpetas vacías no tienen ficheros que contar. La diferencia está en el destino: ahora `E:\\Prueba3` tiene también `vacia` e `img\\iconos`. Para una copia de seguridad completa, usa `/e`.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba3 /e /i',
       validador: { t: 'fs', asserts: [{ esCarpeta: 'E:\\Prueba3\\vacia' }, { esCarpeta: 'E:\\Prueba3\\img\\iconos' }] },
     },
@@ -52,6 +60,8 @@ export const m07: MissionDef = {
       id: 'm07-t5',
       texto:
         'Si copias otra vez sobre el mismo destino, `xcopy` pregunta antes de sobrescribir cada fichero (`¿Desea sobrescribir C:\\ruta\\fichero (Sí/No/Todo)?`, se responde con S, N o T). Con `/y` no pregunta. Repite la copia: `xcopy C:\\Proyecto E:\\Prueba3 /e /i /y`.',
+      explicacion:
+        '`E:\\Prueba3` ya tenía esos ficheros, pero gracias a `/y` no hubo ninguna pregunta: `xcopy` los sobrescribió todos. Es lo que quieres en una copia de seguridad que se repite cada día, sobre todo dentro de un script.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba3 /e /i /y',
       validador: { t: 'ran', patron: r`^xcopy\s.*/y`, flags: 'i' },
     },

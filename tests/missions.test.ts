@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MISIONES_SIN_M01 } from '../src/content/missions';
+import { MISIONES, MISIONES_SIN_M01 } from '../src/content/missions';
 
 describe('contenido de misiones 2-12', () => {
   it('tiene las misiones 2 a 12 en orden, con ids únicos', () => {
@@ -13,6 +13,14 @@ describe('contenido de misiones 2-12', () => {
     for (const m of MISIONES_SIN_M01) {
       expect(m.tutorial.length, m.id).toBeGreaterThan(0);
       expect(m.retos.some((r) => r.jefe), m.id).toBe(true);
+    }
+  });
+
+  it('cada paso práctico del tutorial explica después qué ha visto el alumno', () => {
+    for (const m of MISIONES) {
+      for (const t of m.tutorial) {
+        if (!t.informativo) expect(t.explicacion?.trim(), t.id).toBeTruthy();
+      }
     }
   });
 

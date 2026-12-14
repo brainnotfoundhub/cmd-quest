@@ -21,6 +21,8 @@ export const m10: MissionDef = {
       id: 'm10-t1',
       texto:
         'Un script puede recibir datos al ejecutarlo: lo que escribes detrás de su nombre son sus **parámetros**. Así el mismo script sirve con datos distintos sin tener que cambiarlo. Dentro, `%1` es el primero. Crea `param.bat` con:\n```\n@echo off\necho Primer parametro: %1\n```\ny ejecútalo con `param Zion`.',
+      explicacion:
+        'El script escribió `Primer parametro: Zion`: antes de ejecutar cada línea, CMD cambió `%1` por lo que escribiste detrás de `param`. Si lo ejecutas con otra palabra, saldrá esa otra: el script es el mismo, el dato cambia.',
       comandoSugerido: 'notepad param.bat',
       solucion: { comandos: ["notepad param.bat", "param Zion"], ficheros: { "C:\\Fabrica\\param.bat": "@echo off\necho Primer parametro: %1\n" } },
       validador: { t: 'out', contiene: 'Primer parametro: Zion', ambito: 'cualquiera' },
@@ -29,6 +31,8 @@ export const m10: MissionDef = {
       id: 'm10-t2',
       texto:
         'Hay hasta nueve: `%1` … `%9`. Se separan por espacios (usa comillas si un parámetro lleva espacios). Añade a `param.bat` la línea `echo Segundo parametro: %2` y ejecuta `param uno dos`.',
+      explicacion:
+        '`uno` llegó a `%1` y `dos` a `%2`: el espacio separa un parámetro de otro. Si escribieras `param "uno dos"`, con comillas, los dos llegarían juntos en `%1`.',
       comandoSugerido: 'param uno dos',
       solucion: { comandos: ["notepad param.bat", "param uno dos"], ficheros: { "C:\\Fabrica\\param.bat": "@echo off\necho Primer parametro: %1\necho Segundo parametro: %2\n" } },
       validador: { t: 'out', contiene: 'Segundo parametro: dos', ambito: 'cualquiera' },
@@ -37,6 +41,8 @@ export const m10: MissionDef = {
       id: 'm10-t3',
       texto:
         'Una **variable** es una caja con nombre donde guardas un dato para usarlo después. `set nombre=valor` la llena y `%nombre%` usa lo que tiene dentro. Funciona también en la consola. Escribe `set jefe=Morfeo` y luego `echo El jefe es %jefe%`. Ojo: no pongas espacios alrededor del `=`.',
+      explicacion:
+        '`set jefe=Morfeo` no escribió nada: solo guardó `Morfeo` en la variable `jefe`. Después, en `echo El jefe es %jefe%`, CMD cambió `%jefe%` por su valor antes de ejecutar la orden. Así puedes guardar un dato una vez y usarlo muchas.',
       comandoSugerido: 'set jefe=Morfeo',
       solucion: { comandos: ["set jefe=Morfeo", "echo El jefe es %jefe%"] },
       validador: { t: 'out', contiene: 'El jefe es Morfeo', ambito: 'cualquiera' },
@@ -45,6 +51,8 @@ export const m10: MissionDef = {
       id: 'm10-t4',
       texto:
         '`set /p` sirve para que el script **pregunte** algo al usuario. `set /p variable=Texto` muestra `Texto` como pregunta y guarda en la variable lo que escriba el usuario. Lo que va tras el `=` es la pregunta, no un valor (incluidos los espacios). Prueba `set /p nombre=¿Cómo te llamas? `, responde, y luego `echo Hola, %nombre%`.',
+      explicacion:
+        'CMD mostró la pregunta y se quedó esperando. Lo que escribiste se guardó en `nombre`, y el `echo` lo usó en el saludo. Así un script puede pedir datos mientras funciona, en vez de recibirlos como parámetros.',
       comandoSugerido: 'set /p nombre=¿Cómo te llamas? ',
       solucion: { comandos: ["set /p nombre=¿Cómo te llamas? ", "echo Hola, %nombre%"], respuestas: ["Neo"] },
       validador: {
@@ -59,6 +67,8 @@ export const m10: MissionDef = {
       id: 'm10-t5',
       texto:
         '`%0` es el propio nombre del script, tal y como lo escribiste. Añade a `param.bat` la línea `echo Me llamo %0` y ejecuta `param`.',
+      explicacion:
+        'La última línea dice `Me llamo param`: `%0` es el nombre con el que llamaste al script. Las dos primeras salen vacías porque esta vez no pasaste parámetros: cuando falta uno, `%1` o `%2` se quedan en nada, sin dar error.',
       comandoSugerido: 'param',
       solucion: { comandos: ["notepad param.bat", "param"], ficheros: { "C:\\Fabrica\\param.bat": "@echo off\necho Primer parametro: %1\necho Segundo parametro: %2\necho Me llamo %0\n" } },
       validador: { t: 'out', regex: r`Me llamo \S*param`, ambito: 'ultimo' },

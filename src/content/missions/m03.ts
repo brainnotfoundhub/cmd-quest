@@ -23,12 +23,16 @@ export const m03: MissionDef = {
     {
       id: 'm03-t1',
       texto: '`md` (*make directory*) crea una carpeta nueva, como «Nueva carpeta» en el Explorador. Sirve para tener tus ficheros ordenados. Escribe `md Prueba` y compruébalo con `dir`.',
+      explicacion:
+        '`md` no escribe nada si todo va bien: la nueva carpeta solo se ve al hacer `dir`, donde aparece `Prueba` con `<DIR>`. Esto pasa con muchas órdenes de CMD: **si no hay mensaje, es que ha funcionado**. Los mensajes suelen ser de error.',
       comandoSugerido: 'md Prueba',
       validador: { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Prueba' }] },
     },
     {
       id: 'm03-t2',
       texto: '`md` puede crear varias carpetas una dentro de otra de golpe. Escribe `md a\\b\\c`: crea `a`, dentro `b` y dentro `c`.',
+      explicacion:
+        'Con una sola orden se han creado tres carpetas, una dentro de otra: `a`, `a\\b` y `a\\b\\c`. `md` crea todas las que falten en la ruta. Puedes comprobarlo con `dir a` y `dir a\\b`.',
       comandoSugerido: 'md a\\b\\c',
       validador: { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\a\\b\\c' }] },
     },
@@ -36,6 +40,8 @@ export const m03: MissionDef = {
       id: 'm03-t3',
       texto:
         '`rd` (*remove directory*) borra una carpeta **vacía**, para quitar las que ya no usas. Borra `Prueba` con `rd Prueba`. Después intenta `rd a`: verás `El directorio no está vacío.`, porque `a` tiene cosas dentro.',
+      explicacion:
+        '`rd Prueba` borró la carpeta sin decir nada porque estaba **vacía**. Con `rd a` salió `El directorio no está vacío.` y no se borró nada: es una protección para que no borres por error una carpeta con cosas dentro.',
       comandoSugerido: 'rd Prueba',
       solucion: { comandos: ["rd Prueba", "rd a"] },
       validador: {
@@ -50,6 +56,8 @@ export const m03: MissionDef = {
       id: 'm03-t4',
       texto:
         'Para borrar una carpeta **con todo lo que tiene dentro** usa `rd /s a`. CMD te pregunta `¿Está seguro (S/N)?`: responde `S`. Con `rd /s /q` no pregunta, así que úsalo con mucho cuidado: no hay papelera.',
+      explicacion:
+        'Esta vez `a` desapareció entera, con `b` y `c` dentro. Antes CMD preguntó `¿Está seguro (S/N)?`, porque `/s` borra **todo** lo que hay dentro y no pasa por la papelera. Lee siempre la ruta antes de contestar `S`.',
       comandoSugerido: 'rd /s a',
       solucion: { comandos: ["rd /s a"], respuestas: ["S"] },
       validador: { t: 'fs', asserts: [{ noExiste: 'C:\\Taller\\a' }] },
@@ -57,6 +65,8 @@ export const m03: MissionDef = {
     {
       id: 'm03-t5',
       texto: '`tree` dibuja el árbol de carpetas: ves de un vistazo qué carpeta está dentro de cuál, algo que `dir` no enseña. `tree /f` añade los ficheros. Prueba `tree C:\\Pruebas /f`.',
+      explicacion:
+        '`tree` dibuja las carpetas con líneas: lo que está más a la derecha está **dentro** de lo que tiene encima. Aquí `Clientes` contiene `Madrid` y `Sevilla`, y con `/f` ves también los ficheros, como `pedidos.txt` dentro de `Madrid`. Es la forma más rápida de entender cómo está organizada una carpeta.',
       comandoSugerido: 'tree C:\\Pruebas /f',
       validador: { t: 'ran', patron: r`^tree(\s.*)?\s/f(\s.*)?$`, flags: 'i' },
     },

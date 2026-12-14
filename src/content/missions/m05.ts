@@ -40,6 +40,8 @@ export const m05: MissionDef = {
     {
       id: 'm05-t1',
       texto: 'Los **comodines** sirven para trabajar con muchos ficheros a la vez sin escribir sus nombres uno a uno. El asterisco `*` significa "cualquier cosa" (cero o más caracteres). `dir *.txt` lista solo los ficheros que acaban en `.txt`. Pruébalo.',
+      explicacion:
+        'Solo han salido los 4 ficheros que acaban en `.txt`: `leeme.txt` y los tres `log`. Las fotos, los `.doc` y las carpetas no aparecen porque no encajan con el patrón `*.txt`. El resumen de abajo cuenta solo lo que se ha listado.',
       comandoSugerido: 'dir *.txt',
       validador: { t: 'ran', patron: r`^dir\s+\*\.txt$`, flags: 'i' },
     },
@@ -47,18 +49,24 @@ export const m05: MissionDef = {
       id: 'm05-t2',
       texto:
         'La interrogación `?` vale por **un solo carácter**. `dir foto?.jpg` muestra `foto1.jpg` y `foto2.jpg`, pero no `foto10.jpg` (ahí hay dos caracteres). Compruébalo.',
+      explicacion:
+        'Han salido `foto1.jpg` y `foto2.jpg`, pero **no** `foto10.jpg`: el `?` ocupa exactamente un carácter, y en `foto10` hay dos (`1` y `0`). Si quisieras las tres, usarías `foto*.jpg`.',
       comandoSugerido: 'dir foto?.jpg',
       validador: { t: 'ran', patron: r`^dir\s+foto\?\.jpg$`, flags: 'i' },
     },
     {
       id: 'm05-t3',
       texto: '`*.*` significa "todos los ficheros". Escribe `dir *.*`. Cuidado: con `del *.*` borrarías todo (por eso CMD pregunta antes).',
+      explicacion:
+        '`*.*` encaja con **todo**: ficheros de cualquier extensión y también las carpetas (`Archivo`, `Docs`, `Fotos`, `Logs`). Es lo mismo que escribir `dir` solo. Por eso es tan peligroso con `del`: no deja nada fuera.',
       comandoSugerido: 'dir *.*',
       validador: { t: 'ran', patron: r`^dir\s+\*\.\*$`, flags: 'i' },
     },
     {
       id: 'm05-t4',
       texto: 'Los comodines funcionan con `copy`, `move`, `del` y `ren`. Copia todas las fotos a la carpeta `Fotos`: `copy *.jpg Fotos`.',
+      explicacion:
+        'CMD lista cada fichero que copia (`foto1.jpg`, `foto10.jpg`, `foto2.jpg`) y al final dice cuántos: `3 archivo(s) copiado(s).` Con una sola orden has copiado los tres. Con cien fotos, la orden sería exactamente la misma.',
       comandoSugerido: 'copy *.jpg Fotos',
       validador: {
         t: 'fs',
@@ -72,6 +80,8 @@ export const m05: MissionDef = {
     {
       id: 'm05-t5',
       texto: 'Con `ren` puedes cambiar la extensión de muchos ficheros a la vez: `ren *.tmp *.old`. Hazlo y mira el resultado con `dir`.',
+      explicacion:
+        '`ren` no escribe nada, pero `dir` lo confirma: `a.tmp`, `b.tmp` y `cache.tmp` ahora acaban en `.old`. El `*` del nombre nuevo significa «deja el nombre como estaba»; solo cambia la extensión.',
       comandoSugerido: 'ren *.tmp *.old',
       validador: {
         t: 'fs',
