@@ -150,6 +150,15 @@ describe('ranking', () => {
     await assertSucceeds(getDoc(doc(como('ana'), 'leaderboard/ana')));
     await assertFails(getDoc(doc(como('luis'), 'leaderboard/ana')));
   });
+
+  it('el profesor elige cuántos puestos ven los alumnos (0 = todos, hasta 100)', async () => {
+    await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { rankingTop: 10 }));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { rankingTop: 0 }));
+    await assertFails(updateDoc(doc(como('prof'), 'config/global'), { rankingTop: -1 }));
+    await assertFails(updateDoc(doc(como('prof'), 'config/global'), { rankingTop: 101 }));
+    await assertFails(updateDoc(doc(como('prof'), 'config/global'), { rankingTop: '10' }));
+    await assertFails(updateDoc(doc(como('ana'), 'config/global'), { rankingTop: 50 }));
+  });
 });
 
 describe('la Prueba', () => {
