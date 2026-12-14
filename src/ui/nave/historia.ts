@@ -28,8 +28,8 @@ export interface Escena {
 export const HISTORIA: Record<number, Escena> = {
   1: {
     inicio: [
-      { quien: 'morfeo', texto: 'Bienvenido a la nave. Ahí fuera todo es Matrix; aquí dentro, la consola es tu arma.' },
-      { quien: 'tanque', texto: 'Soy Tanque, el operador. Yo te enseño a hablar con el sistema.' },
+      { quien: 'morfeo', texto: 'Despierta, Neo… Matrix te tiene. Sigue al conejo blanco: te llevará hasta la consola, tu arma aquí dentro.' },
+      { quien: 'tanque', texto: 'Soy Tanque, tu operador. Yo te enseño a hablar con el sistema.' },
     ],
     fin: [{ quien: 'morfeo', texto: 'Has despertado. Ahora aprende a moverte.' }],
   },

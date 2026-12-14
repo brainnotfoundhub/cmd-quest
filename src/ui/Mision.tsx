@@ -104,6 +104,8 @@ function Mision({ m }: { m: MissionDef }) {
   const [chuleta, setChuleta] = useState(false);
   /** El paso del tutorial se está contando en el bocadillo (si es false, ya está en el panel). */
   const [escuchando, setEscuchando] = useState(true);
+  /** Paso del tutorial recién hecho cuya explicación se está leyendo (en el panel, con la salida a la vista). */
+  const [explicando, setExplicando] = useState<number | null>(null);
   /** El Tutor ha terminado de escribir el texto del bocadillo. */
   const [dicho, setDicho] = useState(false);
   /** Escena de la tripulación (al empezar y al terminar la misión): líneas y la que se dice. */
@@ -123,10 +125,12 @@ function Mision({ m }: { m: MissionDef }) {
   /** Pasos del tutorial hechos en esta pasada (se guardan juntos al terminar el tutorial). */
   const pasosHechos = useRef<Record<string, PasoTutorialHecho>>({});
   const faseRef = useRef(fase);
+  const explicandoRef = useRef(explicando);
   const shellRef = useRef(shell);
   const vistaRef = useRef(vista);
   useLayoutEffect(() => {
     faseRef.current = fase;
+    explicandoRef.current = explicando;
     shellRef.current = shell;
     vistaRef.current = vista;
   });
@@ -146,6 +150,7 @@ function Mision({ m }: { m: MissionDef }) {
     setVista(VISTA_INICIAL);
     if (f.t === 'reto') seguimiento.current = new SeguimientoReto();
     if (f.t === 'tutorial') setEscuchando(true);
+    setExplicando(null);
     if (nuevoEscenario) setShell(crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
     setFase(f);
   };
@@ -160,6 +165,11 @@ function Mision({ m }: { m: MissionDef }) {
       const nuevos = pasosHechos.current;
       // Cuenta la primera vez que se hace el tutorial (repetirlo no cambia las estadísticas).
       actualizarMision((p) => ({ ...p, tutorialHecho: true, pasos: { ...nuevos, ...p.pasos } }));
+    }
+    if (m.tutorial[paso]?.explicacion) {
+      // Primero, qué ha pasado (la salida sigue a la vista en la consola); luego, el paso siguiente.
+      setExplicando(paso);
+      return;
     }
     irA({ t: 'tutorial', paso: siguiente }, false);
   };
@@ -194,6 +204,7 @@ function Mision({ m }: { m: MissionDef }) {
     );
 
     if (f.t === 'tutorial') {
+      if (explicandoRef.current !== null) return;
       const paso = m.tutorial[f.paso];
       if (!paso?.validador) return setVista((v) => ({ ...v, error }));
       const r = await validar(paso.validador, { eventos: eventos.current, vfs: s.vfs });
@@ -317,7 +328,7 @@ function Mision({ m }: { m: MissionDef }) {
         <section className="mision__terminal" aria-label="Terminal">
           <Terminal
             shell={shell}
-            bloqueado={bocadillo !== null || linea !== null}
+            bloqueado={bocadillo !== null || linea !== null || explicando !== null}
             alEjecutar={alEjecutar}
             alSalir={() => {
               if (exitEnsenado.current) {
@@ -362,7 +373,7 @@ function Mision({ m }: { m: MissionDef }) {
           )}
         </section>
         <aside
-          key={fase.t === 'tutorial' && !escuchando ? `practica-${fase.paso}` : 'panel'}
+          key={fase.t === 'tutorial' && explicando !== null ? `explica-${fase.paso}` : fase.t === 'tutorial' && !escuchando ? `practica-${fase.paso}` : 'panel'}
           className={`tutor${fase.t === 'tutorial' && !escuchando ? ' tutor--llega' : ''}`}
           aria-label={`Panel de ${TUTOR_NAME}`}
           aria-live="polite"
@@ -381,7 +392,9 @@ function Mision({ m }: { m: MissionDef }) {
               paso={fase.paso}
               vista={vista}
               escuchando={escuchando}
+              explicando={explicando}
               alEscuchar={() => setEscuchando(true)}
+              alContinuar={() => irA({ t: 'tutorial', paso: fase.paso + 1 }, false)}
               alRetos={() => irA({ t: 'reto', i: primerPendiente(m, pm) ?? 0 }, true)}
             />
           )}
@@ -480,16 +493,41 @@ function PanelTutorial({
   paso,
   vista,
   escuchando,
+  explicando,
   alEscuchar,
+  alContinuar,
   alRetos,
 }: {
   m: MissionDef;
   paso: number;
   vista: Vista;
   escuchando: boolean;
+  explicando: number | null;
   alEscuchar: () => void;
+  alContinuar: () => void;
   alRetos: () => void;
 }) {
+  const hecho = explicando !== null ? m.tutorial[explicando] : undefined;
+  if (hecho?.explicacion) {
+    return (
+      <div className="tutor__bloque">
+        <p className="tutor__etiqueta">
+          Tutorial · paso {paso + 1} de {m.tutorial.length} · ✓ hecho
+        </p>
+        <div className="tutor__quien">
+          <Avatar variante={AVATAR_TUTOR} hablando={false} ancho={48} />
+          <strong>{TUTOR_NAME}</strong>
+        </div>
+        <h2>Qué has visto</h2>
+        <Texto md={hecho.explicacion} />
+        <p>
+          <button type="button" className="boton" onClick={alContinuar} autoFocus>
+            {paso + 1 < m.tutorial.length ? 'Siguiente paso ▸' : 'Terminar el tutorial ▸'}
+          </button>
+        </p>
+      </div>
+    );
+  }
   if (paso >= m.tutorial.length) {
     return (
       <div className="tutor__bloque">

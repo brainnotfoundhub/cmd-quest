@@ -19,7 +19,14 @@ export const m01: MissionDef = {
       titulo: 'Qué es la consola',
       informativo: true,
       texto:
-        'Esto es una **consola** de Windows (CMD): escribes una orden, pulsas Enter y Windows responde. En un PC de verdad se abre con `Win+R`, escribiendo `cmd` y pulsando Enter, o buscando "cmd" en el menú Inicio. Ojo: en Windows 11 el Terminal puede abrir PowerShell; si es así, escribe `cmd` para pasar a CMD.\n\nLa línea `C:\\Users\\Alumno>` es el **prompt**: te dice en qué carpeta estás y que Windows espera una orden.',
+        'Esto es una **consola** de Windows (CMD): escribes una orden, pulsas Enter y Windows responde. En un PC de verdad se abre con `Win+R`, escribiendo `cmd` y pulsando Enter, o buscando "cmd" en el menú Inicio. Ojo: en Windows 11 el Terminal puede abrir PowerShell; si es así, escribe `cmd` para pasar a CMD.',
+    },
+    {
+      id: 'm01-t0p',
+      titulo: 'El prompt',
+      informativo: true,
+      texto:
+        'Fíjate en la línea `C:\\Users\\Alumno>` de la consola. Se llama **prompt** y te da dos informaciones.\n\n**Dónde estás.** Se lee de izquierda a derecha:\n`C:` es la **unidad** (el disco) en la que trabajas.\n`\\Users` es una carpeta de esa unidad, y `\\Alumno` otra carpeta que está dentro de `Users`: tu carpeta personal.\nA esa carpeta, `C:\\Users\\Alumno`, se le llama **carpeta actual**. Las órdenes que escribas trabajarán ahí, salvo que les indiques otra ruta. Cuando cambies de carpeta (en la misión 2), el prompt cambiará con ella.\n\n**Cuándo escribir.** El signo `>` marca el final del prompt: lo que escribas aparece justo detrás. Mientras una orden trabaja, el prompt no sale; cuando vuelve a aparecer, Windows ha terminado y **espera tu siguiente orden**.',
     },
     {
       id: 'm01-t0a',
@@ -30,51 +37,74 @@ export const m01: MissionDef = {
     },
     {
       id: 'm01-t1',
+      titulo: 'help',
       texto:
-        '`help` es tu chuleta: lista las órdenes que hay y dice en una frase qué hace cada una. Úsala cuando no recuerdes cómo se llama una orden. Escribe `help`. Y si sabes el nombre pero no cómo se usa, pide su ayuda: `help cls` o `cls /?` (todas las órdenes explican sus opciones con `/?`).',
+        '`help` es tu chuleta: lista las órdenes que hay y dice en una frase qué hace cada una. Úsala cuando no recuerdes cómo se llama una orden. Escribe `help` y pulsa Enter.',
+      explicacion:
+        'Lo que ves es una lista: a la izquierda, el **nombre** de cada orden (`CD`, `COPY`, `DIR`…) y a la derecha, en una frase, **para qué sirve**. Es tan larga que el principio se ha ido hacia arriba; puedes subir con la rueda del ratón para verlo. No hace falta aprendérsela: vuelve a ella siempre que no recuerdes cómo se llama una orden.',
       comandoSugerido: 'help',
-      solucion: { comandos: ["help", "help cls"] },
-      validador: {
-        t: 'seq',
-        items: [
-          { t: 'ran', patron: r`^help$`, flags: 'i' },
-          { t: 'ran', patron: r`^(help\s+cls|cls\s*/\?)$`, flags: 'i' },
-        ],
-      },
+      validador: { t: 'ran', patron: r`^help$`, flags: 'i' },
+    },
+    {
+      id: 'm01-t1b',
+      titulo: 'cls /?',
+      texto:
+        'Si ya sabes el nombre de una orden pero no cómo se usa, pide **su** ayuda. Hay dos formas que dan lo mismo: `help cls` o `cls /?`. El `/?` funciona con todas las órdenes: es la forma de preguntarle a cada una qué opciones tiene. Escribe `cls /?`.',
+      explicacion:
+        'Esta es la ayuda de una sola orden: primero dice **qué hace** (`cls` borra la pantalla) y después **cómo se escribe**. Aquí es solo `CLS`, porque no tiene opciones; en órdenes como `dir` o `copy` la ayuda es más larga y explica cada opción `/` una por una. `help cls` habría mostrado exactamente lo mismo.',
+      comandoSugerido: 'cls /?',
+      solucion: { comandos: ['cls /?'] },
+      validador: { t: 'ran', patron: r`^(help\s+cls|cls\s*/\?)$`, flags: 'i' },
     },
     {
       id: 'm01-t2',
-      texto: 'La pantalla se llena enseguida. `cls` la **borra** (solo lo que se ve, no tus ficheros): úsalo cuando haya tanto texto que no encuentres lo importante. Escribe `cls`. Después escribe `ver`, que dice qué versión de Windows tiene el equipo; es lo primero que te pregunta un técnico cuando algo falla.',
+      titulo: 'cls',
+      texto:
+        'La pantalla se llena enseguida. `cls` la **borra** (solo lo que se ve, no tus ficheros): úsalo cuando haya tanto texto que no encuentres lo importante. Escribe `cls`.',
+      explicacion:
+        'La consola ha quedado limpia y solo queda el prompt, arriba del todo. No se ha borrado nada de tu equipo: ni ficheros ni carpetas, solo el texto que había en pantalla. Por eso `cls` no tiene ningún riesgo y puedes usarlo siempre que quieras.',
       comandoSugerido: 'cls',
-      solucion: { comandos: ["cls", "ver"] },
-      validador: {
-        t: 'seq',
-        items: [
-          { t: 'ran', patron: r`^cls$`, flags: 'i' },
-          { t: 'ran', patron: r`^ver$`, flags: 'i' },
-        ],
-      },
+      validador: { t: 'ran', patron: r`^cls$`, flags: 'i' },
+    },
+    {
+      id: 'm01-t2b',
+      titulo: 'ver',
+      texto:
+        'Ahora escribe `ver`, que dice qué **versión de Windows** tiene el equipo. Es lo primero que te pregunta un técnico cuando algo falla, porque algunas órdenes cambian de una versión a otra.',
+      explicacion:
+        '`Microsoft Windows` es el sistema y el número entre corchetes es la **versión exacta**. El número que va después de `10.0.` (la «compilación») es el que distingue un Windows 10 de un Windows 11: a partir de `22000` es Windows 11. Fíjate en que `ver` solo informa: no cambia nada.',
+      comandoSugerido: 'ver',
+      validador: { t: 'ran', patron: r`^ver$`, flags: 'i' },
     },
     {
       id: 'm01-t3',
+      titulo: 'date /t',
       texto:
-        '`date /t` muestra la fecha y `time /t` la hora del equipo. Sirven, por ejemplo, para comprobar si el reloj del PC va bien o para apuntar cuándo hiciste algo. Escribe las dos. Si escribes `date` sin `/t`, Windows te pide una fecha nueva para **cambiarla**, y eso solo lo puede hacer un administrador: pulsa Enter sin escribir nada para salir.',
+        '`date /t` muestra la **fecha** del equipo. Sirve, por ejemplo, para comprobar si el reloj del PC va bien o para apuntar cuándo hiciste algo. Escribe `date /t`. Ojo: si escribes `date` sin `/t`, Windows te pide una fecha nueva para **cambiarla**, y eso solo lo puede hacer un administrador. Si te pasa, pulsa Enter sin escribir nada para salir.',
+      explicacion:
+        'Sale la fecha en formato **día/mes/año**, el de España. La opción `/t` le dice a `date` que solo la **muestre**: es justo lo que vimos en el esquema de una orden, una opción que cambia cómo trabaja el comando.',
       comandoSugerido: 'date /t',
-      solucion: { comandos: ["date /t", "time /t"] },
-      validador: {
-        t: 'all',
-        items: [
-          { t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
-          { t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
-        ],
-      },
+      validador: { t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
+    },
+    {
+      id: 'm01-t3b',
+      titulo: 'time /t',
+      texto:
+        '`time` funciona igual que `date`, pero con la **hora**. Escribe `time /t`. Igual que antes, `time` sin `/t` intentaría cambiar la hora.',
+      explicacion:
+        'Sale la hora en formato **horas:minutos**, sin segundos. De nuevo, `/t` hace que solo se muestre. Ya conoces dos órdenes que cambian por completo según lleven una opción o no: recuérdalo para los retos.',
+      comandoSugerido: 'time /t',
+      validador: { t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
     },
     {
       id: 'm01-t4',
+      titulo: 'prompt',
       texto:
         'El **prompt** es el texto que sale antes de lo que escribes, y la orden `prompt` lo cambia: por ejemplo, para que sea más corto cuando la ruta es muy larga. `$G` es el signo `>` y `$P` la carpeta actual. Escribe `prompt Neo$G` y mira cómo cambia. Después déjalo como estaba con `prompt $P$G` (o `prompt` solo).',
+      explicacion:
+        'Con `Neo$G` el prompt ya no decía en qué carpeta estabas, solo `Neo>`. Con `$P$G` vuelve a mostrar la carpeta (`$P`) seguida de `>` (`$G`), que es lo normal. El cambio solo dura hasta que cierras la consola: la próxima vez que abras CMD el prompt volverá a ser el de siempre.',
       comandoSugerido: 'prompt Neo$G',
-      solucion: { comandos: ["prompt Neo$G", "prompt $P$G"] },
+      solucion: { comandos: ['prompt Neo$G', 'prompt $P$G'] },
       validador: {
         t: 'seq',
         items: [
@@ -85,8 +115,11 @@ export const m01: MissionDef = {
     },
     {
       id: 'm01-t5',
+      titulo: 'exit',
       texto:
         'Por último, `exit` **cierra la consola**. En Windows se cierra la ventana de CMD; aquí, `exit` cierra la misión (o el Laboratorio) y te devuelve al mapa, con tu avance guardado. Escríbelo ahora para practicar: esta vez **no sales**, porque aún te quedan los retos. A partir de aquí, sí te sacará.',
+      explicacion:
+        'En un PC de verdad, la ventana de CMD se habría cerrado. Es la forma limpia de terminar: en vez de pulsar la X, se lo pides a la consola. Ya sabes pedir ayuda, limpiar la pantalla, ver la versión, la fecha y la hora, y cambiar el prompt. Ahora, los retos.',
       comandoSugerido: 'exit',
       solucion: { comandos: ['exit'] },
       validador: { t: 'ran', patron: r`^exit$`, flags: 'i' },
