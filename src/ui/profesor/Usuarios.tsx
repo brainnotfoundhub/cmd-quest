@@ -2,7 +2,7 @@
 // migración de progreso de una cuenta a otra.
 
 import { type ChangeEvent, type FormEvent, useState } from 'react';
-import { PATRON_USUARIO, type Rol, aliasPorDefecto } from '../../firebase/modelo';
+import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto } from '../../firebase/modelo';
 import type { ServicioFirebase } from '../../firebase/servicio';
 import { type FilaCsv, PLANTILLA, aCsv, leerCsv } from '../../profesor/csv';
 import type { DatosPanel, Fila } from '../Profesor';
@@ -126,8 +126,11 @@ function AltaIndividual({
         <label>
           Rol
           <select className="campo" {...campo('rol')}>
-            <option value="alumno">alumno</option>
-            <option value="profesor">profesor</option>
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
           </select>
         </label>
         {error && (
@@ -209,7 +212,7 @@ function AltaCsv({
     <section className="profesor__seccion" aria-labelledby="t-csv">
       <h2 id="t-csv">Alta por CSV</h2>
       <p>
-        Columnas: <code>usuario;nombre;apellidos;alias;contrasena;rol</code>. El alias y el rol son opcionales (rol por defecto: alumno).
+        Columnas: <code>usuario;nombre;apellidos;alias;contrasena;rol</code>. El alias y el rol son opcionales (rol: alumno, tester o profesor; por defecto, alumno). Un tester juega como un alumno, pero no sale en el ranking ni cuenta en las medias.
         Separador <code>;</code> o <code>,</code>.{' '}
         <button type="button" className="profesor__enlace" onClick={() => descargar('plantilla_usuarios.csv', '﻿' + PLANTILLA)}>
           Descargar la plantilla
@@ -362,8 +365,11 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
                           cambiar(u, { rol }, servicio.cambiarRol(u.uid, rol));
                         }}
                       >
-                        <option value="alumno">alumno</option>
-                        <option value="profesor">profesor</option>
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
                       </select>
                     )}
                   </td>

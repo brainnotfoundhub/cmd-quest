@@ -260,8 +260,12 @@ export class ServicioFirebase {
     });
   }
 
-  cambiarRol(uid: string, rol: Rol): Promise<void> {
-    return updateDoc(doc(this.db, 'users', uid), { rol });
+  /** Solo los alumnos tienen fila en el ranking: con otro rol, la suya se borra (vuelve con su siguiente avance si vuelve a ser alumno). */
+  async cambiarRol(uid: string, rol: Rol): Promise<void> {
+    const lote = writeBatch(this.db);
+    lote.update(doc(this.db, 'users', uid), { rol });
+    if (rol !== 'alumno') lote.delete(doc(this.db, 'leaderboard', uid));
+    await lote.commit();
   }
 
   /**

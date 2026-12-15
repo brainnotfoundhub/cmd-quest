@@ -4,7 +4,9 @@
 import { EMAIL_DOMAIN } from '../config';
 import type { Progreso, ProgresoMision, PruebaEnCurso } from '../game/progreso';
 
-export type Rol = 'alumno' | 'profesor';
+/** `tester`: juega igual que un alumno, pero no sale en el ranking ni cuenta en las medias. */
+export type Rol = 'alumno' | 'profesor' | 'tester';
+export const ROLES: readonly Rol[] = ['alumno', 'tester', 'profesor'];
 
 export interface UsuarioDoc {
   usuario: string;
