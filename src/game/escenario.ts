@@ -2,7 +2,7 @@
 // de `baseFs` + `tutorialFs`. Nada depende de lo que se hizo antes.
 
 import type { ChallengeDef, MissionDef } from '../content/missions/types';
-import { Shell, Vfs, politicaDeMision, rutaAbsoluta } from '../engine';
+import { LETRAS, Shell, Vfs, deserializarVfs, formatearRuta, politicaDeMision, rutaAbsoluta, serializarVfs } from '../engine';
 
 /** `esperar`: los tests pasan una espera instantánea (`ping`, `systeminfo`). */
 export function crearEscenario(m: MissionDef, reto: ChallengeDef | null, esperar?: (ms: number) => Promise<void>): Shell {
@@ -15,4 +15,44 @@ export function crearEscenario(m: MissionDef, reto: ChallengeDef | null, esperar
   const shell = new Shell({ vfs, cwdInicial: cwd, politica: politicaDeMision(m.numero), esperar });
   if (reto?.promptInicial) shell.formatoPrompt = reto.promptInicial;
   return shell;
+}
+
+/**
+ * Foto del estado de un shell (ficheros, carpetas actuales, variables, prompt, eco, ERRORLEVEL y
+ * procesos) para volver a él más tarde: al retroceder un paso del tutorial se recupera el escenario
+ * tal y como estaba al empezar ese paso. Cada llamada a la función devuelta crea un shell nuevo.
+ */
+export function instantanea(shell: Shell, esperar?: (ms: number) => Promise<void>): () => Shell {
+  const vfs = serializarVfs(shell.vfs);
+  const cwds = LETRAS.map((l) => [l, shell.cwd(l)] as const);
+  const unidad = shell.unidadActual;
+  const variables = shell.entorno.lista().map((v) => ({ ...v }));
+  const { eco, formatoPrompt, nivelError, politica } = shell;
+  const procesos = structuredClone(shell.maquina.procesos);
+  const apagado = shell.maquina.apagado ? { ...shell.maquina.apagado } : null;
+  const cwdInicial = formatearRuta(shell.rutaActual());
+  return () => {
+    const nuevo = new Shell({ vfs: deserializarVfs(vfs, { reloj: shell.reloj }), cwdInicial, politica, esperar });
+    for (const [l, partes] of cwds) nuevo.ponerCwd(l, partes);
+    nuevo.unidadActual = unidad;
+    for (const v of variables) nuevo.entorno.poner(v.nombre, v.valor);
+    nuevo.eco = eco;
+    nuevo.formatoPrompt = formatoPrompt;
+    nuevo.nivelError = nivelError;
+    nuevo.maquina.procesos = structuredClone(procesos);
+    nuevo.maquina.apagado = apagado ? { ...apagado } : null;
+    // El historial (flechas ↑ ↓) se conserva: las órdenes ya tecleadas siguen a mano.
+    for (const linea of shell.historial.todas()) nuevo.historial.agregar(linea);
+    return nuevo;
+  };
+}
+
+/**
+ * A qué paso del tutorial lleva «volver atrás», o `null` si no hay (primer paso). Practicando o
+ * escuchando el paso k, al k-1; leyendo «Qué has visto» del paso k (ya hecho), a repetir el k;
+ * con el tutorial completado, al último.
+ */
+export function pasoAnterior(paso: number, explicando: number | null): number | null {
+  if (explicando !== null) return explicando;
+  return paso > 0 ? paso - 1 : null;
 }

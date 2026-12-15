@@ -9,7 +9,7 @@ import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
 import { type CodigoError, type Shell, formatearRuta, rutaAbsoluta } from '../engine';
-import { crearEscenario } from '../game/escenario';
+import { crearEscenario, instantanea, pasoAnterior } from '../game/escenario';
 import { misionAccesible } from '../game/acceso';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
 import { type PasoTutorialHecho, type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
@@ -124,6 +124,8 @@ function Mision({ m }: { m: MissionDef }) {
   const fallosPaso = useRef(0);
   /** Pasos del tutorial hechos en esta pasada (se guardan juntos al terminar el tutorial). */
   const pasosHechos = useRef<Record<string, PasoTutorialHecho>>({});
+  /** Escenario al empezar cada paso del tutorial (para volver a un paso anterior o reiniciar el actual). */
+  const inicioPasos = useRef<(() => Shell)[]>([]);
   const faseRef = useRef(fase);
   const explicandoRef = useRef(explicando);
   const shellRef = useRef(shell);
@@ -142,24 +144,46 @@ function Mision({ m }: { m: MissionDef }) {
   const guardar = datos.actualizarMision;
   const actualizarMision = useCallback((cambio: (p: ProgresoMision) => ProgresoMision) => guardar(m.id, cambio), [guardar, m.id]);
 
-  const irA = (f: Fase, nuevoEscenario: boolean) => {
+  /** `escenario`: `true` crea uno nuevo, `false` sigue con el de ahora, o el shell con el que seguir. */
+  const irA = (f: Fase, escenario: boolean | Shell) => {
     crono.current = new Cronometro(Date.now());
     fallosPaso.current = 0;
-    if (f.t === 'tutorial' && f.paso === 0) pasosHechos.current = {};
+    if (f.t === 'tutorial' && f.paso === 0 && escenario === true) {
+      pasosHechos.current = {};
+      inicioPasos.current = [];
+    }
     eventos.current = [];
     setVista(VISTA_INICIAL);
     if (f.t === 'reto') seguimiento.current = new SeguimientoReto();
     if (f.t === 'tutorial') setEscuchando(true);
     setExplicando(null);
-    if (nuevoEscenario) setShell(crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
+    const nuevo = escenario === true ? crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null) : escenario === false ? null : escenario;
+    if (nuevo) setShell(nuevo);
+    if (f.t === 'tutorial' && f.paso < m.tutorial.length) {
+      inicioPasos.current[f.paso] = instantanea(nuevo ?? shellRef.current);
+    }
     setFase(f);
+  };
+
+  /**
+   * Volver al paso anterior del tutorial (los retos no tienen vuelta atrás): el escenario vuelve a como
+   * estaba al empezar ese paso y hay que hacerlo otra vez. Ver `pasoAnterior`.
+   */
+  const volverAtras = () => {
+    const f = faseRef.current;
+    if (f.t !== 'tutorial') return;
+    const destino = pasoAnterior(f.paso, explicandoRef.current);
+    const restaurar = destino === null ? undefined : inicioPasos.current[destino];
+    if (destino === null || !restaurar) return;
+    irA({ t: 'tutorial', paso: destino }, restaurar());
   };
 
   /** Paso del tutorial terminado: se anota y, si era el último, se guarda todo de una vez. */
   const completarPaso = (paso: number) => {
     const id = m.tutorial[paso]?.id;
     crono.current.marcar(Date.now());
-    if (id) pasosHechos.current[id] = { fallos: fallosPaso.current, ms: crono.current.ms };
+    // Cuenta la primera vez que se hace el paso (rehacerlo tras volver atrás no cambia las estadísticas).
+    if (id && !pasosHechos.current[id]) pasosHechos.current[id] = { fallos: fallosPaso.current, ms: crono.current.ms };
     const siguiente = paso + 1;
     if (siguiente >= m.tutorial.length) {
       const nuevos = pasosHechos.current;
@@ -178,7 +202,9 @@ function Mision({ m }: { m: MissionDef }) {
     const f = faseRef.current;
     eventos.current = [];
     setVista((v) => ({ ...VISTA_INICIAL, fallos: v.fallos, pistasAbiertas: v.pistasAbiertas, pista1: v.pista1, pista2: v.pista2, profesor: v.profesor }));
-    setShell(crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
+    // En el tutorial, el escenario vuelve a como estaba al empezar el paso (los anteriores siguen hechos).
+    const inicio = f.t === 'tutorial' ? inicioPasos.current[f.paso] : undefined;
+    setShell(inicio ? inicio() : crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null));
   };
 
   // Tras cada orden: anotar, validar y contar fallos (GDD 6.3 y 10.2).
@@ -394,6 +420,7 @@ function Mision({ m }: { m: MissionDef }) {
               escuchando={escuchando}
               explicando={explicando}
               alEscuchar={() => setEscuchando(true)}
+              alVolver={pasoAnterior(fase.paso, explicando) !== null ? volverAtras : undefined}
               alContinuar={() => irA({ t: 'tutorial', paso: fase.paso + 1 }, false)}
               alRetos={() => irA({ t: 'reto', i: primerPendiente(m, pm) ?? 0 }, true)}
             />
@@ -495,6 +522,7 @@ function PanelTutorial({
   escuchando,
   explicando,
   alEscuchar,
+  alVolver,
   alContinuar,
   alRetos,
 }: {
@@ -504,6 +532,8 @@ function PanelTutorial({
   escuchando: boolean;
   explicando: number | null;
   alEscuchar: () => void;
+  /** Volver al paso anterior (no está en el primer paso). */
+  alVolver?: () => void;
   alContinuar: () => void;
   alRetos: () => void;
 }) {
@@ -520,10 +550,15 @@ function PanelTutorial({
         </div>
         <h2>Qué has visto</h2>
         <Texto md={hecho.explicacion} />
-        <p>
+        <p className="tutor__acciones">
           <button type="button" className="boton" onClick={alContinuar} autoFocus>
             {paso + 1 < m.tutorial.length ? 'Siguiente paso ▸' : 'Terminar el tutorial ▸'}
           </button>
+          {alVolver && (
+            <button type="button" className="boton boton--secundario" onClick={alVolver}>
+              ◂ Repetir este paso
+            </button>
+          )}
         </p>
       </div>
     );
@@ -534,9 +569,16 @@ function PanelTutorial({
         <p className="tutor__etiqueta">Tutorial</p>
         <h2>¡Tutorial completado!</h2>
         <p>Ahora te toca a ti. En los retos no te digo la orden exacta; si te atascas, aparecerán pistas.</p>
-        <button type="button" className="boton" onClick={alRetos} autoFocus>
-          Empezar los retos
-        </button>
+        <p className="tutor__acciones">
+          <button type="button" className="boton" onClick={alRetos} autoFocus>
+            Empezar los retos
+          </button>
+          {alVolver && (
+            <button type="button" className="boton boton--secundario" onClick={alVolver}>
+              ◂ Paso anterior
+            </button>
+          )}
+        </p>
       </div>
     );
   }
@@ -557,6 +599,13 @@ function PanelTutorial({
             </li>
           ))}
         </ol>
+        {alVolver && (
+          <p>
+            <button type="button" className="boton boton--secundario" onClick={alVolver}>
+              ◂ Paso anterior
+            </button>
+          </p>
+        )}
       </div>
     );
   }
@@ -577,10 +626,15 @@ function PanelTutorial({
       )}
       <Objetivos objetivos={vista.objetivos} />
       <ExplicacionError error={vista.error} mision={m.numero} />
-      <p>
+      <p className="tutor__acciones">
         <button type="button" className="boton boton--secundario" onClick={alEscuchar}>
           Volver a escuchar
         </button>
+        {alVolver && (
+          <button type="button" className="boton boton--secundario" onClick={alVolver}>
+            ◂ Paso anterior
+          </button>
+        )}
       </p>
     </div>
   );
