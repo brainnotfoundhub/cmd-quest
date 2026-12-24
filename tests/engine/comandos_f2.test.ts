@@ -121,6 +121,14 @@ describe('ficheros', () => {
     expect((await ejecutar(shell, 'attrib C:\\no\\x.txt')).salida.stderr).toBe('No se encuentra la ruta de acceso: C:\\no\\x.txt\n');
   });
 
+  it('xcopy con comodín y /s filtra también en las subcarpetas y conserva el árbol', async () => {
+    const { shell, vfs } = crearShell({ semilla: { C: { p: { 'a.txt': '1', 'b.bat': '2', s: { 'c.txt': '3', 'd.bat': '4' }, v: { 'e.bat': '5' } } }, E: {} }, cwd: 'C:\\' });
+    const { salida } = await ejecutar(shell, 'xcopy C:\\p\\*.txt E:\\t /s /i');
+    expect(salida.texto).toBe('C:\\p\\a.txt\nC:\\p\\s\\c.txt\n2 archivo(s) copiado(s)\n');
+    expect(vfs.buscar(rutaAbsoluta('E:\\t\\s\\c.txt'))?.tipo).toBe('fichero');
+    for (const n of ['b.bat', 's\\d.bat', 'v']) expect(vfs.buscar(rutaAbsoluta(`E:\\t\\${n}`)) ?? null, n).toBeNull();
+  });
+
   it('xcopy no copia ocultos ni de sistema', async () => {
     const { shell, vfs } = crearShell({
       semilla: { C: { p: { 'a.txt': 'a', 'o.txt': { contenido: 'o', attrs: 'h' } } }, E: {} },

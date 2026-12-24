@@ -132,11 +132,6 @@
   background: rgb(224 108 108 / 0.08);
 }
 
-.profesor__tabla--estrecha {
-  max-width: 36rem;
-  margin-top: 1rem;
-}
-
 .profesor__tabla--detalle {
   font-size: 0.85rem;
   background: var(--bg);

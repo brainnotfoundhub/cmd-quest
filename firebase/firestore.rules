@@ -48,11 +48,14 @@ service cloud.firestore {
     }
 
     function configValida(d) {
-      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo', 'rankingTop'])
+      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo', 'rankingTop', 'extrasDesactivados'])
         && d.desbloqueadoHasta is int && d.desbloqueadoHasta >= 0 && d.desbloqueadoHasta <= 14
         && d.rankingActivo is bool
         // Puestos del ranking que ven los alumnos (0 = todos). Opcional: las bases ya creadas no lo tienen.
-        && (!('rankingTop' in d) || (d.rankingTop is int && d.rankingTop >= 0 && d.rankingTop <= 100));
+        && (!('rankingTop' in d) || (d.rankingTop is int && d.rankingTop >= 0 && d.rankingTop <= 100))
+        // Misiones con el reto extra desactivado. Opcional, como rankingTop.
+        && (!('extrasDesactivados' in d) || (d.extrasDesactivados is list && d.extrasDesactivados.size() <= 13
+            && d.extrasDesactivados.hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])));
     }
 
     match /config/global {

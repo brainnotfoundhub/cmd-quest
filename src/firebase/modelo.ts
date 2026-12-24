@@ -23,6 +23,8 @@ export interface ConfigGlobal {
   rankingActivo: boolean;
   /** Cuántos puestos del ranking ven los alumnos; 0 = todos. Los profesores lo ven entero. */
   rankingTop: number;
+  /** Misiones cuyo reto extra no ven los alumnos. Vacío: todos activos. */
+  extrasDesactivados: number[];
 }
 
 /** Puestos del ranking que ven los alumnos si el profesor no lo cambia. */
@@ -30,7 +32,7 @@ export const RANKING_TOP_INICIAL = 10;
 /** Opciones del panel del profesor (0 = todos). Las reglas aceptan de 0 a 100. */
 export const OPCIONES_RANKING_TOP = [3, 5, 10, 15, 20, 30, 0] as const;
 
-export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false, rankingTop: RANKING_TOP_INICIAL };
+export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false, rankingTop: RANKING_TOP_INICIAL, extrasDesactivados: [] };
 
 interface RetoDoc {
   xp: number;

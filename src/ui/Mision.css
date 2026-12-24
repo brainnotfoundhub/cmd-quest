@@ -362,3 +362,13 @@
 .tutor__etiqueta {
   font-family: var(--fuente-hud);
 }
+
+.extra__aviso {
+  margin: 1rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(111 211 255 / 0.55);
+}
+
+.extra__aviso p {
+  margin-top: 0;
+}

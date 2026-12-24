@@ -12,7 +12,7 @@ const p: Progreso = {
 
 describe('cifras del panel', () => {
   it('por alumno', () => {
-    expect(cifrasAlumno(p)).toEqual({ xp: 25, rango: 'Despierto', completadas: 2, estrellas: 5, errores: 3, pistas: 1 });
+    expect(cifrasAlumno(p)).toEqual({ xp: 25, rango: 'Despierto', completadas: 2, estrellas: 5, extras: 0, errores: 3, pistas: 1 });
     expect(cifrasAlumno(undefined).rango).toBe('Novato');
   });
 

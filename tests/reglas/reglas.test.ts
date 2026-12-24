@@ -174,6 +174,21 @@ describe('ranking', () => {
   });
 });
 
+describe('retos extra', () => {
+  beforeEach(sembrar);
+
+  it('solo el profesor los activa o desactiva, y solo de las misiones 1 a 13', async () => {
+    const ref = (uid: string) => doc(como(uid), 'config/global');
+    await assertSucceeds(updateDoc(ref('prof'), { extrasDesactivados: [3, 13] }));
+    await assertSucceeds(updateDoc(ref('prof'), { extrasDesactivados: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] }));
+    await assertSucceeds(updateDoc(ref('prof'), { extrasDesactivados: [] }));
+    await assertFails(updateDoc(ref('prof'), { extrasDesactivados: [14] }));
+    await assertFails(updateDoc(ref('prof'), { extrasDesactivados: ['3'] }));
+    await assertFails(updateDoc(ref('prof'), { extrasDesactivados: 3 }));
+    await assertFails(updateDoc(ref('ana'), { extrasDesactivados: [] }));
+  });
+});
+
 describe('la Prueba', () => {
   beforeEach(sembrar);
   const intento = {

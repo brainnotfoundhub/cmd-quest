@@ -292,6 +292,7 @@
 
 .nave__monitor .crt {
   aspect-ratio: 4 / 3;
+  container-type: inline-size;
 }
 
 .crt__rotulo {
@@ -358,6 +359,38 @@
   border: 0;
   cursor: pointer;
   white-space: nowrap;
+}
+
+/* Reto extra: estrella al lado de la misión, con su propio botón. */
+.punto {
+  display: flex;
+  align-items: center;
+}
+
+.punto .punto__extra {
+  flex: none;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: 0.15rem;
+  padding: 0;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--extra);
+  background: rgb(1 10 3 / 0.85);
+  border: 1px solid rgb(111 211 255 / 0.55);
+  transition: box-shadow var(--transicion);
+}
+
+.punto .punto__extra--hecho {
+  background: rgb(111 211 255 / 0.18);
+}
+
+.punto .punto__extra:hover,
+.punto .punto__extra--elegido {
+  color: #ffffff;
+  border-color: var(--extra);
+  box-shadow: 0 0 14px var(--extra);
 }
 
 .punto--izquierda {
@@ -505,7 +538,16 @@
   letter-spacing: 0.1em;
 }
 
-.informe__boton:not(.boton--secundario) {
+.informe__accion {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.informe__boton.boton--extra {
+  box-shadow: 0 0 20px rgb(111 211 255 / 0.35);
+}
+
+.informe__boton:not(.boton--secundario, .boton--extra, .boton--extra-secundario) {
   box-shadow: 0 0 20px rgb(46 230 107 / 0.35);
 }
 
@@ -535,6 +577,19 @@
 }
 
 @media (max-width: 760px) {
+  .punto:not(.punto--elegido) .punto__nombre {
+    display: none;
+  }
+}
+
+/* El monitor puede ser estrecho aunque la ventana no lo sea: que no se pisen nombres y estrellas. */
+@container (max-width: 620px) {
+  .punto button {
+    font-size: 0.75rem;
+  }
+}
+
+@container (max-width: 540px) {
   .punto:not(.punto--elegido) .punto__nombre {
     display: none;
   }

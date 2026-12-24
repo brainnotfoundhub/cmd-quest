@@ -1,5 +1,5 @@
 // Pantallas de trabajo (terminal a pantalla completa): sin cabecera ni fondo animado.
 
-const PANTALLAS_DE_TRABAJO = ['/mision/', '/laboratorio', '/prueba'];
+const PANTALLAS_DE_TRABAJO = ['/mision/', '/extra/', '/laboratorio', '/prueba'];
 
 export const esPantallaDeTrabajo = (ruta: string) => PANTALLAS_DE_TRABAJO.some((r) => ruta.startsWith(r));

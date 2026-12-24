@@ -5,7 +5,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { MISIONES, NUMERO_PRUEBA } from '../content/missions';
+import { EXTRAS } from '../content/missions/extras';
 import { type Acceso, misionAccesible } from '../game/acceso';
+import { contarExtras, extraActivo, extraHecho, extraVisible } from '../game/extras';
 import { progresoDe } from '../game/progreso';
 import { Avatar } from './avatar/Avatar';
 import { useDatos } from './contexto';
@@ -33,6 +35,9 @@ interface Punto {
   boton: string;
   estrellas: number;
   prueba: boolean;
+  /** Reto extra: `null` si no se enseña (misión sin completar o desactivado por el profesor). */
+  extra: { titulo: string; ruta: string; hecho: boolean } | null;
+  extraHecho: boolean;
 }
 
 export function Hub() {
@@ -58,6 +63,8 @@ export function Hub() {
   const puntos: Punto[] = MISIONES.map((m) => {
     const pm = progresoDe(progreso, m.id);
     const a = acceso(m.numero);
+    const hecho = extraHecho(progreso, m.id);
+    const verExtra = todas || profesor || extraVisible({ acceso: a, activo: extraActivo(config, m.numero), mision: pm });
     const enCurso = !pm.completada && (pm.tutorialHecho || Object.keys(pm.retos).length > 0);
     return {
       numero: m.numero,
@@ -69,6 +76,8 @@ export function Hub() {
       boton: pm.completada ? 'Repetir' : enCurso ? 'Continuar' : 'Conectar a la Matrix',
       estrellas: pm.completada ? pm.estrellas : 0,
       prueba: false,
+      extra: verExtra ? { titulo: EXTRAS[m.id].titulo, ruta: `/extra/${m.id}`, hecho } : null,
+      extraHecho: hecho,
     };
   });
   const mejorNivel = progreso.mejorNivelPrueba ?? 0;
@@ -84,11 +93,22 @@ export function Hub() {
     boton: pruebaEnCurso ? 'Continuar' : mejorNivel > 0 ? 'Repetir' : 'Empezar La Prueba',
     estrellas: 0,
     prueba: true,
+    extra: null,
+    extraHecho: false,
   });
 
   const porDefecto = siguiente?.numero ?? (hechas === MISIONES.length ? NUMERO_PRUEBA : 1);
   const [elegida, setElegida] = useState<number | null>(null);
+  /** Se ha elegido la estrella (el reto extra) y no la misión. */
+  const [enExtra, setEnExtra] = useState(false);
+  const elegir = (numero: number, extra: boolean) => {
+    setElegida(numero);
+    setEnExtra(extra);
+  };
+  const extras = contarExtras(progreso);
+  const hayExtras = extras > 0 || puntos.some((p) => p.extra);
   const sel = puntos.find((p) => p.numero === (elegida ?? porDefecto)) ?? puntos[0];
+  const extraElegido = enExtra ? sel.extra : null;
   const alcanzada = Math.max(1, ...puntos.filter((p) => p.acceso === 'ok').map((p) => p.numero));
 
   return (
@@ -96,6 +116,12 @@ export function Hub() {
       <section className="nave__estado" aria-label="Estado">
         <Tecleado lineas={[saludo, objetivo]} />
         <BarraProgreso hechas={hechas} total={MISIONES.length} />
+        {hayExtras && (
+          <p className="hub__barra">
+            EXTRAS {extras > 0 && <span className="extra-color" aria-hidden="true">{'★'.repeat(extras)} </span>}
+            {extras}/{MISIONES.length}
+          </p>
+        )}
       </section>
 
       {local && (
@@ -142,7 +168,7 @@ export function Hub() {
                 const clases = [
                   'punto',
                   `punto--${p.estado}`,
-                  p.numero === sel.numero ? 'punto--elegido' : '',
+                  p.numero === sel.numero && !extraElegido ? 'punto--elegido' : '',
                   p.prueba ? 'punto--prueba' : '',
                   x > 70 ? 'punto--izquierda' : '',
                 ].join(' ');
@@ -150,8 +176,8 @@ export function Hub() {
                   <li key={p.numero} className={clases} style={{ left: `${x}%`, top: `${y}%` }}>
                     <button
                       type="button"
-                      onClick={() => setElegida(p.numero)}
-                      aria-pressed={p.numero === sel.numero}
+                      onClick={() => elegir(p.numero, false)}
+                      aria-pressed={p.numero === sel.numero && !extraElegido}
                       aria-label={`${p.prueba ? 'La Prueba' : `Misión ${p.numero}: ${p.titulo}`} (${p.estado.replace('-', ' ')})`}
                     >
                       <span className="punto__marca" aria-hidden="true" />
@@ -160,6 +186,18 @@ export function Hub() {
                         <span className="punto__nombre"> {p.titulo}</span>
                       </span>
                     </button>
+                    {p.extra && (
+                      <button
+                        type="button"
+                        className={`punto__extra${p.extra.hecho ? ' punto__extra--hecho' : ''}${extraElegido && p.numero === sel.numero ? ' punto__extra--elegido' : ''}`}
+                        onClick={() => elegir(p.numero, true)}
+                        aria-pressed={extraElegido !== null && p.numero === sel.numero}
+                        aria-label={`Reto extra de la misión ${p.numero}: ${p.extra.titulo} (${p.extra.hecho ? 'conseguido' : 'disponible'})`}
+                        title="Reto extra"
+                      >
+                        {p.extra.hecho ? '★' : '☆'}
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -168,46 +206,63 @@ export function Hub() {
           <p className="nave__leyenda" aria-hidden="true">
             <span className="punto--completada">◆</span> completada <span className="punto--disponible">◆</span> disponible{' '}
             <span className="punto--bloqueada">◆</span> bloqueada <span className="punto--prueba">◆</span> La Prueba
+            {puntos.some((p) => p.extra) && (
+              <>
+                {' '}
+                <span className="extra-color">☆</span> reto extra <span className="extra-color">★</span> extra conseguido
+              </>
+            )}
           </p>
         </section>
 
         <aside className="nave__informe" aria-label="Informe de misión" aria-live="polite">
           <h2 className="nave__rotulo">Informe de misión</h2>
-          <p className="informe__numero">{sel.prueba ? 'Examen final' : `Misión ${String(sel.numero).padStart(2, '0')}`}</p>
-          <h3 className="informe__titulo">{sel.titulo}</h3>
-          <p className="informe__texto">{sel.texto}</p>
-          <dl className="informe__datos">
-            <dt>Estado</dt>
-            <dd>
-              {
-                { completada: 'Completada', bloqueada: 'Bloqueada', 'en-curso': 'En curso', disponible: 'Disponible' }[sel.estado]
-              }
-              {sel.estrellas > 0 && (
-                <>
-                  {' '}
-                  <Estrellas n={sel.estrellas} />
-                </>
-              )}
-            </dd>
-            {!sel.prueba && (
-              <>
-                <dt>Contacto</dt>
-                <dd>{contactoDe(sel.numero)}</dd>
-              </>
-            )}
-          </dl>
-          <div className="informe__accion">
-            {sel.acceso === 'ok' ? (
-              <Link to={sel.ruta} className={sel.estado === 'completada' ? 'boton boton--secundario informe__boton' : 'boton informe__boton'}>
-                {sel.boton}
-              </Link>
-            ) : (
-              <p className="hub__bloqueo">
-                <span aria-hidden="true">🔒 </span>
-                {TEXTO_BLOQUEO[sel.acceso]}
-              </p>
-            )}
-          </div>
+          {extraElegido ? (
+            <InformeExtra numero={sel.numero} extra={extraElegido} />
+          ) : (
+            <>
+              <p className="informe__numero">{sel.prueba ? 'Examen final' : `Misión ${String(sel.numero).padStart(2, '0')}`}</p>
+              <h3 className="informe__titulo">{sel.titulo}</h3>
+              <p className="informe__texto">{sel.texto}</p>
+              <dl className="informe__datos">
+                <dt>Estado</dt>
+                <dd>
+                  {
+                    { completada: 'Completada', bloqueada: 'Bloqueada', 'en-curso': 'En curso', disponible: 'Disponible' }[sel.estado]
+                  }
+                  {sel.estrellas > 0 && (
+                    <>
+                      {' '}
+                      <Estrellas n={sel.estrellas} extra={sel.extraHecho ? 'conseguida' : sel.extra ? 'pendiente' : undefined} />
+                    </>
+                  )}
+                </dd>
+                {!sel.prueba && (
+                  <>
+                    <dt>Contacto</dt>
+                    <dd>{contactoDe(sel.numero)}</dd>
+                  </>
+                )}
+              </dl>
+              <div className="informe__accion">
+                {sel.acceso === 'ok' ? (
+                  <Link to={sel.ruta} className={sel.estado === 'completada' ? 'boton boton--secundario informe__boton' : 'boton informe__boton'}>
+                    {sel.boton}
+                  </Link>
+                ) : (
+                  <p className="hub__bloqueo">
+                    <span aria-hidden="true">🔒 </span>
+                    {TEXTO_BLOQUEO[sel.acceso]}
+                  </p>
+                )}
+                {sel.extra && (
+                  <button type="button" className="boton boton--extra-secundario informe__boton" onClick={() => elegir(sel.numero, true)}>
+                    {sel.extra.hecho ? '★ Extra conseguido' : '☆ Ver reto extra'}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </aside>
       </div>
 
@@ -229,6 +284,32 @@ export function Hub() {
         </section>
       )}
     </main>
+  );
+}
+
+/** Informe del reto extra de una misión, al pulsar su estrella. */
+function InformeExtra({ numero, extra }: { numero: number; extra: NonNullable<Punto['extra']> }) {
+  return (
+    <>
+      <p className="informe__numero extra-color">
+        {extra.hecho ? '★' : '☆'} Extra · Misión {String(numero).padStart(2, '0')}
+      </p>
+      <h3 className="informe__titulo">{extra.titulo}</h3>
+      <p className="informe__texto">
+        Un reto opcional y más difícil, sin guía ni pistas. Solo necesitas lo que has aprendido hasta esta misión.
+      </p>
+      <dl className="informe__datos">
+        <dt>Estado</dt>
+        <dd>{extra.hecho ? 'Conseguido' : 'Disponible'}</dd>
+        <dt>Premio</dt>
+        <dd className="extra-color">★ 1 estrella extra</dd>
+      </dl>
+      <div className="informe__accion">
+        <Link to={extra.ruta} className={`boton informe__boton ${extra.hecho ? 'boton--extra-secundario' : 'boton--extra'}`}>
+          {extra.hecho ? 'Repetir' : 'Aceptar el reto extra'}
+        </Link>
+      </div>
+    </>
   );
 }
 
