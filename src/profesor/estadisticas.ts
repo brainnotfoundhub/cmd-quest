@@ -1,8 +1,16 @@
 // Cifras del panel del profesor (GDD 15) a partir del progreso de cada alumno. Sin Firebase.
 
 import { MISIONES } from '../content/missions';
-import { type Progreso, xpTotal } from '../game/progreso';
+import { EXTRAS } from '../content/missions/extras';
+import { contarExtras, esExtra, extraHecho } from '../game/extras';
+import { type Progreso, type ProgresoMision, xpTotal } from '../game/progreso';
 import { rangoDe } from '../game/rangos';
+
+/** Retos normales de una misión: los extra no cuentan en errores, tiempos ni medias. */
+const retosNormales = (retos: ProgresoMision['retos'] | undefined) =>
+  Object.entries(retos ?? {})
+    .filter(([id]) => !esExtra(id))
+    .map(([, r]) => r);
 
 const numeroDe = (id: string) => MISIONES.find((m) => m.id === id)?.numero ?? 0;
 
@@ -11,19 +19,22 @@ export interface CifrasAlumno {
   rango: string;
   completadas: number;
   estrellas: number;
+  /** Estrellas extra (una por reto extra superado), aparte de las normales. */
+  extras: number;
   errores: number;
   pistas: number;
 }
 
 export function cifrasAlumno(p: Progreso | undefined): CifrasAlumno {
-  if (!p) return { xp: 0, rango: 'Novato', completadas: 0, estrellas: 0, errores: 0, pistas: 0 };
+  if (!p) return { xp: 0, rango: 'Novato', completadas: 0, estrellas: 0, extras: 0, errores: 0, pistas: 0 };
   const misiones = Object.values(p.misiones);
-  const retos = misiones.flatMap((m) => Object.values(m.retos));
+  const retos = misiones.flatMap((m) => retosNormales(m.retos));
   return {
     xp: xpTotal(p),
     rango: rangoDe(p, numeroDe).nombre,
     completadas: misiones.filter((m) => m.completada).length,
     estrellas: misiones.reduce((s, m) => s + m.estrellas, 0),
+    extras: contarExtras(p),
     errores: retos.reduce((s, r) => s + r.fallos, 0),
     pistas: retos.reduce((s, r) => s + r.pistas, 0),
   };
@@ -34,6 +45,7 @@ export interface DetalleMision {
   titulo: string;
   completada: boolean;
   estrellas: number;
+  extra: boolean;
   retosHechos: number;
   retos: number;
   xp: number;
@@ -52,6 +64,7 @@ export function detalleAlumno(p: Progreso | undefined): DetalleMision[] {
       titulo: m.titulo,
       completada: pm?.completada ?? false,
       estrellas: pm?.estrellas ?? 0,
+      extra: extraHecho(p, m.id),
       retosHechos: hechos.length,
       retos: m.retos.length,
       xp: hechos.reduce((s, r) => s + r.xp, 0),
@@ -67,6 +80,11 @@ export function completadasPorMision(progresos: (Progreso | undefined)[]): Recor
   const r: Record<number, number> = {};
   for (const m of MISIONES) r[m.numero] = progresos.filter((p) => p?.misiones[m.id]?.completada).length;
   return r;
+}
+
+/** Cuántos alumnos han superado el reto extra de cada misión. */
+export function extrasPorMision(progresos: (Progreso | undefined)[]): Record<number, number> {
+  return Object.fromEntries(MISIONES.map((m) => [m.numero, progresos.filter((p) => extraHecho(p, m.id)).length]));
 }
 
 /** Ranking (GDD 14): XP descendente; empate por misiones completadas y después por alias. */
@@ -120,7 +138,7 @@ export interface CeldaAlumnoMision {
 /** Fallos y tiempo de un alumno en una misión. */
 export function celdaAlumnoMision(p: Progreso | undefined, misionId: string): CeldaAlumnoMision {
   const pm = p?.misiones[misionId];
-  const retos = Object.values(pm?.retos ?? {});
+  const retos = retosNormales(pm?.retos);
   const pasos = Object.values(pm?.pasos ?? {});
   const tiempos = [...retos.map((r) => r.ms), ...pasos.map((x) => x.ms)].filter((x): x is number => x !== undefined);
   return {
@@ -173,11 +191,11 @@ export function estadisticasMisiones(progresos: (Progreso | undefined)[], titulo
         msMedio: media(datos.map((x) => x.ms)),
       };
     });
-    const retos: FilaEtapa[] = m.retos.map((r, k) => {
+    const retos: FilaEtapa[] = [...m.retos, EXTRAS[m.id]].map((r, k) => {
       const datos = progresos.map((p) => p?.misiones[m.id]?.retos[r.id]).filter((x) => x !== undefined);
       return {
         id: r.id,
-        nombre: `Reto ${k + 1} · ${r.titulo}${r.jefe ? ' (jefe)' : ''}`,
+        nombre: esExtra(r.id) ? `Extra · ${r.titulo}` : `Reto ${k + 1} · ${r.titulo}${m.retos[k].jefe ? ' (jefe)' : ''}`,
         tipo: 'reto',
         hechos: datos.length,
         fallosMedios: media(datos.map((x) => x.fallos)),

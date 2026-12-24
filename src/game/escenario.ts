@@ -4,8 +4,11 @@
 import type { ChallengeDef, MissionDef } from '../content/missions/types';
 import { LETRAS, Shell, Vfs, deserializarVfs, formatearRuta, politicaDeMision, rutaAbsoluta, serializarVfs } from '../engine';
 
+/** Lo que un reto (normal o extra) cambia del escenario de su misión. */
+export type RetoEscenario = Pick<ChallengeDef, 'cwd' | 'setup' | 'promptInicial'>;
+
 /** `esperar`: los tests pasan una espera instantánea (`ping`, `systeminfo`). */
-export function crearEscenario(m: MissionDef, reto: ChallengeDef | null, esperar?: (ms: number) => Promise<void>): Shell {
+export function crearEscenario(m: MissionDef, reto: RetoEscenario | null, esperar?: (ms: number) => Promise<void>): Shell {
   const vfs = new Vfs(m.baseFs);
   const parche = reto ? reto.setup : m.tutorialFs;
   if (parche) vfs.aplicarSemilla(parche);
@@ -15,6 +18,13 @@ export function crearEscenario(m: MissionDef, reto: ChallengeDef | null, esperar
   const shell = new Shell({ vfs, cwdInicial: cwd, politica: politicaDeMision(m.numero), esperar });
   if (reto?.promptInicial) shell.formatoPrompt = reto.promptInicial;
   return shell;
+}
+
+/** Un .bat es "propio" si no venía en el escenario o el alumno lo ha cambiado (logro Escritor). */
+export function scriptPropio(m: MissionDef, reto: RetoEscenario | null, s: Shell, ruta: string): boolean {
+  const original = crearEscenario(m, reto).vfs.leerFichero(rutaAbsoluta(ruta));
+  const ahora = s.vfs.leerFichero(rutaAbsoluta(ruta));
+  return !original.ok || !ahora.ok || original.valor !== ahora.valor;
 }
 
 /**

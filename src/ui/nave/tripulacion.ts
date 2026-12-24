@@ -31,7 +31,7 @@ export const contactoDe = (numero: number) => {
 /** Puntos del mapa en % del monitor (x, y). Si hay más misiones que puntos, siguen en rejilla. */
 const PUNTOS: [number, number][] = [
   [6, 14], [18, 28], [6, 42], [18, 56], [6, 70], [20, 84], [48, 76],
-  [58, 62], [40, 48], [56, 34], [44, 20], [70, 22], [70, 48], [88, 86],
+  [58, 62], [40, 48], [56, 34], [40, 20], [66, 22], [68, 53], [88, 86],
 ];
 
 export function puntoMapa(i: number): [number, number] {

@@ -10,7 +10,7 @@ Web: https://brainnotfoundhub.github.io/cmd-quest/
 
 Fases **F0 a F9** hechas; falta la **F10** (piloto con 2 o 3 alumnos para calibrar la Prueba).
 
-- 12 misiones con tutorial, retos, pistas, XP, estrellas, rangos y 10 logros.
+- 13 misiones con tutorial, retos, un reto extra opcional, pistas, XP, estrellas, rangos y 12 logros.
 - La Prueba final: 22 tareas en 5 niveles, nota 0-10 que solo ve el profesor.
 - Panel del profesor: resumen, alumnos, desbloqueo, ranking, Prueba, altas (también por CSV) y migración.
 - Laboratorio con disco propio en el navegador, Perfil, ranking en tiempo real.

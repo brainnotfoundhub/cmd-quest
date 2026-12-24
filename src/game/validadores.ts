@@ -108,6 +108,10 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
       }
       return buscar(cumple);
     }
+    case 'nunca': {
+      const re = new RegExp(v.patron, v.flags);
+      return ahora(!ev.some((e) => re.test(e.linea.trim())));
+    }
     case 'fs':
       return ahora(v.asserts.every((a) => comprobarFs(ctx.vfs, a) === null));
     case 'script': {
@@ -139,11 +143,11 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
 }
 
 /**
- * Validadores de estado (`fs`, `script`): miran cómo está el disco ahora, no el historial.
+ * Validadores de estado (`fs`, `script`) y `nunca` (todo el historial): se miran ahora, no en un momento.
  * En un `seq` no ocupan posición: si no, un `out` posterior nunca podría ir "después".
  */
 function esEstado(v: Validator): boolean {
-  return v.t === 'fs' || v.t === 'script';
+  return v.t === 'fs' || v.t === 'script' || v.t === 'nunca';
 }
 
 function mismaRuta(a: string, b: string): boolean {

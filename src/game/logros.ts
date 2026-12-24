@@ -14,6 +14,7 @@ export type IdLogro =
   | 'cazador'
   | 'agente_caido'
   | 'explorador'
+  | 'todos_extras'
   | 'neo';
 
 export interface Logro {
@@ -33,6 +34,7 @@ export const LOGROS: readonly Logro[] = [
   { id: 'cazador', nombre: 'Cazador de virus', descripcion: 'Completa la misión 6.' },
   { id: 'agente_caido', nombre: 'Agente caído', descripcion: 'Cierra el proceso de un agente con taskkill.' },
   { id: 'explorador', nombre: 'Explorador', descripcion: 'Ejecuta 25 comandos en el Laboratorio.' },
+  { id: 'todos_extras', nombre: 'El Elegido', descripcion: 'Consigue la estrella extra de todas las misiones.' },
   { id: 'neo', nombre: 'Neo', descripcion: 'Consigue el rango Neo.' },
 ];
 

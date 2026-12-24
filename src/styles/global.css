@@ -241,3 +241,25 @@ pre {
     content: '\200B';
   }
 }
+
+/* Retos extra: azul, para no confundir su estrella con las tres de la misión. */
+.extra-color,
+.tutor__etiqueta.extra-color {
+  color: var(--extra);
+}
+
+.estrella--extra {
+  margin-left: 0.35rem;
+}
+
+.boton.boton--extra {
+  background: var(--extra);
+  border-color: var(--extra);
+  color: #04141c;
+}
+
+.boton.boton--extra-secundario {
+  background: transparent;
+  border-color: rgb(111 211 255 / 0.55);
+  color: var(--extra);
+}

@@ -2,13 +2,18 @@ import { useState } from 'react';
 import { MISIONES, NUM_MISIONES, NUMERO_PRUEBA } from '../../content/missions';
 import { OPCIONES_RANKING_TOP, type ConfigGlobal } from '../../firebase/modelo';
 import type { ServicioFirebase } from '../../firebase/servicio';
-import { completadasPorMision } from '../../profesor/estadisticas';
+import { completadasPorMision, extrasPorMision } from '../../profesor/estadisticas';
 import type { DatosPanel } from '../Profesor';
 
 export function Misiones({ datos, config, servicio }: { datos: DatosPanel; config: ConfigGlobal; servicio: ServicioFirebase }) {
   const [error, setError] = useState<string | null>(null);
   const activos = datos.usuarios.filter((u) => u.rol === 'alumno' && u.activo);
   const completadas = completadasPorMision(activos.map((u) => datos.progresos[u.uid]?.progreso));
+
+  const extras = extrasPorMision(activos.map((u) => datos.progresos[u.uid]?.progreso));
+  const desactivados = config.extrasDesactivados;
+  const activarExtra = (n: number, activo: boolean) =>
+    cambiar({ extrasDesactivados: activo ? desactivados.filter((x) => x !== n) : [...new Set([...desactivados, n])].sort((a, b) => a - b) });
 
   const cambiar = (cambio: Partial<ConfigGlobal>) => {
     servicio
@@ -50,12 +55,32 @@ export function Misiones({ datos, config, servicio }: { datos: DatosPanel; confi
             </select>
           </label>
         </div>
-        <table className="profesor__tabla profesor__tabla--estrecha">
+        <h3>Retos extra</h3>
+        <p>
+          Cada misión tiene un reto opcional más difícil, que da una estrella extra (no da XP). El alumno lo ve al completar la misión. Si lo
+          desactivas, su estrella desaparece del mapa, pero quien ya lo haya superado la conserva.
+        </p>
+        <div className="profesor__fila">
+          <button type="button" className="boton boton--secundario" onClick={() => cambiar({ extrasDesactivados: [] })} disabled={desactivados.length === 0}>
+            Activar todos los extra
+          </button>
+          <button
+            type="button"
+            className="boton boton--secundario"
+            onClick={() => cambiar({ extrasDesactivados: MISIONES.map((m) => m.numero) })}
+            disabled={desactivados.length >= NUM_MISIONES}
+          >
+            Desactivar todos los extra
+          </button>
+        </div>
+        <table className="profesor__tabla">
           <thead>
             <tr>
               <th>Misión</th>
               <th>Estado</th>
               <th className="num">Completada por</th>
+              <th>Reto extra</th>
+              <th className="num">Extra superado por</th>
             </tr>
           </thead>
           <tbody>
@@ -67,6 +92,20 @@ export function Misiones({ datos, config, servicio }: { datos: DatosPanel; confi
                 <td>{m.numero <= config.desbloqueadoHasta ? 'Desbloqueada' : 'Bloqueada'}</td>
                 <td className="num">
                   {completadas[m.numero]} de {activos.length}
+                </td>
+                <td>
+                  <label className="profesor__interruptor">
+                    <input
+                      type="checkbox"
+                      checked={!desactivados.includes(m.numero)}
+                      onChange={(e) => activarExtra(m.numero, e.target.checked)}
+                      aria-label={`Reto extra de la misión ${m.numero} activo`}
+                    />{' '}
+                    {desactivados.includes(m.numero) ? 'Desactivado' : 'Activo'}
+                  </label>
+                </td>
+                <td className="num">
+                  {extras[m.numero]} de {activos.length}
                 </td>
               </tr>
             ))}

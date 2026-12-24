@@ -85,7 +85,6 @@ export interface OpcionesEjecucion {
 interface EstadoLote {
   terminado: boolean;
   pasos: number;
-  saltos: number;
 }
 
 /** Lo que deja una orden para ERRORLEVEL, `&&` y `||`. */
@@ -669,7 +668,7 @@ export class Shell implements EstadoShell {
         const i = buscarEtiqueta(marco.lineas, etiqueta);
         if (i < 0) return false;
         marco.pc = i + 1;
-        lote.saltos++;
+        marco.saltos = (marco.saltos ?? 0) + 1;
         return true;
       },
       terminar: (que) => {
@@ -684,7 +683,7 @@ export class Shell implements EstadoShell {
         return true;
       },
       get saltos() {
-        return lote.saltos;
+        return marco.saltos ?? 0;
       },
       activo: () => !marco.fin && !lote.terminado && !this.peticionSalir && !ej.op.senal?.aborted,
     };
@@ -702,7 +701,7 @@ export class Shell implements EstadoShell {
     if (lineas[lineas.length - 1] === '') lineas.pop();
     const desdeConsola = !ej.lote;
     if (desdeConsola) this.hechos.push({ t: 'script', ruta: formatearRuta(ruta) });
-    const lote = ej.lote ?? { terminado: false, pasos: 0, saltos: 0 };
+    const lote = ej.lote ?? { terminado: false, pasos: 0 };
     const ecoPrevio = this.eco;
     const marco: MarcoBatch = { ruta, lineas, pc: 0, params, fin: false };
     this.scriptsAbiertos++;

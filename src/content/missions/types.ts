@@ -39,6 +39,7 @@ export type Validator =
     }
   | { t: 'all'; items: Validator[] }
   | { t: 'seq'; items: Validator[] }
+  | { t: 'nunca'; patron: string; flags?: string }   // [Ampliación] ninguna orden escrita cumple la expresión (retos extra)
   | { t: 'script'; ruta: string; casos: CasoScript[] };
 
 export interface CasoScript {
@@ -84,6 +85,9 @@ export interface ChallengeDef {
   pista2: string;
   solucion: Solucion;                    // [Ampliación]
 }
+
+/** [Ampliación] Reto extra opcional de una misión: sin pistas ni jefe. Ver `extras.ts`. */
+export type ExtraDef = Omit<ChallengeDef, 'jefe' | 'pista1' | 'pista2'>;
 
 export interface MissionDef {
   id: string;

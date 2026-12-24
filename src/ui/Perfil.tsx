@@ -1,6 +1,7 @@
 // Perfil del alumno (GDD 19.4): rango e insignias, logros, y estadísticas.
 
 import { MISIONES } from '../content/missions';
+import { contarExtras } from '../game/extras';
 import { LOGROS, leerContadores } from '../game/logros';
 import { xpTotal } from '../game/progreso';
 import { RANGOS, rangoDe, tieneRango } from '../game/rangos';
@@ -26,6 +27,7 @@ export function Perfil() {
     ['XP', xpTotal(progreso)],
     ['Misiones completadas', `${misiones.filter((m) => m?.completada).length} de ${MISIONES.length}`],
     ['Estrellas', `${misiones.reduce((s, m) => s + (m?.estrellas ?? 0), 0)} de ${MISIONES.length * 3}`],
+    ['Estrellas extra', `${contarExtras(progreso)} de ${MISIONES.length}`],
     ['Retos superados', `${hechos.length} de ${retos.length}`],
     ['Retos a la primera', hechos.filter((r) => r.fallos === 0 && r.pistas === 0).length],
     ['Fallos', hechos.reduce((s, r) => s + r.fallos, 0)],

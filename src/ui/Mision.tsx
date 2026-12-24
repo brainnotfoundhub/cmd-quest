@@ -8,9 +8,10 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
-import { type CodigoError, type Shell, formatearRuta, rutaAbsoluta } from '../engine';
-import { crearEscenario, instantanea, pasoAnterior } from '../game/escenario';
+import { type CodigoError, type Shell, formatearRuta } from '../engine';
+import { crearEscenario, instantanea, pasoAnterior, scriptPropio } from '../game/escenario';
 import { misionAccesible } from '../game/acceso';
+import { extraActivo, extraHecho } from '../game/extras';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
 import { type PasoTutorialHecho, type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
 import { type Rango, rangoDe } from '../game/rangos';
@@ -447,6 +448,7 @@ function Mision({ m }: { m: MissionDef }) {
               pm={pm}
               subida={fase.subida}
               logros={logrosMision}
+              extraNuevo={extraActivo(datos.config, m.numero) && !extraHecho(datos.progreso, m.id)}
               alRepetir={() => irA({ t: 'intro' }, true)}
             />
           )}
@@ -490,7 +492,7 @@ function Intro({ m, pm, alTutorial, alRetos }: { m: MissionDef; pm: ProgresoMisi
   );
 }
 
-function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
+export function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
   if (objetivos.length === 0) return null;
   return (
     <ul className="tutor__objetivos" aria-label="Objetivos">
@@ -504,7 +506,7 @@ function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
   );
 }
 
-function ExplicacionError({ error, mision }: { error: Vista['error']; mision: number }) {
+export function ExplicacionError({ error, mision }: { error: { codigo: CodigoError; linea: string } | null; mision: number }) {
   if (!error) return null;
   const e = explicarError(error.codigo, { linea: error.linea, mision });
   return (
@@ -731,12 +733,15 @@ function Resultado({
   pm,
   subida,
   logros,
+  extraNuevo,
   alRepetir,
 }: {
   m: MissionDef;
   pm: ProgresoMision;
   subida: Rango | null;
   logros: string[];
+  /** El reto extra acaba de abrirse (o sigue pendiente). */
+  extraNuevo: boolean;
   alRepetir: () => void;
 }) {
   return (
@@ -773,6 +778,17 @@ function Resultado({
       <p className="tutor__nota">
         3 estrellas: sin abrir pistas y con 3 fallos o menos. 2 estrellas: 2 pistas o menos, u 8 fallos o menos.
       </p>
+      {extraNuevo && (
+        <div className="extra__aviso">
+          <p>
+            <span className="extra-color">★</span> <strong>Reto extra desbloqueado.</strong> Es opcional y más difícil. Si lo superas, ganas una
+            estrella extra. También lo tienes en el mapa, al lado de la misión.
+          </p>
+          <Link to={`/extra/${m.id}`} className="boton boton--extra">
+            Ir al reto extra
+          </Link>
+        </div>
+      )}
       <div className="tutor__acciones">
         <Link to="/" className="boton">
           Volver al mapa
@@ -786,10 +802,3 @@ function Resultado({
 }
 
 const numeroDe = (id: string) => MISIONES.find((x) => x.id === id)?.numero ?? 0;
-
-/** Un .bat es "propio" si no venía en el escenario o el alumno lo ha cambiado (logro Escritor). */
-function scriptPropio(m: MissionDef, reto: MissionDef['retos'][number] | null, s: Shell, ruta: string): boolean {
-  const original = crearEscenario(m, reto).vfs.leerFichero(rutaAbsoluta(ruta));
-  const ahora = s.vfs.leerFichero(rutaAbsoluta(ruta));
-  return !original.ok || !ahora.ok || original.valor !== ahora.valor;
-}
