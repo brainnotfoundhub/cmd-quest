@@ -1,0 +1,14 @@
+/* Común */
+.est-a label:has(> input[type='checkbox']), .est-b label:has(> input[type='checkbox']) { display: inline-flex; align-items: center; gap: 0.55rem; vertical-align: middle; cursor: pointer; }
+.est-a input[type='checkbox'], .est-b input[type='checkbox'] { appearance: none; flex: none; margin: 0; cursor: pointer; transition: background-color var(--transicion), border-color var(--transicion), box-shadow var(--transicion); }
+.est-a label:hover > input[type='checkbox'], .est-b label:hover > input[type='checkbox'] { border-color: var(--acento); box-shadow: var(--halo); }
+/* A · Casilla de consola */
+.est-a input[type='checkbox'] { display: inline-grid; place-content: center; width: 1.2rem; height: 1.2rem; background: #021406; border: 1px solid #4e6b57; border-radius: var(--radio); }
+.est-a input[type='checkbox']::before { content: ''; width: 0.75rem; height: 0.75rem; background: var(--acento-vivo); clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 18%, 86% 6%, 37% 70%); transform: scale(0); transition: transform var(--transicion); }
+.est-a input[type='checkbox']:checked { border-color: var(--acento); background: rgb(46 230 107 / 0.16); }
+.est-a input[type='checkbox']:checked::before { transform: scale(1); }
+/* B · Interruptor de la nave */
+.est-b input[type='checkbox'] { position: relative; width: 2.3rem; height: 1.2rem; background: #021406; border: 1px solid #4e6b57; border-radius: var(--radio); }
+.est-b input[type='checkbox']::before { content: ''; position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0.95rem; border-radius: 1px; background: #5d7267; transition: transform var(--transicion), background-color var(--transicion); }
+.est-b input[type='checkbox']:checked { border-color: var(--acento); background: rgb(46 230 107 / 0.18); }
+.est-b input[type='checkbox']:checked::before { transform: translateX(1.03rem); background: var(--acento); }
