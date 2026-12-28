@@ -95,15 +95,15 @@ export class Consola {
     this.mostrarPrompt(false);
   }
 
-  /** Datos de xterm (`term.onData`): teclas, pegar… */
+  /** Datos de xterm (`term.onData`): una o varias teclas. */
   recibir(datos: string): void {
     if (datos === '\x03') return this.ctrlC();
-    // Pegar con varias líneas: cada salto es un Enter.
+    // Si llegan varias líneas juntas, cada salto es un Enter.
     for (const t of datos.replace(/\r\n|\n/g, '\r').match(TECLAS) ?? []) this.cola.push(t);
     void this.procesar();
   }
 
-  /** Ctrl+C sin texto seleccionado: interrumpe (GDD 7.2). */
+  /** Ctrl+C: interrumpe (GDD 7.2). */
   private ctrlC(): void {
     this.cola = [];
     if (this.modo === 'comando') {

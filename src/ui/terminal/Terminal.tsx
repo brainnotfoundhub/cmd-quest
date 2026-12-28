@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Editor, Shell } from '../../engine';
 import { Consola, type OrdenEjecutada } from './consola';
 import { type DatosNotepad, Notepad } from './Notepad';
+import { bloquearPortapapeles, bloquearSeleccion } from './sinPortapapeles';
 import './Terminal.css';
 
 const CLAVE_PREFS = 'cmdq:local:terminal';
@@ -30,7 +31,6 @@ const COLORES = {
   background: '#00000000',
   foreground: '#3dff72',
   cursor: '#3dff72',
-  selectionBackground: '#3a5a46',
   yellow: '#d9b44a',
 };
 
@@ -93,18 +93,10 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
     term.loadAddon(fit);
     term.open(contenedor.current!);
     fit.fit();
-    // Ctrl+C con texto seleccionado copia; Ctrl+V pega con el navegador (GDD 7.2).
-    term.attachCustomKeyEventHandler((e) => {
-      if (e.type !== 'keydown' || !e.ctrlKey) return true;
-      const k = e.key.toLowerCase();
-      if (k === 'c' && term.hasSelection()) {
-        void navigator.clipboard?.writeText(term.getSelection());
-        term.clearSelection();
-        return false;
-      }
-      if (k === 'v') return false;
-      return true;
-    });
+    // Sin copiar ni pegar. Ctrl+C siempre interrumpe; Ctrl+V no llega a la consola.
+    const permitirPortapapeles = bloquearPortapapeles(contenedor.current!);
+    const permitirSeleccion = bloquearSeleccion(contenedor.current!, () => term.focus());
+    term.attachCustomKeyEventHandler((e) => !(e.ctrlKey && e.key.toLowerCase() === 'v'));
     const c = new Consola(term, shell, {
       editor: editor.current,
       alEjecutar: (o) => callback.current?.(o),
@@ -127,6 +119,8 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
     observador.observe(contenedor.current!);
     return () => {
       observador.disconnect();
+      permitirPortapapeles();
+      permitirSeleccion();
       term.dispose();
       consola.current = null;
     };
