@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { HISTORIA, PERSONAJES } from '../../src/ui/nave/historia';
 import { caracteresEn, repartir, tituloPaso } from '../../src/ui/tecleo';
 import { MISIONES } from '../../src/content/missions';
-import { AVATARES, bordeInterior, desenfocar } from '../../src/ui/avatar/variantes';
+import { AVATARES } from '../../src/ui/avatar/personajes';
+import { encuadre, parpadeo, tono } from '../../src/ui/avatar/retrato';
 import { AVATAR_TUTOR } from '../../src/config';
 
 describe('texto progresivo del Tutor', () => {
@@ -22,23 +23,35 @@ describe('texto progresivo del Tutor', () => {
 });
 
 describe('avatares', () => {
-  it('la variante configurada existe y las cuatro del Tutor siguen siendo dos hombres y dos mujeres', () => {
+  it('el avatar del Tutor existe', () => {
     expect(AVATARES[AVATAR_TUTOR]).toBeDefined();
-    const tutor = (['pelo-corto', 'barba', 'melena', 'mono'] as const).map((id) => AVATARES[id]);
-    expect(tutor.filter((a) => a.fina)).toHaveLength(2);
+  });
+  it('cada retrato tiene cara, boca y capas ordenadas de atrás hacia delante', () => {
+    for (const { nombre, capas } of Object.values(AVATARES)) {
+      const z = capas.map((c) => c.z);
+      expect(z, nombre).toEqual([...z].sort((a, b) => a - b));
+      expect(capas.find((c) => c.z === 0)?.letras, nombre).toBe(true);
+      expect(capas.filter((c) => c.parte === 'boca'), nombre).toHaveLength(1);
+      // Morfeo y Cypher llevan gafas de sol: no tienen capa de ojos.
+      expect(capas.filter((c) => c.parte === 'ojos'), nombre).toHaveLength(['Morfeo', 'Cypher'].includes(nombre) ? 0 : 1);
+    }
   });
   it('cada personaje de la historia tiene su avatar', () => {
     for (const p of Object.values(PERSONAJES)) expect(AVATARES[p.avatar]).toBeDefined();
     for (const e of Object.values(HISTORIA)) for (const l of [...e.inicio, ...e.fin]) expect(PERSONAJES[l.quien]).toBeDefined();
   });
-  it('el borde interior brilla en el contorno y no en el centro', () => {
-    const W = 40;
-    const v = new Float32Array(W * W);
-    for (let y = 10; y < 30; y++) for (let x = 10; x < 30; x++) v[y * W + x] = 1;
-    const b = v.slice();
-    desenfocar(b, W, W, 3);
-    expect(bordeInterior(v[20 * W + 10], b[20 * W + 10])).toBeGreaterThan(0.9);
-    expect(bordeInterior(v[20 * W + 20], b[20 * W + 20])).toBe(0);
-    expect(bordeInterior(v[0], b[0])).toBe(-1);
+  it('los tonos van del casi negro al casi blanco y no se salen', () => {
+    expect(tono(0)).toBe('rgba(2, 15, 11, 1)');
+    expect(tono(9, 0.5)).toBe('rgba(224, 255, 242, 0.5)');
+    expect(tono(-1)).toBe(tono(0));
+  });
+  it('parpadea un instante y el resto del tiempo tiene los ojos abiertos', () => {
+    expect(parpadeo(1)).toBe(1);
+    expect(parpadeo(5.075)).toBe(0.08);
+    expect(parpadeo(5.2)).toBe(1);
+  });
+  it('cuanto más pequeño es el retrato, más se acerca la cara', () => {
+    expect(encuadre(44).ancho).toBeLessThan(encuadre(132).ancho);
+    expect(encuadre(132).ancho).toBeLessThan(encuadre(300).ancho);
   });
 });

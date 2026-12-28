@@ -1,7 +1,7 @@
 // Estilo «La nave»: escenas muy cortas de la tripulación al empezar y al terminar cada misión.
 // Pocas líneas a propósito: es ambientación, no lectura obligatoria (Espacio o Intro las pasan).
 
-import type { IdAvatar } from '../avatar/variantes';
+import type { IdAvatar } from '../avatar/personajes';
 
 export type IdPersonaje = 'morfeo' | 'tanque' | 'trinity' | 'switch' | 'apoc' | 'mouse' | 'cypher';
 

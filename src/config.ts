@@ -3,7 +3,7 @@
 export const APP_NAME = 'CMD Quest';
 export const TUTOR_NAME = 'Tanque';
 
-/** Avatar del Tutor (src/ui/avatar/variantes.ts). En la rama nave, el operador Tanque. */
+/** Avatar del Tutor (src/ui/avatar/personajes.ts): el operador Tanque. */
 export const AVATAR_TUTOR = 'tanque' as const;
 
 /** Compilación de la rama `dev` (publicada en /cmd-quest/dev/): muestra un aviso y marca la pestaña. */

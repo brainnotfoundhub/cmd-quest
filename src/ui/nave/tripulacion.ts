@@ -1,7 +1,7 @@
 // Estilo «La nave»: quién de la tripulación acompaña cada misión y dónde está cada misión en el
 // mapa de la Matrix del monitor. Solo ambientación: no cambia reglas ni contenido de las misiones.
 
-import type { IdAvatar } from '../avatar/variantes';
+import type { IdAvatar } from '../avatar/personajes';
 import { HISTORIA, PERSONAJES } from './historia';
 
 export interface Tripulante {
