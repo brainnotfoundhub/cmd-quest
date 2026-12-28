@@ -35,6 +35,7 @@ import { MISIONES } from '../content/missions';
 import { type Progreso, xpTotal } from '../game/progreso';
 import { type EntradaHistorial, type IntentoPrueba, intentoDesdeDoc } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
+import { ServicioAlertas } from './alertas';
 import type { ConfigFirebase } from './config';
 import {
   CONFIG_INICIAL,
@@ -87,6 +88,8 @@ export class ServicioFirebase {
   readonly app: FirebaseApp;
   readonly auth: Auth;
   readonly db: Firestore;
+  /** Alerta roja y XP de los retos de clase. */
+  readonly alertas: ServicioAlertas;
   private config: ConfigFirebase;
 
   constructor(config: ConfigFirebase) {
@@ -94,6 +97,7 @@ export class ServicioFirebase {
     this.app = initializeApp(config);
     this.auth = getAuth(this.app);
     this.db = getFirestore(this.app);
+    this.alertas = new ServicioAlertas(this.db);
     if (import.meta.env.VITE_FIREBASE_EMULADORES === '1') {
       connectAuthEmulator(this.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
       connectFirestoreEmulator(this.db, '127.0.0.1', 8080);
@@ -266,6 +270,7 @@ export class ServicioFirebase {
     lote.update(doc(this.db, 'users', uid), { rol });
     if (rol !== 'alumno') lote.delete(doc(this.db, 'leaderboard', uid));
     await lote.commit();
+    await this.alertas.ocultar(uid, rol !== 'alumno');
   }
 
   /**
@@ -288,6 +293,7 @@ export class ServicioFirebase {
     for (const a of intentos.docs) lote.set(doc(this.db, 'exams', nuevo, 'attempts', a.id), a.data());
     lote.update(doc(this.db, 'users', viejo), { activo: false });
     await lote.commit();
+    await this.alertas.migrar(viejo, nuevo, aliasNuevo);
   }
 
   /** Fichas de todos los usuarios (solo profesores). */
@@ -302,6 +308,8 @@ export class ServicioFirebase {
     lote.update(doc(this.db, 'users', uid), { activo });
     if (!activo) lote.delete(doc(this.db, 'leaderboard', uid));
     await lote.commit();
+    const rol = activo ? ((await getDoc(doc(this.db, 'users', uid))).data() as UsuarioDoc | undefined)?.rol : null;
+    await this.alertas.ocultar(uid, rol !== 'alumno');
   }
 
   /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cifrasAlumno, completadasPorMision, detalleAlumno, ordenarRanking, recortarRanking } from '../../src/profesor/estadisticas';
+import { cifrasAlumno, completadasPorMision, detalleAlumno, ordenarRanking, rankingDe, recortarRanking } from '../../src/profesor/estadisticas';
 import { type Progreso, progresoVacio } from '../../src/game/progreso';
 
 const p: Progreso = {
@@ -57,5 +57,23 @@ describe('recortarRanking', () => {
   it('0 o un N mayor que la lista: todo', () => {
     expect(recortarRanking(filas, 0, 'u15').visibles).toHaveLength(15);
     expect(recortarRanking(filas, 20, 'u15')).toEqual({ visibles: filas, propia: null });
+  });
+});
+
+describe('los tres rankings', () => {
+  const misiones = [
+    { uid: 'a', alias: 'Ana', xp: 300, rango: 'despierto', misionesCompletadas: 3 },
+    { uid: 'b', alias: 'Beto', xp: 280, rango: 'despierto', misionesCompletadas: 3 },
+  ];
+  const retos = [
+    { uid: 'b', alias: 'Beto', xp: 75, superadas: 1 },
+    { uid: 'c', alias: 'Cris', xp: 125, superadas: 2 },
+  ];
+  const orden = (t: 'misiones' | 'retos' | 'total') => rankingDe(t, misiones, retos).map((f) => [f.uid, f.xp]);
+
+  it('cada uno ordena por su XP; en el total cuentan las dos', () => {
+    expect(orden('misiones')).toEqual([['a', 300], ['b', 280]]);
+    expect(orden('retos')).toEqual([['c', 125], ['b', 75]]);
+    expect(orden('total')).toEqual([['b', 355], ['a', 300], ['c', 125]]);
   });
 });

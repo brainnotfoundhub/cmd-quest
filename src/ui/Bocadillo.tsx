@@ -3,6 +3,7 @@
 // botón para seguir. Con `prefers-reduced-motion` el texto sale entero desde el principio.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { contenidoTapado } from './alerta/comun';
 import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { Avatar } from './avatar/Avatar';
 import type { IdAvatar } from './avatar/variantes';
@@ -107,6 +108,7 @@ export function Bocadillo({ id, etiqueta, texto, boton, alSeguir, alTerminarDeHa
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== ' ' && e.key !== 'Enter') return;
+      if (contenidoTapado()) return;
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;

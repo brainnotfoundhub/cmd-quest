@@ -1,0 +1,377 @@
+/* Alerta roja: aviso, consola aparte, proyector y panel del profesor. */
+:root {
+  --alerta: #ff5a4d;
+  --alerta-suave: #ff8f84;
+}
+
+.contenido {
+  display: contents;
+}
+
+.boton.boton--alerta {
+  background: var(--alerta);
+  border-color: var(--alerta);
+  color: #1d0402;
+}
+
+.alerta__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(20 2 0 / 0.74);
+}
+
+.alerta__aviso {
+  width: 100%;
+  max-width: 47.5rem;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 1.6rem 1.75rem;
+  background: #1c0b08;
+  border: 2px solid var(--alerta);
+  animation: alerta-entra 200ms ease-out;
+}
+
+.alerta__aviso:focus-visible {
+  outline: none;
+}
+
+@keyframes alerta-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.alerta__titular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem 1.2rem;
+}
+
+.alerta__titular h2 {
+  margin: 0;
+  font-size: 3.4rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--alerta);
+}
+
+.alerta__reloj {
+  font-family: var(--fuente-hud);
+  font-size: 2.75rem;
+  line-height: 1;
+  color: var(--alerta);
+}
+
+.alerta__reloj--barra {
+  font-size: 1.6rem;
+  color: var(--ambiente);
+}
+
+.alerta__mensaje {
+  display: flex;
+  gap: 1.1rem;
+  margin-top: 1.25rem;
+}
+
+.alerta__mensaje .avatar {
+  flex: none;
+  border: 1px solid var(--alerta);
+}
+
+.alerta__mensaje p {
+  margin: 0;
+}
+
+.alerta__quien {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--alerta-suave);
+}
+
+.alerta__mensaje .alerta__texto {
+  margin-top: 0.3rem;
+  font-size: 1.12rem;
+}
+
+.alerta__mensaje .alerta__nota {
+  margin-top: 0.6rem;
+  color: #c9b4ae;
+}
+
+.alerta__pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.alerta__consola {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* Oculta, pero montada y con su tamaño: al volver, la consola sigue como estaba. */
+.alerta__consola--oculta {
+  visibility: hidden;
+}
+
+.boton.alerta__volver {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  background: var(--alerta);
+  border-color: var(--alerta);
+  color: #1d0402;
+}
+
+.alerta__clase {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--borde);
+}
+
+.cuadros {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cuadro {
+  height: 1rem;
+  border: 2px solid var(--ambiente-rotulo);
+  transition: background-color 300ms;
+}
+
+.cuadro--lleno {
+  background: var(--ambiente-rotulo);
+}
+
+/* --- Proyector -------------------------------------------------------------------------- */
+
+.proyector {
+  --tinta: #1d0402;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 3vw 3.75vw;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vw;
+  color: var(--tinta);
+  background: var(--alerta);
+  transition: background-color 500ms;
+}
+
+.proyector--salvada {
+  --tinta: #04140a;
+  background: var(--acento);
+}
+
+.proyector--perdida {
+  --tinta: #e5c05a;
+  background: var(--bg);
+}
+
+.proyector--espera {
+  --tinta: var(--texto);
+  justify-content: center;
+  background: var(--bg);
+}
+
+.proyector header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2.5vw;
+}
+
+.proyector h1 {
+  margin: 0;
+  font-size: 7vw;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+
+.proyector__sub {
+  margin: 1vw 0 0;
+  max-width: 27em;
+  font-size: 2.1vw;
+  line-height: 1.35;
+}
+
+.proyector__reloj {
+  margin: 0;
+  font-family: var(--fuente-hud);
+  font-size: 10vw;
+  line-height: 0.85;
+}
+
+.proyector__cuerpo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3.4vw;
+  align-items: center;
+}
+
+.proyector__orden {
+  padding: 2.5vw;
+  color: var(--texto);
+  background: #0c0c0c;
+  border: 1px solid transparent;
+  font-size: 2.2vw;
+  line-height: 1.4;
+}
+
+.proyector--perdida .proyector__orden {
+  border-color: var(--borde);
+}
+
+.proyector__orden h2 {
+  margin: 0;
+  font-size: 2.35vw;
+  color: var(--acento-vivo);
+}
+
+.proyector--perdida .proyector__orden h2 {
+  color: var(--tinta);
+}
+
+.proyector__orden p {
+  margin: 1.2vw 0 0;
+}
+
+.proyector__orden code {
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--acento-vivo);
+  background: none;
+  border: 0;
+}
+
+.proyector__orden .proyector__nota {
+  font-size: 1.55vw;
+  color: #a9bbb1;
+}
+
+.proyector__clase > p {
+  margin: 1.5vw 0 0;
+  font-size: 2.25vw;
+  line-height: 1.3;
+}
+
+.proyector .cuadros {
+  grid-template-columns: repeat(auto-fill, minmax(5.4vw, 1fr));
+  gap: 0.9vw;
+}
+
+.proyector .cuadro {
+  height: 4.6vw;
+  border: 3px solid var(--tinta);
+}
+
+.proyector .cuadro--lleno {
+  background: var(--tinta);
+}
+
+/* --- Panel del profesor ----------------------------------------------------------------- */
+
+.profesor__seccion.alerta-panel--marcha {
+  border-color: var(--alerta);
+}
+
+.alerta-panel--marcha h2 {
+  color: var(--alerta);
+}
+
+.alerta-panel__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0 1rem;
+}
+
+.alerta-panel__cifras div {
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--borde);
+}
+
+.alerta-panel__cifras dt {
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+}
+
+.alerta-panel__cifras dd {
+  margin: 0;
+  font-family: var(--fuente-mono);
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.alerta-panel__cifras .alerta-panel__tiempo {
+  color: var(--alerta);
+}
+
+.alerta-panel__salvada {
+  color: var(--acento);
+}
+
+.alerta-panel__retos label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.alerta-panel__retos .inactivo label {
+  cursor: default;
+}
+
+.alerta-panel__retos input {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--alerta);
+  color-scheme: dark;
+}
+
+.alerta-panel__retos tr.elegido td {
+  background: rgb(255 90 77 / 0.12);
+}
+
+.profesor__fila.alerta-panel__pie {
+  align-items: flex-end;
+  margin-top: 1.1rem;
+}
+
+.alerta-panel__pie label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.alerta-panel__hueco {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alerta__aviso {
+    animation: none;
+  }
+}

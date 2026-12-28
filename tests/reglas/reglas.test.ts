@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { arrayUnion, collectionGroup, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { Timestamp, arrayUnion, collection, collectionGroup, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 let env: RulesTestEnvironment;
@@ -234,5 +234,74 @@ describe('la Prueba', () => {
   it('el progreso guarda la prueba en curso', async () => {
     const p = { misiones: {}, xpTotal: 0, rango: 'novato', mejorNivelPrueba: 2, pruebaEnCurso: { intento: 'i1', inicio: 1, tareasCompletadas: ['1.1'], reinicios: 0, historial: 1 } };
     await assertSucceeds(setDoc(doc(como('ana'), 'progress/ana'), p));
+  });
+});
+
+describe('Alerta roja', () => {
+  beforeEach(sembrar);
+  const alerta = () => ({ reto: 'alerta-04', inicio: serverTimestamp(), duracion: 180, porcentaje: 70, cerradaEn: null });
+  const entrar = (cuenta = true) => ({ cuenta, entrada: serverTimestamp(), hechoEn: null });
+  const lanzar = () => setDoc(doc(como('prof'), 'alertas/a1'), alerta());
+  const mia = (uid = 'ana') => doc(como(uid), `alertas/a1/participantes/${uid}`);
+
+  it('solo la lanza y la cambia el profesor; los alumnos activos la leen', async () => {
+    await assertFails(setDoc(doc(como('ana'), 'alertas/a1'), alerta()));
+    await assertFails(setDoc(doc(como('prof'), 'alertas/a1'), { ...alerta(), inicio: Timestamp.fromMillis(1) }));
+    await assertFails(setDoc(doc(como('prof'), 'alertas/a1'), { ...alerta(), porcentaje: 0 }));
+    await assertSucceeds(lanzar());
+    await assertSucceeds(getDocs(query(collection(como('ana'), 'alertas'), orderBy('inicio', 'desc'), limit(1))));
+    await assertFails(getDocs(collection(como('luis'), 'alertas')));
+    await assertFails(updateDoc(doc(como('ana'), 'alertas/a1'), { duracion: 600 }));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'alertas/a1'), { duracion: 240 }));
+    await assertFails(updateDoc(doc(como('prof'), 'alertas/a1'), { reto: 'alerta-05' }));
+  });
+
+  it('cada alumno entra y cumple la orden una vez, con la hora del servidor', async () => {
+    await lanzar();
+    await assertFails(setDoc(mia(), { ...entrar(), hechoEn: serverTimestamp() }));
+    await assertFails(setDoc(mia(), entrar(false)));
+    await assertFails(setDoc(doc(como('ana'), 'alertas/a1/participantes/prof'), entrar()));
+    await assertFails(setDoc(mia('prof'), entrar(false)));
+    await assertSucceeds(setDoc(mia(), entrar()));
+    await assertFails(updateDoc(mia(), { hechoEn: Timestamp.fromMillis(1) }));
+    await assertFails(updateDoc(mia(), { cuenta: false }));
+    await assertSucceeds(updateDoc(mia(), { visto: serverTimestamp() }));
+    await assertSucceeds(updateDoc(mia(), { hechoEn: serverTimestamp() }));
+    await assertFails(updateDoc(mia(), { hechoEn: serverTimestamp() }));
+    await assertFails(updateDoc(mia(), { hechoEn: null }));
+    await assertSucceeds(getDocs(collection(como('prof'), 'alertas/a1/participantes')));
+    await assertSucceeds(getDocs(collection(como('ana'), 'alertas/a1/participantes')));
+  });
+
+  it('un tester participa sin contar para la clase', async () => {
+    await updateDoc(doc(como('prof'), 'users/ana'), { rol: 'tester' });
+    await lanzar();
+    await assertFails(setDoc(mia(), entrar(true)));
+    await assertSucceeds(setDoc(mia(), entrar(false)));
+  });
+
+  it('terminada o pasada de tiempo, ya no se puede entrar ni cumplir la orden', async () => {
+    await lanzar();
+    await assertSucceeds(setDoc(mia(), entrar()));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'alertas/a1'), { cerradaEn: serverTimestamp() }));
+    await assertFails(updateDoc(mia(), { hechoEn: serverTimestamp() }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'alertas/a1'), { ...alerta(), inicio: Timestamp.fromMillis(Date.now() - 200_000) });
+    });
+    await assertFails(updateDoc(mia(), { hechoEn: serverTimestamp() }));
+  });
+
+  it('la XP de retos va en su documento, propio y con un máximo por reto', async () => {
+    const fila = { alias: 'AnaG', xp: 125, superadas: { 'alerta-01': 75, 'alerta-02': 50 }, oculto: false };
+    const ref = (uid: string) => doc(como(uid), 'retosClase/ana');
+    await assertSucceeds(setDoc(ref('ana'), fila));
+    await assertFails(setDoc(ref('ana'), { ...fila, xp: 151 }));
+    await assertFails(setDoc(ref('ana'), { ...fila, oculto: true }));
+    await assertFails(setDoc(doc(como('ana'), 'retosClase/prof'), fila));
+    await assertSucceeds(getDoc(ref('ana')));
+    await assertFails(getDocs(collection(como('ana'), 'retosClase')));
+    await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { rankingActivo: true }));
+    await assertSucceeds(getDocs(collection(como('ana'), 'retosClase')));
+    await assertSucceeds(updateDoc(ref('prof'), { oculto: true }));
   });
 });

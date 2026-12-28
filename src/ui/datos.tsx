@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { CONFIG_FIREBASE } from '../firebase/config';
 import { CONFIG_INICIAL, type ConfigGlobal } from '../firebase/modelo';
 import { ServicioFirebase, esPermisoDenegado } from '../firebase/servicio';
+import type { Alerta, RetosClase } from '../game/alerta';
 import { logro } from '../game/logros';
 import type { EntradaHistorial, IntentoPrueba } from '../game/prueba';
 import { type AvisoLogro, Contexto, type Datos, type EstadoSesion } from './contexto';
@@ -103,6 +104,8 @@ function ProveedorLocal({ children }: { children: ReactNode }) {
         setProgreso(vacio);
       },
       servicio: null,
+      alerta: null,
+      retosClase: null,
       recargar: () => {},
     }),
     [progreso, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso],
@@ -115,6 +118,8 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
   const [progreso, setProgreso] = useState<Progreso>(progresoVacio);
   const [config, setConfig] = useState<ConfigGlobal | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  const [alerta, setAlerta] = useState<Alerta | null>(null);
+  const [retosClase, setRetosClase] = useState<RetosClase | null>(null);
 
   /** Un permission-denied en algo propio = cuenta desactivada (GDD 15.4): fuera y aviso. */
   const alErrorPropio = useCallback(
@@ -184,6 +189,21 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     };
   }, [srv, uid, alErrorPropio]);
 
+  // Alerta roja. Un error aquí nunca cierra la sesión: si las reglas nuevas aún no están publicadas,
+  // el juego sigue igual pero sin alertas.
+  useEffect(() => {
+    if (!uid) return;
+    const sinAlertas = (e: unknown) => console.warn('Alerta roja no disponible', e);
+    const a = srv.alertas.escuchar(1, (l) => setAlerta(l[0] ?? null), sinAlertas);
+    const b = srv.alertas.escucharRetos(uid, setRetosClase, sinAlertas);
+    return () => {
+      a();
+      b();
+      setAlerta(null);
+      setRetosClase(null);
+    };
+  }, [srv, uid]);
+
   // Cambios que no llegaron a Firestore (sin conexión): se reintentan al volver la red. Una
   // transacción no funciona sin conexión, así que la cola es nuestra.
   const pendientes = useRef<((p: Progreso) => Progreso)[]>([]);
@@ -241,9 +261,11 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       claveLocal: uid ?? 'fuera',
       borrarProgresoLocal: () => {},
       servicio: srv,
+      alerta,
+      retosClase,
       recargar: () => setVuelta((v) => v + 1),
     }),
-    [sesion, progreso, config, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso, uid, srv],
+    [sesion, progreso, config, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso, uid, srv, alerta, retosClase],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

@@ -13,6 +13,10 @@ export interface AlertaDef extends ExtraDef {
   quien: IdPersonaje;
   /** Qué está pasando, en una frase: se lee en el aviso y en el proyector. */
   aviso: string;
+  /** Qué se practica, para la lista del panel. */
+  practica: string;
+  /** Pregunta con la que ayudar a un compañero sin darle la solución. */
+  ayuda: string;
 }
 
 export const ALERTAS: readonly AlertaDef[] = [
@@ -23,6 +27,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'morfeo',
     titulo: 'Identidad falsa',
     aviso: 'Los agentes revisan las consolas una por una. Hay que hacerse pasar por Zion.',
+    practica: 'Ponerse el prompt Zion> y mostrar la versión',
+    ayuda: 'qué orden cambia el texto que sale antes del cursor',
     enunciado: 'Cambia el prompt para que se vea **exactamente** `Zion>` y, con ese disfraz puesto, muestra la **versión** de Windows.',
     validador: { t: 'seq', items: [{ t: 'prompt', igual: 'Zion$G' }, { t: 'all', items: [{ t: 'prompt', igual: 'Zion$G' }, { t: 'ran', patron: r`^ver$`, flags: 'i' }] }] },
     solucion: { comandos: ['prompt Zion$G', 'ver'] },
@@ -34,6 +40,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'tanque',
     titulo: 'Punto de encuentro',
     aviso: 'La unidad C: está vigilada. Toda la tripulación tiene que salir de ahí.',
+    practica: 'Llegar a D:\\Datos\\Fotos y listarla',
+    ayuda: 'en qué unidad está la carpeta y cómo se cambia de unidad',
     enunciado: 'Ve a la carpeta `Fotos`, que está dentro de `D:\\Datos`, y **lista** lo que hay en ella.',
     validador: {
       t: 'all',
@@ -51,6 +59,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'switch',
     titulo: 'Refugio de emergencia',
     aviso: 'Zion necesita un refugio nuevo antes de que lleguen los centinelas.',
+    practica: 'Crear carpetas y comprobarlas con tree',
+    ayuda: 'qué orden crea una carpeta y dónde la está creando',
     enunciado: 'En `C:\\Taller`, crea la carpeta `Refugio` y, dentro de ella, `Agua` y `Armas`. Después, comprueba el resultado con `tree`.',
     validador: {
       t: 'all',
@@ -68,6 +78,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'apoc',
     titulo: 'Salvar los planos',
     aviso: 'Los agentes van a registrar esta carpeta. Los planos se salvan, el secreto desaparece.',
+    practica: 'Copiar un fichero y borrar otro',
+    ayuda: 'qué orden copia ficheros y cuál los borra',
     enunciado: 'Deja una **copia** de `plano.txt` en la carpeta `Backup`, sin quitar el original, y **borra** `secreto.txt`.',
     validador: {
       t: 'all',
@@ -85,6 +97,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'mouse',
     titulo: 'Borrar las huellas',
     aviso: 'Hemos dejado temporales por todas partes y los agentes siguen el rastro.',
+    practica: 'Borrar y mover en grupo con comodines',
+    ayuda: 'qué símbolo significa «cualquier nombre»',
     enunciado: 'En `C:\\Galeria`, borra **de una sola vez** todos los ficheros `.tmp` y mueve **de una sola vez** todos los `.jpg` a la carpeta `Fotos`.',
     validador: {
       t: 'all',
@@ -114,6 +128,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'trinity',
     titulo: 'El rastreador oculto',
     aviso: 'Alguien ha escondido un rastreador en el pendrive. Con un dir normal no se ve.',
+    practica: 'Encontrar y borrar un fichero oculto',
+    ayuda: 'cómo se ven los ficheros ocultos y qué atributos impiden borrarlos',
     enunciado: 'En `E:\\` hay un `.exe` **oculto y de solo lectura** cuyo nombre empieza por `rastreador`. Encuéntralo y **bórralo**.',
     setup: { E: { 'rastreador_77.exe': { contenido: 'MZ...', attrs: 'rh', exe: 'Posición enviada a los agentes.' } } },
     validador: { t: 'fs', asserts: [{ noExiste: r`E:\rastreador_77.exe` }] },
@@ -126,6 +142,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'morfeo',
     titulo: 'Evacuar el proyecto',
     aviso: 'La nave cae en minutos. El proyecto entero tiene que salir en el pendrive.',
+    practica: 'Copiar un árbol entero con xcopy',
+    ayuda: 'qué opción de xcopy incluye también las carpetas vacías',
     enunciado: 'Copia `C:\\Proyecto` **completo** en `E:\\Rescate`: todos los ficheros y todas las carpetas, **también las vacías**.',
     validador: {
       t: 'fs',
@@ -145,6 +163,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'tanque',
     titulo: 'Señal interceptada',
     aviso: 'Hemos captado la radio de los agentes, pero viene mezclada con ruido.',
+    practica: 'Filtrar líneas con find y guardarlas',
+    ayuda: 'qué orden busca un texto y qué símbolo guarda el resultado',
     enunciado: 'En `radio.txt` hay ruido y mensajes de los agentes. Guarda en `agentes.txt` **solo** las líneas que contengan la palabra `AGENTE`, sin escribirlas a mano.',
     setup: {
       C: {
@@ -177,6 +197,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'tanque',
     titulo: 'La baliza',
     aviso: 'Nos hemos quedado sin radio. Cada consola tiene que emitir una señal de socorro.',
+    practica: 'Escribir un .bat y ejecutarlo',
+    ayuda: 'qué línea evita que se vean los comandos',
     enunciado: 'Crea en `C:\\Scripts` el script `baliza.bat` y ejecútalo. En pantalla debe verse **solo** `SOS Zion`, sin los comandos.',
     validador: {
       t: 'all',
@@ -194,6 +216,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'morfeo',
     titulo: 'Llamada a la tripulación',
     aviso: 'Hay tripulantes fuera de la nave. Hay que llamarlos por su nombre, uno a uno.',
+    practica: 'Un .bat con parámetro',
+    ayuda: 'cómo se escribe el primer parámetro dentro del script',
     enunciado:
       'Crea en `C:\\Fabrica` el script `llama.bat`, que recibe un nombre como **parámetro**. Con `llama Trinity` debe verse **solo** `Trinity, vuelve a la nave`. Se probará con otros nombres.',
     validador: {
@@ -210,6 +234,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'cypher',
     titulo: 'La compuerta',
     aviso: 'La compuerta no distingue a los nuestros de los agentes. Que mire si hay llave.',
+    practica: 'Un .bat que decide con if exist',
+    ayuda: 'cómo se pregunta en un script si existe un fichero',
     enunciado:
       'Crea en `C:\\Scripts` el script `puerta.bat`. Si existe el fichero `llave.txt`, muestra **solo** `Abierta`; si no existe, **solo** `Cerrada`.',
     validador: {
@@ -232,6 +258,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'mouse',
     titulo: 'Hangares de emergencia',
     aviso: 'Vuelven tres naves a la vez y no hay hangar para ninguna.',
+    practica: 'Crear tres carpetas con un for',
+    ayuda: 'cuántos % lleva la variable del for en la consola',
     enunciado: 'En `C:\\Scripts`, crea las carpetas `Logos`, `Icaro` y `Vigilante` con **un solo** `for`, escrito en la consola.',
     validador: {
       t: 'all',
@@ -249,6 +277,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     quien: 'trinity',
     titulo: 'El topo',
     aviso: 'Cypher ha dejado un agente dentro del sistema. Hay que echarlo y avisar a Logos.',
+    practica: 'Cerrar un proceso y hacer ping a una nave',
+    ayuda: 'qué opción de taskkill obliga a cerrar un proceso',
     enunciado: 'Cierra el proceso `agente_smith.exe`, que no se deja cerrar por las buenas. Después, comprueba con `ping` que la nave `logos` responde.',
     validador: {
       t: 'all',

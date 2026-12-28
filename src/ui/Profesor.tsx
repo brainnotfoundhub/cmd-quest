@@ -6,6 +6,7 @@ import type { UsuarioDoc } from '../firebase/modelo';
 import type { ExamenAlumno } from '../firebase/servicio';
 import type { Progreso } from '../game/progreso';
 import { useDatos } from './contexto';
+import { AlertaRoja } from './profesor/AlertaRoja';
 import { Alumnos } from './profesor/Alumnos';
 import { Estadisticas } from './profesor/Estadisticas';
 import { Misiones } from './profesor/Misiones';
@@ -29,6 +30,7 @@ const SECCIONES = [
   ['alumnos', 'Alumnos'],
   ['estadisticas', 'Estadísticas'],
   ['misiones', 'Misiones y ranking'],
+  ['alerta', 'Alerta roja'],
   ['prueba', 'La Prueba'],
   ['usuarios', 'Usuarios'],
 ] as const;
@@ -108,6 +110,7 @@ export function Profesor() {
           {seccion === 'alumnos' && <Alumnos datos={datos} />}
           {seccion === 'estadisticas' && <Estadisticas datos={datos} config={config} />}
           {seccion === 'misiones' && <Misiones datos={datos} config={config} servicio={servicio} />}
+          {seccion === 'alerta' && <AlertaRoja config={config} servicio={servicio} />}
           {seccion === 'prueba' && <PruebaPanel datos={datos} />}
           {seccion === 'usuarios' && <Usuarios datos={datos} servicio={servicio} uidProfesor={sesion.uid} recargar={cargar} />}
         </div>

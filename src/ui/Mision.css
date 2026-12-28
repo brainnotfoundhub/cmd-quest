@@ -425,6 +425,16 @@
   --ambiente-led: #ff8a47;
 }
 
+/* Alerta roja (src/ui/alerta): rojo, distinto de los naranjas del rastreo. */
+.mision[data-ambiente='alerta'] {
+  --ambiente: #ff5a4d;
+  --ambiente-rotulo: #ff8f84;
+  --ambiente-barra: #5a1710;
+  --ambiente-panel: #251210;
+  --ambiente-marco: #ff5a4d;
+  --ambiente-led: #ff5a4d;
+}
+
 /* Rastreo: de ámbar a naranja intenso según se acercan los agentes. */
 .mision[data-ambiente='rastreo-bajo'] {
   --ambiente: #e5c05a;
