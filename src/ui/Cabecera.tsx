@@ -52,22 +52,6 @@ export function Cabecera() {
         <NavLink to="/" end className={clase}>
           Misiones
         </NavLink>
-        <NavLink to="/chuleta" className={clase}>
-          Chuleta
-        </NavLink>
-        {profesor && (
-          <NavLink to="/profesor" className={clase}>
-            Panel del profesor
-          </NavLink>
-        )}
-        {servicio && (profesor || config?.rankingActivo) && (
-          <NavLink to="/ranking" className={clase}>
-            Ranking
-          </NavLink>
-        )}
-        <NavLink to="/perfil" className={clase}>
-          Perfil
-        </NavLink>
         {profesor || todas || progreso.misiones.m01?.completada ? (
           <NavLink to="/laboratorio" className={clase}>
             Laboratorio
@@ -76,6 +60,22 @@ export function Cabecera() {
           <span className="boton boton--secundario cabecera__desactivado" title="Se abre al completar la misión 1">
             <span aria-hidden="true">🔒 </span>Laboratorio
           </span>
+        )}
+        <NavLink to="/chuleta" className={clase}>
+          Chuleta
+        </NavLink>
+        {servicio && (profesor || config?.rankingActivo) && (
+          <NavLink to="/ranking" className={clase}>
+            Ranking
+          </NavLink>
+        )}
+        <NavLink to="/perfil" className={clase}>
+          Perfil
+        </NavLink>
+        {profesor && (
+          <NavLink to="/profesor" className={clase}>
+            Panel del profesor
+          </NavLink>
         )}
       </nav>
     </header>
