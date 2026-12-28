@@ -54,7 +54,7 @@ export interface DetalleMision {
   tutorialHecho: boolean;
 }
 
-/** Detalle por misión de un alumno (GDD 15, sección Alumnos). */
+/** Detalle por misión de un alumno (GDD 15, pestaña Progreso). */
 export function detalleAlumno(p: Progreso | undefined): DetalleMision[] {
   return MISIONES.map((m) => {
     const pm = p?.misiones[m.id];
