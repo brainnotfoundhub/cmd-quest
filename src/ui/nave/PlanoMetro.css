@@ -300,12 +300,14 @@
   box-shadow: 0 0 14px var(--extra);
 }
 
-/* Pegada al borde derecho del monitor, aunque el plano no llegue hasta él. Su tamaño sigue al del plano. */
+/* En la esquina del monitor, aunque el plano no llegue hasta ella, con el mismo margen a la derecha que abajo.
+   Su tamaño sigue al del plano. */
 .lineas {
   --u: calc(var(--ancho-plano) / 100);
+  --margen: 3.5cqh;
   position: absolute;
-  right: 0;
-  bottom: 3.5%;
+  right: var(--margen);
+  bottom: var(--margen);
   width: calc(26 * var(--u));
   box-sizing: border-box;
   padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.9 * var(--u));
@@ -314,7 +316,6 @@
   color: #d8ffe5;
   background: rgb(2 14 7 / 0.93);
   border: 1px solid #1cb058;
-  border-right: 0;
 }
 
 .lineas__titulo {
@@ -423,7 +424,7 @@
   /* Va con el plano al desplazarlo, en su extremo derecho. */
   .lineas {
     right: auto;
-    left: calc(74 * var(--u));
+    left: calc(74 * var(--u) - var(--margen));
   }
 }
 
