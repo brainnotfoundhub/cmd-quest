@@ -7,8 +7,9 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { Timestamp, arrayUnion, collection, collectionGroup, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
-import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { borrarDatosDe } from '../../src/firebase/borrado';
 
 let env: RulesTestEnvironment;
 
@@ -303,5 +304,68 @@ describe('Alerta roja', () => {
     await assertSucceeds(updateDoc(doc(como('prof'), 'config/global'), { rankingActivo: true }));
     await assertSucceeds(getDocs(collection(como('ana'), 'retosClase')));
     await assertSucceeds(updateDoc(ref('prof'), { oculto: true }));
+  });
+});
+
+describe('borrar cuentas', () => {
+  beforeEach(sembrar);
+  const rutas = (uid: string) => [
+    `users/${uid}`,
+    `progress/${uid}`,
+    `leaderboard/${uid}`,
+    `retosClase/${uid}`,
+    `exams/${uid}`,
+    `exams/${uid}/attempts/i1`,
+    `exams/${uid}/attempts/i2`,
+    `alertas/a1/participantes/${uid}`,
+    `alertas/a2/participantes/${uid}`,
+  ];
+  const borrar = (como_: string, uid: string) => borrarDatosDe(como(como_) as unknown as Firestore, uid);
+  /** Cuáles de sus documentos existen. */
+  const quedan = async (uid: string) => {
+    const r: string[] = [];
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      for (const p of rutas(uid)) if ((await getDoc(doc(ctx.firestore(), p))).exists()) r.push(p);
+    });
+    return r;
+  };
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'users/prof2'), ficha('prof.dos', 'profesor'));
+      for (const a of ['a1', 'a2']) await setDoc(doc(db, `alertas/${a}`), { reto: 'alerta-01' });
+      for (const uid of ['ana', 'luis']) for (const p of rutas(uid).slice(1)) await setDoc(doc(db, p), { x: 1 });
+    });
+  });
+
+  it('el profesor borra la cuenta con todos sus datos, sin tocar los de otros', async () => {
+    await borrar('prof', 'ana');
+    expect(await quedan('ana')).toEqual([]);
+    expect(await quedan('luis')).toEqual(rutas('luis'));
+    // Quien tuviera la sesión abierta ya no puede volver a escribir.
+    await assertFails(setDoc(doc(como('ana'), 'progress/ana'), { misiones: {}, xpTotal: 0, rango: 'novato' }));
+  });
+
+  it('una cuenta sin datos o desactivada también se borra', async () => {
+    await borrar('prof', 'prof2');
+    await borrar('prof', 'luis');
+    expect(await quedan('prof2')).toEqual([]);
+    expect(await quedan('luis')).toEqual([]);
+  });
+
+  it('nadie se borra a sí mismo ni al profesor inicial, y un alumno no borra a nadie', async () => {
+    await assertFails(deleteDoc(doc(como('prof'), 'users/prof')));
+    await assertFails(deleteDoc(doc(como('prof2'), 'users/prof2')));
+    await assertFails(deleteDoc(doc(como('prof2'), 'users/prof')));
+    await assertFails(deleteDoc(doc(como('ana'), 'users/luis')));
+    await assertFails(deleteDoc(doc(como('ana'), 'users/ana')));
+  });
+
+  it('si no se permite borrar la ficha, no se borra nada', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users/ana'), { esInicial: true });
+    });
+    await assertFails(borrar('prof', 'ana'));
+    expect(await quedan('ana')).toEqual(rutas('ana'));
   });
 });

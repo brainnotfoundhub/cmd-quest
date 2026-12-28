@@ -107,6 +107,12 @@ pre {
   color: var(--acento-vivo);
 }
 
+.boton--peligro {
+  color: #1c0707;
+  background: var(--error);
+  border-color: var(--error);
+}
+
 /* Todos los checkbox se ven como un interruptor del puente de mando. */
 label:has(> input[type='checkbox']) {
   display: inline-flex;
