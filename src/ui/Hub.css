@@ -637,7 +637,7 @@
   }
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 2200px) {
   .nave__puente {
     grid-template-columns: 18rem minmax(0, 1fr) 25rem;
   }
