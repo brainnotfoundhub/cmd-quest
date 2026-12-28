@@ -39,6 +39,9 @@
 
 .profesor__alta label {
   display: grid;
+  /* Los desplegables con nombres largos no se salen de su columna. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 0.25rem;
   color: var(--texto-suave);
   font-size: 0.9rem;
@@ -89,7 +92,7 @@
 
 .profesor__tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
   gap: 0.6rem;
   margin: 0;
 }
@@ -287,13 +290,13 @@
 }
 
 /* La tabla por persona crece con cada misión: solo cabe al lado de la otra en pantallas anchas. */
-@media (min-width: 1500px) {
+@media (min-width: 1600px) {
   .estad__columnas {
     grid-template-columns: minmax(34rem, 2fr) 3fr;
   }
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 1800px) {
   .misiones__columnas {
     grid-template-columns: minmax(0, 1fr) 24rem;
   }
