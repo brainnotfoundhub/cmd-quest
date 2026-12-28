@@ -1,19 +1,20 @@
-// Mapa de misiones (GDD 4.2), estilo «La nave»: puente de mando con la tripulación, el mapa de la
-// Matrix en un monitor y el informe de la misión elegida. Con cuentas (F5), el profesor desbloquea
+// Mapa de misiones (GDD 4.2), estilo «La nave»: un monitor con la red de misiones dibujada como un
+// plano de metro sobre la ciudad y, debajo, el informe de la misión elegida. Con cuentas (F5), el profesor desbloquea
 // las misiones y el mapa se actualiza al momento. Sin Firebase configurado, modo local.
 
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { EXTRAS } from '../content/missions/extras';
 import { type Acceso, misionAccesible } from '../game/acceso';
 import { contarExtras, extraActivo, extraHecho, extraVisible } from '../game/extras';
 import { progresoDe } from '../game/progreso';
-import { Avatar } from './avatar/Avatar';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import './Hub.css';
-import { TRIPULACION, contactoDe, puntoMapa } from './nave/tripulacion';
+import { movimientoReducido } from './movimiento';
+import { PlanoMetro } from './nave/PlanoMetro';
+import { contactoDe } from './nave/tripulacion';
 import { Tecleado } from './Tecleado';
 import { cambiarTodasAbiertas, useTodasAbiertas } from './todasAbiertas';
 import { useTitulo } from './titulo';
@@ -22,6 +23,9 @@ const TEXTO_BLOQUEO: Record<Exclude<Acceso, 'ok'>, string> = {
   profesor: 'Bloqueada por el profesor',
   previa: 'Completa la misión anterior',
 };
+
+/** Lo que tarda el plano en acercarse a la estación antes de abrir la misión. */
+const MS_CONEXION = 850;
 
 type Estado = 'completada' | 'bloqueada' | 'en-curso' | 'disponible';
 
@@ -53,7 +57,6 @@ export function Hub() {
 
   const hechas = MISIONES.filter((m) => progresoDe(progreso, m.id).completada).length;
   const siguiente = MISIONES.find((m) => acceso(m.numero) === 'ok' && !progresoDe(progreso, m.id).completada);
-  const saludo = usuario ? `Conexión establecida. Hola, ${usuario.alias}.` : 'Conexión establecida. Hola, operador.';
   const objetivo = siguiente
     ? `Siguiente objetivo: misión ${String(siguiente.numero).padStart(2, '0')} · ${siguiente.titulo}.`
     : hechas === MISIONES.length
@@ -109,21 +112,11 @@ export function Hub() {
   const hayExtras = extras > 0 || puntos.some((p) => p.extra);
   const sel = puntos.find((p) => p.numero === (elegida ?? porDefecto)) ?? puntos[0];
   const extraElegido = enExtra ? sel.extra : null;
-  const alcanzada = Math.max(1, ...puntos.filter((p) => p.acceso === 'ok').map((p) => p.numero));
+  const pendiente = puntos.find((p) => p.acceso === 'ok' && p.estado !== 'completada');
+  const { entrando, conectar } = useConexion();
 
   return (
     <main className="nave">
-      <section className="nave__estado" aria-label="Estado">
-        <Tecleado lineas={[saludo, objetivo]} />
-        <BarraProgreso hechas={hechas} total={MISIONES.length} />
-        {hayExtras && (
-          <p className="hub__barra">
-            EXTRAS {extras > 0 && <span className="extra-color" aria-hidden="true">{'★'.repeat(extras)} </span>}
-            {extras}/{MISIONES.length}
-          </p>
-        )}
-      </section>
-
       {local && (
         <p className="hub__aviso" role="note">
           Versión de prueba sin cuentas: el progreso se guarda solo en este navegador.
@@ -135,118 +128,62 @@ export function Hub() {
         </p>
       )}
 
-      <div className="nave__puente">
-        <aside className="nave__tripulacion" aria-label="Tripulación">
-          <h2 className="nave__rotulo">Tripulación</h2>
-          <ul>
-            {TRIPULACION.map((t) => {
-              const activo = t.desde <= alcanzada;
-              return (
-                <li key={t.nombre} className={activo ? 'tripulante' : 'tripulante tripulante--ausente'}>
-                  <span className="tripulante__retrato">
-                    {activo ? <Avatar variante={t.avatar} hablando={false} ancho={44} /> : <span aria-hidden="true">?</span>}
-                  </span>
-                  <span>
-                    <span className="tripulante__nombre">{activo ? t.nombre : '???'}</span>
-                    <span className="tripulante__papel">{activo ? t.papel : `Aparece en la misión ${String(t.desde).padStart(2, '0')}`}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
-
-        <section className="nave__monitor" aria-label="Mapa de la Matrix">
-          <div className="crt">
-            <p className="crt__rotulo">Mapa de la Matrix · elige punto de entrada</p>
-            <svg className="crt__ruta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <polyline points={puntos.map((_, i) => puntoMapa(i).join(',')).join(' ')} vectorEffect="non-scaling-stroke" />
-            </svg>
-            <ol className="crt__puntos">
-              {puntos.map((p, i) => {
-                const [x, y] = puntoMapa(i);
-                const clases = [
-                  'punto',
-                  `punto--${p.estado}`,
-                  p.numero === sel.numero && !extraElegido ? 'punto--elegido' : '',
-                  p.prueba ? 'punto--prueba' : '',
-                  x > 70 ? 'punto--izquierda' : '',
-                ].join(' ');
-                return (
-                  <li key={p.numero} className={clases} style={{ left: `${x}%`, top: `${y}%` }}>
-                    <button
-                      type="button"
-                      onClick={() => elegir(p.numero, false)}
-                      aria-pressed={p.numero === sel.numero && !extraElegido}
-                      aria-label={`${p.prueba ? 'La Prueba' : `Misión ${p.numero}: ${p.titulo}`} (${p.estado.replace('-', ' ')})`}
-                    >
-                      <span className="punto__marca" aria-hidden="true" />
-                      <span className="punto__texto" aria-hidden="true">
-                        {String(p.numero).padStart(2, '0')}
-                        <span className="punto__nombre"> {p.titulo}</span>
-                      </span>
-                    </button>
-                    {p.extra && (
-                      <button
-                        type="button"
-                        className={`punto__extra${p.extra.hecho ? ' punto__extra--hecho' : ''}${extraElegido && p.numero === sel.numero ? ' punto__extra--elegido' : ''}`}
-                        onClick={() => elegir(p.numero, true)}
-                        aria-pressed={extraElegido !== null && p.numero === sel.numero}
-                        aria-label={`Reto extra de la misión ${p.numero}: ${p.extra.titulo} (${p.extra.hecho ? 'conseguido' : 'disponible'})`}
-                        title="Reto extra"
-                      >
-                        {p.extra.hecho ? '★' : '☆'}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-          <p className="nave__leyenda" aria-hidden="true">
-            <span className="punto--completada">◆</span> completada <span className="punto--disponible">◆</span> disponible{' '}
-            <span className="punto--bloqueada">◆</span> bloqueada <span className="punto--prueba">◆</span> La Prueba
-            {puntos.some((p) => p.extra) && (
-              <>
-                {' '}
-                <span className="extra-color">☆</span> reto extra <span className="extra-color">★</span> extra conseguido
-              </>
-            )}
-          </p>
+      <div className="crt nave__monitor">
+        <section className="nave__estado" aria-label="Estado">
+          <Tecleado lineas={[objetivo]} />
+          <BarraProgreso hechas={hechas} total={MISIONES.length} />
+          {hayExtras && (
+            <p className="nave__extras extra-color" role="img" aria-label={`Retos extra: ${extras} de ${MISIONES.length}`}>
+              ★ {extras}/{MISIONES.length}
+            </p>
+          )}
         </section>
 
-        <aside className="nave__informe" aria-label="Informe de misión" aria-live="polite">
-          <h2 className="nave__rotulo">Informe de misión</h2>
+        <section aria-label="Mapa de misiones">
+          <PlanoMetro
+            paradas={puntos}
+            elegida={sel.numero}
+            enExtra={extraElegido !== null}
+            siguiente={pendiente?.numero ?? null}
+            entrando={entrando}
+            alElegir={elegir}
+          />
+        </section>
+
+        <section className="informe" aria-label="Informe de misión" aria-live="polite">
           {extraElegido ? (
-            <InformeExtra numero={sel.numero} extra={extraElegido} />
+            <InformeExtra numero={sel.numero} extra={extraElegido} alConectar={conectar} />
           ) : (
             <>
-              <p className="informe__numero">{sel.prueba ? 'Examen final' : `Misión ${String(sel.numero).padStart(2, '0')}`}</p>
-              <h3 className="informe__titulo">{sel.titulo}</h3>
-              <p className="informe__texto">{sel.texto}</p>
-              <dl className="informe__datos">
-                <dt>Estado</dt>
-                <dd>
-                  {
-                    { completada: 'Completada', bloqueada: 'Bloqueada', 'en-curso': 'En curso', disponible: 'Disponible' }[sel.estado]
-                  }
+              <div>
+                <p className="informe__numero">{sel.prueba ? 'Examen final' : `Misión ${String(sel.numero).padStart(2, '0')}`}</p>
+                <h2 className="informe__titulo">{sel.titulo}</h2>
+              </div>
+              <div>
+                <p className="informe__texto">{sel.texto}</p>
+                <p className="informe__datos">
+                  {{ completada: 'Completada', bloqueada: 'Bloqueada', 'en-curso': 'En curso', disponible: 'Disponible' }[sel.estado]}
                   {sel.estrellas > 0 && (
                     <>
                       {' '}
                       <Estrellas n={sel.estrellas} extra={sel.extraHecho ? 'conseguida' : sel.extra ? 'pendiente' : undefined} />
                     </>
                   )}
-                </dd>
-                {!sel.prueba && (
-                  <>
-                    <dt>Contacto</dt>
-                    <dd>{contactoDe(sel.numero)}</dd>
-                  </>
-                )}
-              </dl>
+                  {!sel.prueba && <span> · Contacto: {contactoDe(sel.numero)}</span>}
+                </p>
+              </div>
               <div className="informe__accion">
+                {sel.extra && (
+                  <button type="button" className="boton boton--extra-secundario informe__boton" onClick={() => elegir(sel.numero, true)}>
+                    {sel.extra.hecho ? '★ Extra conseguido' : '☆ Ver reto extra'}
+                  </button>
+                )}
                 {sel.acceso === 'ok' ? (
-                  <Link to={sel.ruta} className={sel.estado === 'completada' ? 'boton boton--secundario informe__boton' : 'boton informe__boton'}>
+                  <Link
+                    to={sel.ruta}
+                    onClick={(e) => conectar(e, sel.ruta)}
+                    className={sel.estado === 'completada' ? 'boton boton--secundario informe__boton' : 'boton informe__boton'}
+                  >
                     {sel.boton}
                   </Link>
                 ) : (
@@ -255,15 +192,10 @@ export function Hub() {
                     {TEXTO_BLOQUEO[sel.acceso]}
                   </p>
                 )}
-                {sel.extra && (
-                  <button type="button" className="boton boton--extra-secundario informe__boton" onClick={() => elegir(sel.numero, true)}>
-                    {sel.extra.hecho ? '★ Extra conseguido' : '☆ Ver reto extra'}
-                  </button>
-                )}
               </div>
             </>
           )}
-        </aside>
+        </section>
       </div>
 
       {local && (
@@ -287,25 +219,49 @@ export function Hub() {
   );
 }
 
+type Conectar = (e: MouseEvent<HTMLAnchorElement>, ruta: string) => void;
+
+/** Al entrar en una misión, el plano se acerca a su estación y después se abre. */
+function useConexion(): { entrando: boolean; conectar: Conectar } {
+  const navegar = useNavigate();
+  const [entrando, setEntrando] = useState(false);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(espera.current), []);
+  const conectar: Conectar = (e, ruta) => {
+    // Abrir en otra pestaña o ventana funciona como en cualquier enlace.
+    if (movimientoReducido() || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (entrando) return;
+    setEntrando(true);
+    espera.current = setTimeout(() => navegar(ruta), MS_CONEXION);
+  };
+  return { entrando, conectar };
+}
+
 /** Informe del reto extra de una misión, al pulsar su estrella. */
-function InformeExtra({ numero, extra }: { numero: number; extra: NonNullable<Punto['extra']> }) {
+function InformeExtra({ numero, extra, alConectar }: { numero: number; extra: NonNullable<Punto['extra']>; alConectar: Conectar }) {
   return (
     <>
-      <p className="informe__numero extra-color">
-        {extra.hecho ? '★' : '☆'} Extra · Misión {String(numero).padStart(2, '0')}
-      </p>
-      <h3 className="informe__titulo">{extra.titulo}</h3>
-      <p className="informe__texto">
-        Un reto opcional y más difícil, sin guía ni pistas. Solo necesitas lo que has aprendido hasta esta misión.
-      </p>
-      <dl className="informe__datos">
-        <dt>Estado</dt>
-        <dd>{extra.hecho ? 'Conseguido' : 'Disponible'}</dd>
-        <dt>Premio</dt>
-        <dd className="extra-color">★ 1 estrella extra</dd>
-      </dl>
+      <div>
+        <p className="informe__numero extra-color">
+          {extra.hecho ? '★' : '☆'} Extra · Misión {String(numero).padStart(2, '0')}
+        </p>
+        <h2 className="informe__titulo">{extra.titulo}</h2>
+      </div>
+      <div>
+        <p className="informe__texto">
+          Un reto opcional y más difícil, sin guía ni pistas. Solo necesitas lo que has aprendido hasta esta misión.
+        </p>
+        <p className="informe__datos">
+          {extra.hecho ? 'Conseguido' : 'Disponible'} · Premio: <span className="extra-color">★ 1 estrella extra</span>
+        </p>
+      </div>
       <div className="informe__accion">
-        <Link to={extra.ruta} className={`boton informe__boton ${extra.hecho ? 'boton--extra-secundario' : 'boton--extra'}`}>
+        <Link
+          to={extra.ruta}
+          onClick={(e) => alConectar(e, extra.ruta)}
+          className={`boton informe__boton ${extra.hecho ? 'boton--extra-secundario' : 'boton--extra'}`}
+        >
           {extra.hecho ? 'Repetir' : 'Aceptar el reto extra'}
         </Link>
       </div>
@@ -313,16 +269,14 @@ function InformeExtra({ numero, extra }: { numero: number; extra: NonNullable<Pu
   );
 }
 
-/** Barra de progreso de estilo consola: [██████░░░░░░] 5/13 */
+/** Barra de progreso de las misiones. */
 function BarraProgreso({ hechas, total }: { hechas: number; total: number }) {
-  const ancho = 24;
-  const llenos = Math.round((hechas / total) * ancho);
   return (
-    <p className="hub__barra" role="img" aria-label={`Progreso: ${hechas} de ${total} misiones`}>
-      <span aria-hidden="true">
-        PROGRESO [<span className="hub__barra-llena">{'█'.repeat(llenos)}</span>
-        <span className="hub__barra-vacia">{'░'.repeat(ancho - llenos)}</span>] {hechas}/{total}
+    <p className="nave__progreso" role="img" aria-label={`Progreso: ${hechas} de ${total} misiones`}>
+      <span className="nave__barra">
+        <span style={{ width: `${(hechas / total) * 100}%` }} />
       </span>
+      {hechas}/{total}
     </p>
   );
 }
