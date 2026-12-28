@@ -494,3 +494,28 @@
 .mision .tutor__error-titulo {
   color: #ffa05e;
 }
+
+/* Indicador de rastreo, junto a «Reto 1 de 5». */
+.rastreo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.95rem;
+  color: var(--ambiente-rotulo);
+}
+
+.rastreo__casillas {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.rastreo__casilla {
+  width: 22px;
+  height: 13px;
+  border: 1px solid var(--ambiente);
+}
+
+.rastreo__casilla--llena {
+  background: var(--ambiente);
+}

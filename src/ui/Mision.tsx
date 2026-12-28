@@ -15,7 +15,7 @@ import { extraActivo, extraHecho } from '../game/extras';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
 import { type Ambiente, ambienteDeReto } from '../game/ambiente';
 import { type PasoTutorialHecho, type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
-import { rastreoTrasOrden } from '../game/rastreo';
+import { RASTREO_MAX, rastreoTrasOrden } from '../game/rastreo';
 import { type Rango, rangoDe } from '../game/rangos';
 import { Cronometro } from '../game/cronometro';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
@@ -386,6 +386,7 @@ function Mision({ m }: { m: MissionDef }) {
           <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>
         <span className="mision__progreso">{progresoTexto}</span>
+        {m.rastreo && fase.t === 'reto' && <IndicadorRastreo nivel={linea === LINEA_LOCALIZADO ? RASTREO_MAX : rastreo} />}
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={reiniciarEscenario} disabled={fase.t === 'resultado'}>
             Reiniciar escenario
@@ -503,6 +504,20 @@ function Mision({ m }: { m: MissionDef }) {
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}
     </div>
+  );
+}
+
+/** Rastreo en la barra de la misión: una casilla llena por punto. */
+function IndicadorRastreo({ nivel }: { nivel: number }) {
+  return (
+    <span className="rastreo" role="img" aria-label={`Rastreo: ${nivel} de ${RASTREO_MAX}`}>
+      Rastreo
+      <span className="rastreo__casillas">
+        {Array.from({ length: RASTREO_MAX }, (_, i) => (
+          <span key={i} className={i < nivel ? 'rastreo__casilla rastreo__casilla--llena' : 'rastreo__casilla'} />
+        ))}
+      </span>
+    </span>
   );
 }
 
