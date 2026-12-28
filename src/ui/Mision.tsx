@@ -165,7 +165,7 @@ function Mision({ m }: { m: MissionDef }) {
     }
     eventos.current = [];
     setVista(VISTA_INICIAL);
-    if (f.t === 'reto') seguimiento.current = new SeguimientoReto();
+    if (f.t === 'reto') seguimiento.current = new SeguimientoReto(m.retos[f.i].explorar);
     if (f.t === 'tutorial') setEscuchando(true);
     setExplicando(null);
     const nuevo = escenario === true ? crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null) : escenario === false ? null : escenario;

@@ -163,6 +163,59 @@ export const m01: MissionDef = {
       solucion: { comandos: ['prompt Neo$G'] },
     },
     {
+      id: 'm01-r6',
+      titulo: 'Parte de guardia',
+      enunciado:
+        'Morfeo quiere el parte de guardia con la pantalla limpia. En este orden: **limpia** la pantalla y muestra la **fecha**, la **hora** y la **versión** de Windows, sin cambiar nada.',
+      validador: {
+        t: 'seq',
+        items: [
+          { nombre: 'Pantalla limpia', t: 'ran', patron: r`^cls$`, flags: 'i' },
+          { nombre: 'Fecha en pantalla', t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
+          { nombre: 'Hora en pantalla', t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
+          { nombre: 'Versión en pantalla', t: 'ran', patron: r`^ver$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Son cuatro órdenes, una detrás de otra. A la fecha y a la hora hay que añadirles la opción que solo las muestra.',
+      pista2: 'Escribe `cls`, después `date /t`, después `time /t` y por último `ver`.',
+      solucion: { comandos: ['cls', 'date /t', 'time /t', 'ver'] },
+    },
+    {
+      id: 'm01-r7',
+      titulo: 'El prompt mentiroso',
+      explorar: true,
+      enunciado:
+        'El prompt dice `C:\\Zion>`, pero es falso: alguien lo ha escrito a mano y no estás en esa carpeta.\n1. Haz que vuelva a mostrar la carpeta en la que estás **de verdad**.\n2. Después, déjalo con la palabra `Zion` delante de la carpeta: `Zion C:\\Users\\Alumno>`. La carpeta tiene que cambiar sola si te mueves.',
+      promptInicial: r`C:\Zion$G`,
+      validador: {
+        t: 'seq',
+        items: [
+          { nombre: 'Carpeta de verdad en el prompt', t: 'prompt', igual: '$P$G' },
+          { nombre: 'Zion delante de la carpeta', t: 'ran', patron: r`^prompt\s+Zion(\s|\$S)\$P\$G$`, flags: 'i' },
+        ],
+      },
+      pista1: 'La carpeta actual no se escribe a mano: hay un código que la pone por ti y otro para el signo `>`.',
+      pista2: 'Escribe `prompt $P$G` y después `prompt Zion $P$G`.',
+      solucion: { comandos: ['prompt', 'prompt Zion $P$G'] },
+    },
+    {
+      id: 'm01-r8',
+      titulo: 'Consulta el manual',
+      explorar: true,
+      enunciado:
+        'Hay un código del prompt que no hemos visto: el que escribe el signo `=`. Búscalo en la **ayuda** de `prompt` y deja el prompt exactamente así:\n\n```\nNeo = C:\\Users\\Alumno>\n```\nLa carpeta tiene que cambiar sola si te mueves.',
+      validador: {
+        t: 'seq',
+        items: [
+          { nombre: 'Ayuda de prompt consultada', t: 'ran', patron: r`^(help\s+prompt|prompt\s*/\?)$`, flags: 'i' },
+          { nombre: 'Prompt como se pide', t: 'ran', patron: r`^prompt\s+Neo(\s|\$S)(\$Q|=)(\s|\$S)\$P\$G$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Pide la ayuda con `prompt /?` y busca en la lista la línea del signo igual. El código es `$` y una letra.',
+      pista2: 'El código es `$Q`. Escribe `prompt /?` y después `prompt Neo $Q $P$G`.',
+      solucion: { comandos: ['prompt /?', 'prompt Neo $Q $P$G'] },
+    },
+    {
       id: 'm01-r5',
       titulo: 'Jefe: vuelta a la normalidad',
       jefe: true,

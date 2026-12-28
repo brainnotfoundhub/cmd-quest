@@ -175,6 +175,81 @@ export const m02: MissionDef = {
       solucion: { comandos: ['E:'] },
     },
     {
+      id: 'm02-r6',
+      titulo: 'Ronda por los discos',
+      enunciado:
+        'Trinity necesita saber qué hay en los otros discos. En este orden:\n1. Entra en `D:\\Datos` y lista su contenido.\n2. Entra en `E:\\Trabajos` y lista su contenido.\n3. Vuelve a tu carpeta, `C:\\Users\\Alumno`.',
+      validador: {
+        t: 'seq',
+        items: [
+          { nombre: 'Entrar en Datos', t: 'cwd', ruta: 'D:\\Datos' },
+          { nombre: 'Listar Datos', t: 'out', contiene: 'lista.txt', ambito: 'cualquiera' },
+          { nombre: 'Entrar en Trabajos', t: 'cwd', ruta: 'E:\\Trabajos' },
+          { nombre: 'Listar Trabajos', t: 'out', contiene: 'practica1.txt', ambito: 'cualquiera' },
+          { nombre: 'Volver a tu carpeta', t: 'cwd', ruta: 'C:\\Users\\Alumno' },
+        ],
+      },
+      pista1: 'Para cambiar de unidad y de carpeta a la vez, `cd` necesita una opción. Cuando estés dentro, mira qué hay.',
+      pista2: '`cd /d D:\\Datos`, `dir`, `cd /d E:\\Trabajos`, `dir` y `cd /d C:\\Users\\Alumno`.',
+      solucion: { comandos: ['cd /d D:\\Datos', 'dir', 'cd /d E:\\Trabajos', 'dir', 'cd /d C:\\Users\\Alumno'] },
+    },
+    {
+      id: 'm02-r7',
+      titulo: 'El aviso perdido',
+      explorar: true,
+      enunciado:
+        'El fichero `aviso_zion.txt` está en alguna carpeta dentro de `D:\\Datos\\Mensajes`, pero nadie recuerda en cuál. Encuéntralo y termina **dentro de la carpeta** en la que está.',
+      setup: {
+        D: {
+          Datos: {
+            Mensajes: {
+              Enero: { 'saludo.txt': 'Feliz año desde Zion.' },
+              Febrero: { Urgente: { 'aviso_zion.txt': 'Reunión urgente en Zion.' } },
+              Marzo: {},
+            },
+          },
+        },
+      },
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'Ver el aviso en un listado', t: 'out', contiene: 'aviso_zion.txt', ambito: 'cualquiera' },
+          { nombre: 'Terminar en su carpeta', t: 'cwd', ruta: 'D:\\Datos\\Mensajes\\Febrero\\Urgente', ambito: 'ultimo' },
+        ],
+      },
+      pista1: 'Ve a `Mensajes` y lista cada carpeta. Fíjate en los `<DIR>`: dentro de una carpeta puede haber otra.',
+      pista2: 'Está en `Febrero`, dentro de `Urgente`: `cd /d D:\\Datos\\Mensajes\\Febrero\\Urgente` y después `dir`.',
+      solucion: { comandos: ['D:', 'cd Datos\\Mensajes', 'dir', 'dir Febrero', 'cd Febrero\\Urgente', 'dir'] },
+    },
+    {
+      id: 'm02-r8',
+      titulo: 'Perdido en la Matrix',
+      enunciado:
+        'El prompt solo dice `Neo>` y no sabes dónde estás. En este orden:\n1. Restaura el prompt normal para ver tu carpeta.\n2. Con **una sola orden** y una **ruta relativa**, llega a `C:\\Matrix\\Nivel1\\Almacen`.\n3. Lista lo que hay y muestra la hora.',
+      cwd: 'C:\\Matrix\\Nivel1\\Nivel2\\Tesoro',
+      promptInicial: 'Neo$G',
+      setup: { C: { Matrix: { Nivel1: { Almacen: { 'cuerda.txt': 'Cuerda de 20 metros' } } } } },
+      validador: {
+        t: 'seq',
+        items: [
+          { nombre: 'Prompt normal', t: 'prompt', igual: '$P$G' },
+          {
+            nombre: 'Llegar a Almacen con una orden',
+            t: 'all',
+            items: [
+              { t: 'ran', patron: r`^(cd|chdir)\s*"?\.\.\\\.\.\\(\.\.\\Nivel1\\)?Almacen\\?"?$`, flags: 'i' },
+              { t: 'cwd', ruta: 'C:\\Matrix\\Nivel1\\Almacen' },
+            ],
+          },
+          { nombre: 'Listar lo que hay', t: 'out', contiene: 'cuerda.txt', ambito: 'cualquiera' },
+          { nombre: 'Hora en pantalla', t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
+        ],
+      },
+      pista1: 'Estás dos niveles por debajo de `Nivel1`. En una misma ruta puedes subir con `..` y seguir hacia otra carpeta.',
+      pista2: '`prompt $P$G`, `cd ..\\..\\Almacen`, `dir` y `time /t`.',
+      solucion: { comandos: ['prompt', 'cd ..\\..\\Almacen', 'dir', 'time /t'] },
+    },
+    {
       id: 'm02-r5',
       titulo: 'Jefe: el tesoro',
       jefe: true,

@@ -130,6 +130,74 @@ export const m03: MissionDef = {
       solucion: { comandos: ['rd /s Viejo'], respuestas: ['S'] },
     },
     {
+      id: 'm03-r6',
+      titulo: 'Las salas de la nave',
+      enunciado:
+        'Morfeo necesita una nave nueva en `C:\\Taller`:\n1. Una carpeta `Nave` que contenga `Motores` y `Comedor`.\n2. Dentro de `Motores`, una carpeta `Repuestos`.\n3. Al terminar, muestra el **árbol** de `Nave` para comprobarlo.',
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Carpetas de la nave',
+            t: 'fs',
+            asserts: [{ arbolIgual: 'C:\\Taller\\Nave', esperado: { Motores: { Repuestos: {} }, Comedor: {} } }],
+          },
+          { nombre: 'Árbol en pantalla', t: 'out', regex: r`─Comedor[\s\S]*─Repuestos`, ambito: 'cualquiera' },
+        ],
+      },
+      pista1: '`md` crea de golpe todas las carpetas que falten en una ruta. Con dos órdenes tienes la nave entera.',
+      pista2: '`md Nave\\Motores\\Repuestos`, `md Nave\\Comedor` y `tree Nave`.',
+      solucion: { comandos: ['md Nave\\Motores\\Repuestos', 'md Nave\\Comedor', 'tree Nave'] },
+    },
+    {
+      id: 'm03-r7',
+      titulo: 'La sala que no está vacía',
+      explorar: true,
+      enunciado:
+        'Hay que borrar las salas vacías de `C:\\Taller`, pero una de las tres (`Sala1`, `Sala2` y `Sala3`) guarda una llave.\n1. Averigua cuál es y no la borres.\n2. Borra las otras dos.\n3. En la sala de la llave hay una carpeta vacía que sobra. Bórrala también.',
+      setup: { C: { Taller: { Sala1: {}, Sala2: { Caja: { 'llave.txt': 'Llave de la nave' }, Trastos: {} }, Sala3: {} } } },
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Las dos salas vacías, borradas',
+            t: 'fs',
+            asserts: [{ noExiste: 'C:\\Taller\\Sala1' }, { noExiste: 'C:\\Taller\\Sala3' }, { existe: 'C:\\Taller\\Sala2\\Caja\\llave.txt' }],
+          },
+          {
+            nombre: 'La carpeta que sobra, borrada',
+            t: 'fs',
+            asserts: [{ noExiste: 'C:\\Taller\\Sala2\\Trastos' }, { existe: 'C:\\Taller\\Sala2\\Caja\\llave.txt' }],
+          },
+        ],
+      },
+      pista1: 'Antes de borrar, mira el árbol con los ficheros incluidos. `rd` sin opciones solo borra carpetas vacías, así que no corres peligro.',
+      pista2: '`tree /f`, `rd Sala1`, `rd Sala3` y `rd Sala2\\Trastos`.',
+      solucion: { comandos: ['tree /f', 'rd Sala1', 'rd Sala3', 'rd Sala2\\Trastos'] },
+    },
+    {
+      id: 'm03-r8',
+      titulo: 'Carpetas en el pendrive',
+      enunciado:
+        'Estás en `C:\\Taller`.\n1. Crea en el pendrive la carpeta `E:\\Copias\\2026`.\n2. Crea dentro de ella `Enero` y `Febrero`.\n3. Termina otra vez en `C:\\Taller`.',
+      setup: { E: {} },
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'Carpeta 2026 en el pendrive', t: 'fs', asserts: [{ esCarpeta: 'E:\\Copias\\2026' }] },
+          {
+            nombre: 'Enero y Febrero dentro',
+            t: 'fs',
+            asserts: [{ esCarpeta: 'E:\\Copias\\2026\\Enero' }, { esCarpeta: 'E:\\Copias\\2026\\Febrero' }],
+          },
+          { nombre: 'Terminar en Taller', t: 'cwd', ruta: 'C:\\Taller', ambito: 'ultimo' },
+        ],
+      },
+      pista1: '`md` acepta una ruta completa, aunque sea de otro disco. Para ir al pendrive y volver, recuerda la opción de `cd` que cambia de unidad.',
+      pista2: '`md E:\\Copias\\2026`, `cd /d E:\\Copias\\2026`, `md Enero`, `md Febrero` y `cd /d C:\\Taller`.',
+      solucion: { comandos: ['md E:\\Copias\\2026', 'cd /d E:\\Copias\\2026', 'md Enero', 'md Febrero', 'cd /d C:\\Taller'] },
+    },
+    {
       id: 'm03-r5',
       titulo: 'Jefe: reconstruir Matrix',
       jefe: true,
