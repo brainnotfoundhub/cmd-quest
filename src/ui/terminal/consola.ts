@@ -88,6 +88,8 @@ export class Consola {
       pendiente(null);
     }
     this.term.reset();
+    // xterm escribe en diferido: si queda salida pendiente de la última orden, se borra también.
+    this.term.write('\x1b[0m\x1b[2J\x1b[3J\x1b[H');
     this.col = 0;
     if (cabecera) this.escribir(CABECERA + '\n', 'stdout');
     this.mostrarPrompt(false);

@@ -100,6 +100,8 @@ export interface MissionDef {
   tutorialFs?: VfsSeed;                  // [Ampliación] parche sobre baseFs solo para el tutorial
   tutorial: TutorialStep[];
   retos: ChallengeDef[];
+  /** [Ampliación] En los retos, los agentes rastrean al alumno (ver `src/game/rastreo.ts`). */
+  rastreo?: boolean;
 }
 
 export const r = String.raw;

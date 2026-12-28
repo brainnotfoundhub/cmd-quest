@@ -83,6 +83,21 @@ export const HISTORIA: Record<number, Escena> = {
   },
 };
 
+/** Tanque explica el rastreo antes de los retos de una misión que lo tiene. */
+export const LINEAS_RASTREO: Linea[] = [
+  {
+    quien: 'tanque',
+    texto: 'Cuidado: ahora los agentes escuchan. Cada fallo sube el **rastreo** y la pantalla se pone naranja. Cada reto superado lo baja.',
+  },
+  { quien: 'tanque', texto: 'Si te localizan, te saco y repites ese reto. No hay reloj: piensa con calma antes de pulsar Enter.' },
+];
+
+/** Tanque, cuando el rastreo llega al máximo. */
+export const LINEA_LOCALIZADO: Linea = {
+  quien: 'tanque',
+  texto: '¡Te han localizado! Te he sacado a tiempo. Este reto empieza de nuevo y ya no hay rastro de ti. Los retos superados siguen siendo tuyos.',
+};
+
 /** Morfeo antes de La Prueba. */
 export const LINEA_PRUEBA: Linea = {
   quien: 'morfeo',

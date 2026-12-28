@@ -133,7 +133,7 @@ function Extra({ m }: { m: MissionDef }) {
   };
 
   return (
-    <div className="mision mision--extra">
+    <div className="mision mision--extra" data-ambiente={vista.superado ? 'extra' : vista.error ? 'error' : 'calma'}>
       <header className="mision__barra">
         <span className="mision__lugar">Dentro de la Matrix</span>
         <h1>
