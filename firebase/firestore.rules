@@ -44,7 +44,8 @@ service cloud.firestore {
       allow update: if isTeacher() && usuarioValido(request.resource.data)
         && (resource.data.get('esInicial', false) != true
             || (request.resource.data.activo == true && request.resource.data.rol == 'profesor'));
-      allow delete: if false;
+      // Ni el profesor inicial ni la propia cuenta se pueden borrar.
+      allow delete: if isTeacher() && uid != request.auth.uid && resource.data.get('esInicial', false) != true;
     }
 
     function configValida(d) {

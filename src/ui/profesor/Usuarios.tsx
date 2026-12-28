@@ -1,9 +1,9 @@
-// Usuarios (GDD 15 y 15.1 a 15.3): alta individual y por CSV, activar o desactivar, rol y
-// migración de progreso de una cuenta a otra.
+// Usuarios (GDD 15 y 15.1 a 15.3): alta individual y por CSV, activar, desactivar o borrar,
+// rol y migración de progreso de una cuenta a otra.
 
-import { type ChangeEvent, type FormEvent, useState } from 'react';
-import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto } from '../../firebase/modelo';
-import type { ServicioFirebase } from '../../firebase/servicio';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto, emailDe } from '../../firebase/modelo';
+import { type ServicioFirebase, esPermisoDenegado } from '../../firebase/servicio';
 import { type FilaCsv, PLANTILLA, aCsv, leerCsv } from '../../profesor/csv';
 import type { DatosPanel, Fila } from '../Profesor';
 import { descargar } from './comun';
@@ -19,13 +19,15 @@ interface Props {
 const PAUSA_ALTAS_MS = 400;
 
 const MENSAJE_ALTA = {
-  existe: 'ya existe una cuenta con ese usuario',
+  // Las cuentas del panel ya se comprueban antes: si Firebase dice que existe, solo queda su acceso.
+  existe: 'ese nombre sigue ocupado en Firebase (pasa al borrar una cuenta); elige otro o borra su acceso en la consola de Firebase (Authentication → Usuarios)',
   contrasena: 'contraseña demasiado débil',
   otro: 'error al crear la cuenta',
 } as const;
 
 export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
   const [aviso, setAviso] = useState<string | null>(null);
+  const [borrada, setBorrada] = useState<string | null>(null);
   const existentes = {
     usuarios: new Set(datos.usuarios.map((u) => u.usuario.toLowerCase())),
     alias: new Set(datos.usuarios.map((u) => u.alias.toLowerCase())),
@@ -37,18 +39,33 @@ export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
           {aviso}
         </p>
       )}
+      {borrada && (
+        <p className="profesor__ok" role="status">
+          Cuenta <code>{borrada}</code> borrada con todos sus datos. Ya no puede entrar en el juego. Para volver a usar ese nombre de usuario,
+          borra también <code>{emailDe(borrada)}</code> en{' '}
+          <a href={servicio.consolaAccesos} target="_blank" rel="noreferrer">
+            la consola de Firebase
+          </a>
+          .
+        </p>
+      )}
       <AltaIndividual
         servicio={servicio}
         uidProfesor={uidProfesor}
         existentes={existentes}
         alCrear={(m) => {
+          setBorrada(null);
           setAviso(m);
           void recargar();
         }}
       />
       <AltaCsv servicio={servicio} uidProfesor={uidProfesor} existentes={existentes} alTerminar={() => void recargar()} />
-      <TablaUsuarios datos={datos} servicio={servicio} uidProfesor={uidProfesor} recargar={recargar} />
+      <TablaUsuarios datos={datos} servicio={servicio} uidProfesor={uidProfesor} recargar={recargar} alBorrar={(usuario) => {
+        setAviso(null);
+        setBorrada(usuario);
+      }} />
       <Migrar datos={datos} servicio={servicio} alMigrar={(m) => {
+        setBorrada(null);
         setAviso(m);
         void recargar();
       }} />
@@ -300,7 +317,8 @@ function AltaCsv({
   );
 }
 
-function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
+function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar }: Props & { alBorrar: (usuario: string) => void }) {
+  const [porBorrar, setPorBorrar] = useState<Fila | null>(null);
   const [usuarios, setUsuarios] = useState<Fila[]>(datos.usuarios);
   const [error, setError] = useState<string | null>(null);
   // Si llegan datos nuevos del panel, se usan.
@@ -338,6 +356,7 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
               <th>Alias</th>
               <th>Rol</th>
               <th>Estado</th>
+              <th>Borrar</th>
             </tr>
           </thead>
           <tbody>
@@ -390,6 +409,18 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
                       </label>
                     )}
                   </td>
+                  <td>
+                    {!fija && (
+                      <button
+                        type="button"
+                        className="profesor__enlace profesor__mal"
+                        aria-label={`Borrar la cuenta ${u.usuario}`}
+                        onClick={() => setPorBorrar(u)}
+                      >
+                        Borrar
+                      </button>
+                    )}
+                  </td>
                 </tr>
               );
             })}
@@ -397,9 +428,92 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
         </table>
       </div>
       <p className="acceso__nota">
-        Las cuentas no se pueden borrar desde la web (plan gratuito de Firebase): se desactivan. Una cuenta desactivada sale de la web al momento.
+        Una cuenta desactivada sale de la web al momento y conserva sus datos. Una cuenta borrada los pierde para siempre.
       </p>
+      {porBorrar && (
+        <ConfirmarBorrado
+          cuenta={porBorrar}
+          borrar={() => servicio.borrarUsuario(porBorrar.uid)}
+          alCerrar={() => setPorBorrar(null)}
+          alBorrar={() => {
+            setUsuarios((us) => us.filter((x) => x.uid !== porBorrar.uid));
+            setPorBorrar(null);
+            alBorrar(porBorrar.usuario);
+            void recargar();
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+/** Borrar no tiene vuelta atrás: se confirma siempre, con el foco en Cancelar. */
+function ConfirmarBorrado({
+  cuenta,
+  borrar,
+  alCerrar,
+  alBorrar,
+}: {
+  cuenta: Fila;
+  borrar: () => Promise<void>;
+  alCerrar: () => void;
+  alBorrar: () => void;
+}) {
+  const cancelar = useRef<HTMLButtonElement>(null);
+  const [borrando, setBorrando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => cancelar.current?.focus(), []);
+  useEffect(() => {
+    if (borrando) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && alCerrar();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [alCerrar, borrando]);
+
+  const confirmar = async () => {
+    setBorrando(true);
+    setError(null);
+    try {
+      await borrar();
+      alBorrar();
+    } catch (e) {
+      console.error(e);
+      setBorrando(false);
+      setError(
+        esPermisoDenegado(e)
+          ? 'Faltan las reglas nuevas de Firestore: pega el contenido de firebase/firestore.rules en la consola de Firebase y publícalo. No se ha borrado nada.'
+          : 'No se ha podido borrar. Comprueba la conexión e inténtalo de nuevo.',
+      );
+    }
+  };
+
+  return (
+    <div className="modal__fondo" onClick={() => !borrando && alCerrar()}>
+      <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-borrar" onClick={(e) => e.stopPropagation()}>
+        <h2 id="titulo-borrar">¿Borrar la cuenta {cuenta.usuario}?</h2>
+        <p>
+          Se borrarán para siempre la cuenta de{' '}
+          <strong>
+            {cuenta.nombre} {cuenta.apellidos}
+          </strong>{' '}
+          y todos sus datos: progreso, puestos en el ranking, retos de clase y notas de La Prueba.
+        </p>
+        <p className="modal__nota">No se puede deshacer. Si solo quieres que no entre, desactívala.</p>
+        {error && (
+          <p className="acceso__error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="profesor__fila">
+          <button ref={cancelar} type="button" className="boton boton--secundario" onClick={alCerrar} disabled={borrando}>
+            Cancelar
+          </button>
+          <button type="button" className="boton boton--peligro" onClick={() => void confirmar()} disabled={borrando}>
+            {borrando ? 'Borrando…' : 'Borrar para siempre'}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

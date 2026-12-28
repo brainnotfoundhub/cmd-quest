@@ -36,6 +36,7 @@ import { type Progreso, xpTotal } from '../game/progreso';
 import { type EntradaHistorial, type IntentoPrueba, intentoDesdeDoc } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
 import { ServicioAlertas } from './alertas';
+import { borrarDatosDe } from './borrado';
 import type { ConfigFirebase } from './config';
 import {
   CONFIG_INICIAL,
@@ -310,6 +311,16 @@ export class ServicioFirebase {
     await lote.commit();
     const rol = activo ? ((await getDoc(doc(this.db, 'users', uid))).data() as UsuarioDoc | undefined)?.rol : null;
     await this.alertas.ocultar(uid, rol !== 'alumno');
+  }
+
+  /** Borra para siempre la ficha y los datos de una cuenta. Su acceso sigue en Firebase Auth (`consolaAccesos`). */
+  borrarUsuario(uid: string): Promise<void> {
+    return borrarDatosDe(this.db, uid);
+  }
+
+  /** Página de la consola de Firebase donde se borran los accesos. */
+  get consolaAccesos(): string {
+    return `https://console.firebase.google.com/project/${this.config.projectId}/authentication/users`;
   }
 
   /**
