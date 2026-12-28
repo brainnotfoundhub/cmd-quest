@@ -3,13 +3,13 @@ name: Desplegar en GitHub Pages
 # Un solo sitio con varias versiones:
 #   main → https://<usuario>.github.io/cmd-quest/       (la que usan los alumnos)
 #   dev  → https://<usuario>.github.io/cmd-quest/dev/   (desarrollo y pruebas)
-#   nave → https://<usuario>.github.io/cmd-quest/nave/  (prueba del estilo «La nave»)
+#   gamificacion → https://<usuario>.github.io/cmd-quest/gamificacion/  (pruebas de gamificación)
 # Un push a cualquiera de las ramas reconstruye y publica todas. El despliegue
 # siempre se ejecuta desde main (el entorno github-pages solo admite main): un push
-# a dev o nave solo relanza este workflow sobre main.
+# a dev o gamificacion solo relanza este workflow sobre main.
 on:
   push:
-    branches: [main, dev, nave]
+    branches: [main, dev, gamificacion]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ env:
 
 jobs:
   relanzar:
-    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/nave'
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/gamificacion'
     runs-on: ubuntu-latest
     steps:
       - name: Relanzar el despliegue desde main
@@ -41,7 +41,7 @@ jobs:
         run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
 
   build:
-    if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/nave'
+    if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/gamificacion'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v7
@@ -84,37 +84,37 @@ jobs:
           npm test
           npm run build -- --base=/cmd-quest/dev/
 
-      - name: ¿Existe la rama nave?
-        id: nave
+      - name: ¿Existe la rama gamificacion?
+        id: gamificacion
         run: |
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" nave >/dev/null; then
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" gamificacion >/dev/null; then
             echo "existe=true" >> "$GITHUB_OUTPUT"
           else
             echo "existe=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Descargar nave
-        if: steps.nave.outputs.existe == 'true'
+      - name: Descargar gamificacion
+        if: steps.gamificacion.outputs.existe == 'true'
         uses: actions/checkout@v7
         with:
-          ref: nave
-          path: nave
-      - name: Compilar nave
-        if: steps.nave.outputs.existe == 'true'
-        working-directory: nave
+          ref: gamificacion
+          path: gamificacion
+      - name: Compilar gamificacion
+        if: steps.gamificacion.outputs.existe == 'true'
+        working-directory: gamificacion
         env:
-          VITE_CANAL: nave
+          VITE_CANAL: gamificacion
         run: |
           npm ci
           npm test
-          npm run build -- --base=/cmd-quest/nave/
+          npm run build -- --base=/cmd-quest/gamificacion/
 
       - name: Juntar las versiones
         run: |
           mkdir sitio
           cp -r principal/dist/. sitio/
           if [ -d desarrollo/dist ]; then mkdir -p sitio/dev && cp -r desarrollo/dist/. sitio/dev/; fi
-          if [ -d nave/dist ]; then mkdir -p sitio/nave && cp -r nave/dist/. sitio/nave/; fi
-          ls sitio sitio/dev sitio/nave 2>/dev/null || true
+          if [ -d gamificacion/dist ]; then mkdir -p sitio/gamificacion && cp -r gamificacion/dist/. sitio/gamificacion/; fi
+          ls sitio sitio/dev sitio/gamificacion 2>/dev/null || true
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
