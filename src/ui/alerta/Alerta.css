@@ -162,88 +162,186 @@
 /* --- Proyector -------------------------------------------------------------------------- */
 
 .proyector {
-  --tinta: #1d0402;
+  /* 1/100 del ancho de una pantalla 16:9: todo cabe también en pantallas más anchas o más altas. */
+  --u: min(1vw, 1.7778vh);
+  --tinta: #ff8f84;
+  --filo: rgb(255 143 132 / 0.5);
+  position: relative;
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 3vw 3.75vw;
+  padding: calc(var(--u) * 2.7) calc(var(--u) * 3.75) calc(var(--u) * 2.2);
   display: flex;
   flex-direction: column;
-  gap: 2.4vw;
-  color: var(--tinta);
-  background: var(--alerta);
-  transition: background-color 500ms;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2.4);
+  overflow: hidden;
+  color: #f4e8e5;
+  background: radial-gradient(ellipse at 50% 10%, #5a1a12, #1a0705 60%, #080405);
 }
 
 .proyector--salvada {
-  --tinta: #04140a;
-  background: var(--acento);
+  --tinta: #7dffa0;
+  --filo: rgb(125 255 160 / 0.55);
+  background: radial-gradient(ellipse at 50% 40%, #14512c, #071b0f 65%, #040a06);
 }
 
 .proyector--perdida {
-  --tinta: #e5c05a;
-  background: var(--bg);
+  --tinta: #ffcf7a;
 }
 
 .proyector--espera {
-  --tinta: var(--texto);
   justify-content: center;
+  align-items: flex-start;
+  color: var(--texto);
   background: var(--bg);
+}
+
+.proyector > :not(.proyector__sala) {
+  position: relative;
+}
+
+.proyector__sala {
+  position: absolute;
+  inset: 0;
+}
+
+.proyector__sala canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Oscurece lo justo detrás del título. */
+.proyector__sala::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 35%;
+  background: linear-gradient(rgb(8 4 5 / 0.78), rgb(8 4 5 / 0.45) 60%, transparent);
 }
 
 .proyector header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 2.5vw;
+  gap: calc(var(--u) * 1.9);
 }
 
 .proyector h1 {
   margin: 0;
-  font-size: 7vw;
-  line-height: 0.95;
+  font-size: calc(var(--u) * 5.94);
+  line-height: 0.92;
   letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ff6a5d;
+}
+
+.proyector:not(.proyector--espera) h1,
+.proyector:not(.proyector--espera) .proyector__sub {
+  text-shadow: 0 0 0.35em #080405, 0 0.05em 0.12em #080405;
+}
+
+.proyector--salvada h1 {
+  color: #7dffa0;
+}
+
+.proyector--perdida h1 {
+  font-size: calc(var(--u) * 5.1);
+  white-space: nowrap;
+  color: #ffb3a8;
+}
+
+.proyector--espera h1 {
   color: inherit;
 }
 
 .proyector__sub {
-  margin: 1vw 0 0;
-  max-width: 27em;
-  font-size: 2.1vw;
-  line-height: 1.35;
+  margin: calc(var(--u) * 0.95) 0 0;
+  max-width: calc(var(--u) * 46);
+  font-size: calc(var(--u) * 1.95);
+  line-height: 1.3;
+  color: #fff1ee;
+}
+
+.proyector--espera .proyector__sub {
+  margin: 0;
+  color: inherit;
 }
 
 .proyector__reloj {
-  margin: 0;
+  flex: none;
+  width: calc(var(--u) * 35.3);
+  background: rgb(10 5 6 / 0.82);
+  outline: 1px solid var(--filo);
+}
+
+.proyector__reloj--final {
+  outline-color: rgb(255 90 77 / 0.95);
+}
+
+.proyector--salvada .proyector__reloj {
+  outline-color: var(--filo);
+}
+
+.proyector__reloj canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 452 / 140;
+}
+
+.proyector__sonido {
+  align-self: flex-end;
+  min-height: 2.75rem;
+  margin-top: calc(var(--u) * -1.2);
+  margin-bottom: auto;
+  padding: 0 1em;
   font-family: var(--fuente-hud);
-  font-size: 10vw;
-  line-height: 0.85;
+  font-size: max(1rem, calc(var(--u) * 1.2));
+  color: #f4e8e5;
+  background: rgb(10 5 6 / 0.72);
+  border: 1px solid var(--filo);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.proyector__sonido--pide {
+  color: #1d0402;
+  background: var(--tinta);
+}
+
+.proyector--espera .proyector__sonido {
+  align-self: flex-start;
+  margin: 0;
 }
 
 .proyector__cuerpo {
-  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 3.4vw;
-  align-items: center;
+  gap: calc(var(--u) * 2.2);
+  transition: opacity 700ms;
+}
+
+.proyector__cuerpo--oculto {
+  opacity: 0;
+}
+
+.proyector__cuerpo > section {
+  box-sizing: border-box;
+  padding: calc(var(--u) * 1.7) calc(var(--u) * 2);
+  background: rgb(8 5 6 / 0.84);
+  border: 1px solid var(--filo);
 }
 
 .proyector__orden {
-  padding: 2.5vw;
-  color: var(--texto);
-  background: #0c0c0c;
-  border: 1px solid transparent;
-  font-size: 2.2vw;
-  line-height: 1.4;
-}
-
-.proyector--perdida .proyector__orden {
-  border-color: var(--borde);
+  font-size: calc(var(--u) * 1.88);
+  line-height: 1.38;
 }
 
 .proyector__orden h2 {
   margin: 0;
-  font-size: 2.35vw;
-  color: var(--acento-vivo);
+  font-size: calc(var(--u) * 2.19);
+  line-height: 1.1;
+  color: #7dffa0;
 }
 
 .proyector--perdida .proyector__orden h2 {
@@ -251,36 +349,30 @@
 }
 
 .proyector__orden p {
-  margin: 1.2vw 0 0;
+  margin: calc(var(--u) * 0.78) 0 0;
 }
 
 .proyector__orden code {
   padding: 0;
-  font-size: 0.95em;
-  color: var(--acento-vivo);
+  font-size: 0.93em;
+  color: #7dffa0;
   background: none;
   border: 0;
 }
 
-.proyector__orden .proyector__nota {
-  font-size: 1.55vw;
-  color: #a9bbb1;
-}
-
 .proyector__clase > p {
-  margin: 1.5vw 0 0;
-  font-size: 2.25vw;
+  margin: calc(var(--u) * 1.1) 0 0;
+  font-size: calc(var(--u) * 1.95);
   line-height: 1.3;
 }
 
 .proyector .cuadros {
-  grid-template-columns: repeat(auto-fill, minmax(5.4vw, 1fr));
-  gap: 0.9vw;
+  gap: calc(var(--u) * 0.55);
 }
 
 .proyector .cuadro {
-  height: 4.6vw;
-  border: 3px solid var(--tinta);
+  height: calc(var(--u) * 2.5);
+  border: max(2px, calc(var(--u) * 0.23)) solid var(--tinta);
 }
 
 .proyector .cuadro--lleno {

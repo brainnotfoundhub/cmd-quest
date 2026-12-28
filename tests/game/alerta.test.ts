@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Alerta, type Participante, conAlertaSuperada, enMarcha, estadoClase, finDe, logrosDeAlerta, objetivoDe, ordenCuadros, quedan, reloj, xpRetos } from '../../src/game/alerta';
+import { type Alerta, type Participante, conAlertaSuperada, enMarcha, estadoClase, finDe, guionDe, logrosDeAlerta, objetivoDe, ordenCuadros, quedan, reloj, xpRetos } from '../../src/game/alerta';
 
 const T = 1_000_000;
 const alerta: Alerta = { id: 'a', reto: 'alerta-04', inicio: T, duracion: 180, porcentaje: 70, cerradaEn: null, resumen: null };
@@ -70,5 +70,33 @@ describe('premios', () => {
 
   it('los cuadros son una permutación', () => {
     expect([...ordenCuadros(22)].sort((a, b) => a - b)).toEqual(Array.from({ length: 22 }, (_, i) => i));
+  });
+});
+
+describe('guion del proyector', () => {
+  it('gasta el tiempo de 0 a 1 mientras está en marcha', () => {
+    expect(guionDe(alerta, null, en(-5))).toEqual({ quedaMs: 180_000, p: 0, fin: null, f: 0 });
+    expect(guionDe(alerta, null, en(45.5))).toMatchObject({ quedaMs: 134_500, fin: null });
+    expect(guionDe(alerta, null, en(90)).p).toBe(0.5);
+  });
+
+  it('al salvarse para el contador en ese momento y ya no cambia de final', () => {
+    const g = guionDe(alerta, en(120), en(127));
+    expect(g).toMatchObject({ quedaMs: 60_000, fin: 'gana', f: 7 });
+    expect(guionDe({ ...alerta, cerradaEn: en(130) }, en(120), en(400))).toMatchObject({ quedaMs: 60_000, p: g.p, fin: 'gana' });
+  });
+
+  it('al perder se queda a cero, también si el profesor la termina antes', () => {
+    expect(guionDe(alerta, null, en(183))).toEqual({ quedaMs: 0, p: 1, fin: 'pierde', f: 3 });
+    const cortada = { ...alerta, cerradaEn: en(90) };
+    expect(guionDe(cortada, null, en(90))).toMatchObject({ quedaMs: 0, p: 0.5, fin: 'pierde' });
+    expect(guionDe(cortada, null, en(95)).p).toBe(1);
+  });
+
+  it('se salva cuando llega el último que hacía falta, aunque la lista venga desordenada', () => {
+    const clase = [p('a', 1, 90), p('b', 1, 50), p('c', 1, 70), p('d', 1)];
+    expect(estadoClase(alerta, clase, en(100)).salvadaEn).toBe(en(90));
+    expect(estadoClase({ ...alerta, porcentaje: 50 }, clase, en(100)).salvadaEn).toBe(en(70));
+    expect(estadoClase(alerta, clase, en(80)).salvadaEn).toBeNull();
   });
 });

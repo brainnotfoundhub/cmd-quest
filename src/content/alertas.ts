@@ -24,7 +24,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 3,
     quien: 'morfeo',
     titulo: 'Identidad falsa',
-    aviso: 'Los agentes revisan las consolas una por una. Hay que hacerse pasar por Zion.',
+    aviso: 'Las máquinas buscan por dónde entrar. Cada consola tiene que identificarse como Zion.',
     practica: 'Ponerse el prompt Zion> y mostrar la versión',
     enunciado: 'Cambia el prompt para que se vea **exactamente** `Zion>` y, con ese disfraz puesto, muestra la **versión** de Windows.',
     validador: { t: 'seq', items: [{ nombre: 'Prompt Zion>', t: 'prompt', igual: 'Zion$G' }, { nombre: 'Versión con ese disfraz', t: 'all', items: [{ t: 'prompt', igual: 'Zion$G' }, { t: 'ran', patron: r`^ver$`, flags: 'i' }] }] },
@@ -36,7 +36,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 3,
     quien: 'tanque',
     titulo: 'Punto de encuentro',
-    aviso: 'La unidad C: está vigilada. Toda la tripulación tiene que salir de ahí.',
+    aviso: 'Las máquinas han abierto una brecha en la unidad C:. Toda la tripulación se reúne en D:.',
     practica: 'Llegar a D:\\Datos\\Fotos y listarla',
     enunciado: 'Ve a la carpeta `Fotos`, que está dentro de `D:\\Datos`, y **lista** lo que hay en ella.',
     validador: {
@@ -54,7 +54,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 3,
     quien: 'switch',
     titulo: 'Refugio de emergencia',
-    aviso: 'Zion necesita un refugio nuevo antes de que lleguen los centinelas.',
+    aviso: 'Las perforadoras están encima de Zion. Hace falta un refugio antes de que entren.',
     practica: 'Crear carpetas y comprobarlas con tree',
     enunciado: 'En `C:\\Taller`, crea la carpeta `Refugio` y, dentro de ella, `Agua` y `Armas`. Después, comprueba el resultado con `tree`.',
     validador: {
@@ -72,7 +72,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 3,
     quien: 'apoc',
     titulo: 'Salvar los planos',
-    aviso: 'Los agentes van a registrar esta carpeta. Los planos se salvan, el secreto desaparece.',
+    aviso: 'Los calamares buscan los planos de Zion. Los planos se salvan, el secreto desaparece.',
     practica: 'Copiar un fichero y borrar otro',
     enunciado: 'Deja una **copia** de `plano.txt` en la carpeta `Backup`, sin quitar el original, y **borra** `secreto.txt`.',
     validador: {
@@ -90,7 +90,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 3,
     quien: 'mouse',
     titulo: 'Borrar las huellas',
-    aviso: 'Hemos dejado temporales por todas partes y los agentes siguen el rastro.',
+    aviso: 'Hemos dejado temporales por todas partes y los calamares siguen el rastro hasta Zion.',
     practica: 'Borrar y mover en grupo con comodines',
     enunciado: 'En `C:\\Galeria`, borra **de una sola vez** todos los ficheros `.tmp` y mueve **de una sola vez** todos los `.jpg` a la carpeta `Fotos`.',
     validador: {
@@ -122,7 +122,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 4,
     quien: 'trinity',
     titulo: 'El rastreador oculto',
-    aviso: 'Alguien ha escondido un rastreador en el pendrive.',
+    aviso: 'Un rastreador escondido en el pendrive está guiando al enjambre hasta Zion.',
     practica: 'Encontrar y borrar un fichero oculto',
     enunciado: 'En `E:\\` hay escondido un `.exe` cuyo nombre empieza por `rastreador`. Encuéntralo y **bórralo**.',
     setup: { E: { 'rastreador_77.exe': { contenido: 'MZ...', attrs: 'rh', exe: 'Posición enviada a los agentes.' } } },
@@ -135,7 +135,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 3,
     quien: 'morfeo',
     titulo: 'Evacuar el proyecto',
-    aviso: 'La nave cae en minutos. El proyecto entero tiene que salir en el pendrive.',
+    aviso: 'El muelle de Zion está a punto de caer. El proyecto entero tiene que salir en el pendrive.',
     practica: 'Copiar un árbol entero con xcopy',
     enunciado: 'Copia `C:\\Proyecto` **completo** en `E:\\Rescate`: todos los ficheros y todas las carpetas.',
     validador: {
@@ -155,7 +155,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 4,
     quien: 'tanque',
     titulo: 'Señal interceptada',
-    aviso: 'Hemos captado la radio de los agentes, pero viene mezclada con ruido.',
+    aviso: 'Los agentes dirigen el ataque por radio. Tenemos su señal, pero viene mezclada con ruido.',
     practica: 'Filtrar líneas con find y guardarlas',
     enunciado: 'En `radio.txt` hay ruido y mensajes de los agentes. Guarda en `agentes.txt` **solo** las líneas que contengan la palabra `AGENTE`, sin escribirlas a mano.',
     setup: {
@@ -189,7 +189,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 5,
     quien: 'tanque',
     titulo: 'La baliza',
-    aviso: 'Nos hemos quedado sin radio. Cada consola tiene que emitir una señal de socorro.',
+    aviso: 'El ataque ha dejado Zion sin radio. Cada consola tiene que emitir una señal de socorro.',
     practica: 'Escribir un .bat y ejecutarlo',
     enunciado: 'Crea en `C:\\Scripts` el script `baliza.bat` y ejecútalo. En pantalla debe verse **solo** `SOS Zion`.',
     validador: {
@@ -207,7 +207,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 5,
     quien: 'morfeo',
     titulo: 'Llamada a la tripulación',
-    aviso: 'Hay tripulantes fuera de la nave. Hay que llamarlos por su nombre, uno a uno.',
+    aviso: 'El enjambre se acerca y hay tripulantes fuera. Hay que llamarlos por su nombre, uno a uno.',
     practica: 'Un .bat con parámetro',
     enunciado:
       'Crea en `C:\\Fabrica` el script `llama.bat`, que recibe un nombre como **parámetro**. Con `llama Trinity` debe verse **solo** `Trinity, vuelve a la nave`. Se probará con otros nombres.',
@@ -224,7 +224,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 5,
     quien: 'cypher',
     titulo: 'La compuerta',
-    aviso: 'La compuerta no distingue a los nuestros de los agentes. Que mire si hay llave.',
+    aviso: 'Las máquinas están ante la compuerta. Solo puede abrirse si hay llave.',
     practica: 'Un .bat que decide con if exist',
     enunciado:
       'Crea en `C:\\Scripts` el script `puerta.bat`. Si existe el fichero `llave.txt`, muestra **solo** `Abierta`; si no existe, **solo** `Cerrada`.',
@@ -247,7 +247,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 4,
     quien: 'mouse',
     titulo: 'Hangares de emergencia',
-    aviso: 'Vuelven tres naves a la vez y no hay hangar para ninguna.',
+    aviso: 'Tres naves vuelven con los calamares detrás y no hay hangar para ninguna.',
     practica: 'Crear tres carpetas con un for',
     enunciado: 'En `C:\\Scripts`, crea las carpetas `Logos`, `Icaro` y `Vigilante` con **un solo** `for`, escrito en la consola.',
     validador: {
@@ -265,7 +265,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     minutos: 4,
     quien: 'trinity',
     titulo: 'El topo',
-    aviso: 'Cypher ha dejado un agente dentro del sistema. Hay que echarlo y avisar a Logos.',
+    aviso: 'Cypher ha metido a un agente para abrir Zion a las máquinas. Hay que echarlo y avisar a Logos.',
     practica: 'Cerrar un proceso y hacer ping a una nave',
     enunciado: 'Cierra el proceso `agente_smith.exe`. Después, comprueba con `ping` que la nave `logos` responde.',
     validador: {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ServicioFirebase } from '../../firebase/servicio';
-import type { Alerta } from '../../game/alerta';
+import { type Alerta, finDe } from '../../game/alerta';
 
 /** Desfase del reloj del PC del profesor con el servidor, medido una vez por alerta sin terminar. */
 export function useRelojProfesor(servicio: ServicioFirebase, alerta: Alerta | null): number {
@@ -19,5 +19,13 @@ export function useRelojProfesor(servicio: ServicioFirebase, alerta: Alerta | nu
       vivo = false;
     };
   }, [servicio, id]);
+  // De una alerta ya terminada no se mide el reloj, pero seguro que es más tarde que su final: con el
+  // PC atrasado, al recargar parecería que sigue en marcha.
+  const final = alerta && !id ? finDe(alerta) : null;
+  useEffect(() => {
+    if (final === null) return;
+    const espera = setTimeout(() => setDesfase((d) => Math.max(d, final - Date.now())), 0);
+    return () => clearTimeout(espera);
+  }, [final]);
   return desfase;
 }

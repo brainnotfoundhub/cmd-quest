@@ -58,6 +58,8 @@ export interface EstadoClase {
   objetivo: number;
   /** Una vez salvada, sigue salvada aunque se conecte más gente después. */
   salvada: boolean;
+  /** Momento en que se salvó. */
+  salvadaEn: number | null;
 }
 
 /** Cómo va la clase, solo con los que cuentan. */
@@ -70,12 +72,41 @@ export function estadoClase(a: Alerta, participantes: readonly Participante[], a
   // La proporción solo mejora cuando alguien cumple la orden, así que basta mirar esos momentos.
   // Si la alerta acaba antes del margen, se decide al acabar.
   const decidir = Math.min(primero, finDe(a));
-  const salvada = [decidir, ...hechos.filter((t) => t > decidir)].some((t) => {
+  const momentos = [decidir, ...hechos.filter((t) => t > decidir).sort((x, y) => x - y)];
+  const salvadaEn = momentos.find((t) => {
     if (t > ahora) return false;
     const n = hechos.filter((h) => h <= t).length;
     return n > 0 && n >= objetivoDe(entradas.filter((e) => e <= t).length, a.porcentaje);
   });
-  return { conectados, superados: hechos.length, objetivo: objetivoDe(conectados, a.porcentaje), salvada };
+  return { conectados, superados: hechos.length, objetivo: objetivoDe(conectados, a.porcentaje), salvada: salvadaEn !== undefined, salvadaEn: salvadaEn ?? null };
+}
+
+/** Lo que enseña el proyector en un momento dado. */
+export interface Guion {
+  /** Milisegundos del contador. Si Zion se salva, se queda parado en lo que sobraba. */
+  quedaMs: number;
+  /** Parte del tiempo gastada, de 0 a 1. */
+  p: number;
+  fin: 'gana' | 'pierde' | null;
+  /** Segundos desde el final. */
+  f: number;
+}
+
+export function guionDe(a: Alerta, salvadaEn: number | null, ahora: number): Guion {
+  const total = a.duracion * 1000;
+  const fin = salvadaEn !== null ? 'gana' : enMarcha(a, ahora) ? null : 'pierde';
+  const desde = salvadaEn ?? finDe(a);
+  const hasta = fin ? desde : ahora;
+  const quedaMs = Math.max(0, Math.min(total, a.inicio + total - hasta));
+  const gastado = 1 - quedaMs / total;
+  const f = fin ? Math.max(0, (ahora - desde) / 1000) : 0;
+  return {
+    quedaMs: fin === 'pierde' ? 0 : quedaMs,
+    // Si el profesor la termina antes, las máquinas que faltaban entran en un par de segundos.
+    p: fin === 'pierde' ? gastado + (1 - gastado) * Math.min(1, f / 2) : gastado,
+    fin,
+    f,
+  };
 }
 
 /** XP y retos de clase de un alumno. Cada reto puntúa una sola vez: se guarda su mejor resultado. */
