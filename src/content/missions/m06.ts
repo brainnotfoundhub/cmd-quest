@@ -131,6 +131,77 @@ export const m06: MissionDef = {
       solucion: { comandos: ['attrib -r plano.txt'] },
     },
     {
+      id: 'm06-r6',
+      titulo: 'Bajo llave',
+      enunciado:
+        'Trinity va a prestar su pendrive.\n1. Protege `informe.txt` para que nadie pueda modificarlo ni borrarlo sin querer.\n2. Oculta `secreto.txt`.\n3. Muestra **solo** los ficheros ocultos para comprobarlo.',
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'informe.txt protegido', t: 'fs', asserts: [{ attrs: 'E:\\informe.txt', r: true, h: false }] },
+          { nombre: 'secreto.txt oculto', t: 'fs', asserts: [{ attrs: 'E:\\secreto.txt', h: true }] },
+          { nombre: 'Solo los ocultos en pantalla', t: 'out', contiene: 'secreto.txt', noContiene: 'informe.txt', regex: r`autorun\.inf`, ambito: 'cualquiera' },
+        ],
+      },
+      pista1: 'Proteger es ponerle el atributo de solo lectura. Para ver solo los ocultos, `dir` tiene una opción con dos letras.',
+      pista2: '`attrib +r informe.txt`, `attrib +h secreto.txt` y `dir /a:h`.',
+      solucion: { comandos: ['attrib +r informe.txt', 'attrib +h secreto.txt', 'dir /a:h'] },
+    },
+    {
+      id: 'm06-r7',
+      titulo: 'La tesis fantasma',
+      explorar: true,
+      enunciado:
+        'Trinity guardó `tesis.txt` en el pendrive, pero `dir` no la encuentra. Está en `E:\\` o en `Fotos`.\n1. Encuéntrala y quítale los atributos que la esconden.\n2. Muévela a `E:\\`, donde se vea con un `dir` normal.',
+      setup: { E: { Fotos: { 'tesis.txt': { contenido: 'Tesis de Trinity.', attrs: 'hs' } } } },
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'tesis.txt en la raíz del pendrive', t: 'fs', asserts: [{ esFichero: 'E:\\tesis.txt' }, { noExiste: 'E:\\Fotos\\tesis.txt' }] },
+          { nombre: 'Visible con un dir normal', t: 'fs', asserts: [{ attrs: 'E:\\tesis.txt', h: false, s: false }] },
+        ],
+      },
+      pista1: 'Busca los ocultos en cada carpeta con `dir` y su opción. Cuando la encuentres, `attrib` te dirá qué atributos tiene: hay más de uno.',
+      pista2: 'Está en `Fotos`: `attrib -h -s Fotos\\tesis.txt` y después `move Fotos\\tesis.txt E:\\`.',
+      solucion: { comandos: ['dir Fotos /a:h', 'attrib Fotos\\tesis.txt', 'attrib -h -s Fotos\\tesis.txt', 'move Fotos\\tesis.txt E:\\'] },
+    },
+    {
+      id: 'm06-r8',
+      titulo: 'Copias protegidas',
+      enunciado:
+        '1. Crea la carpeta `E:\\Seguro`.\n2. Copia en ella todos los `.txt` de `E:\\`.\n3. Pon las **copias** como solo lectura. Los originales deben quedar como estaban.',
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Copias de los .txt en Seguro',
+            t: 'fs',
+            asserts: [
+              { arbolIgual: 'E:\\Seguro', esperado: { 'informe.txt': '', 'secreto.txt': '', 'plano.txt': '' } },
+              { existe: 'E:\\informe.txt' },
+              { existe: 'E:\\secreto.txt' },
+              { existe: 'E:\\plano.txt' },
+            ],
+          },
+          {
+            nombre: 'Solo las copias, protegidas',
+            t: 'fs',
+            asserts: [
+              { attrs: 'E:\\Seguro\\informe.txt', r: true },
+              { attrs: 'E:\\Seguro\\secreto.txt', r: true },
+              { attrs: 'E:\\Seguro\\plano.txt', r: true },
+              { attrs: 'E:\\informe.txt', r: false },
+              { attrs: 'E:\\secreto.txt', r: false },
+              { attrs: 'E:\\plano.txt', r: true },
+            ],
+          },
+        ],
+      },
+      pista1: 'Los comodines también funcionan con `attrib`. Dale la ruta de las copias, no la de los originales.',
+      pista2: '`md Seguro`, `copy *.txt Seguro` y `attrib +r Seguro\\*.txt`.',
+      solucion: { comandos: ['md Seguro', 'copy *.txt Seguro', 'attrib +r Seguro\\*.txt'] },
+    },
+    {
       id: 'm06-r5',
       titulo: 'Jefe: caza del virus',
       jefe: true,

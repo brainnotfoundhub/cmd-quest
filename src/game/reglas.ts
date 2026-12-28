@@ -10,6 +10,8 @@ export const FALLOS_PISTA2 = 6;
 export const FALLOS_PROFESOR = 8;
 /** Órdenes seguidas sin error que no hacen avanzar el reto y cuentan como un fallo. */
 export const ORDENES_SIN_AVANCE = 4;
+/** Lo mismo en los retos de investigar (`explorar`): mirar carpetas y leer ficheros es parte del reto. */
+export const ORDENES_SIN_AVANCE_EXPLORAR = 12;
 
 /** Seguimiento de un reto en curso. */
 export class SeguimientoReto {
@@ -18,6 +20,11 @@ export class SeguimientoReto {
   pistasAbiertas = 0;
   private sinAvance = 0;
   private mejorAvance = 0;
+  private readonly margen: number;
+
+  constructor(explorar = false) {
+    this.margen = explorar ? ORDENES_SIN_AVANCE_EXPLORAR : ORDENES_SIN_AVANCE;
+  }
 
   /** Anota una orden. `conError`: terminó con un error del emulador. `avance`: objetivos cumplidos. */
   registrar(conError: boolean, avance: number): void {
@@ -31,7 +38,7 @@ export class SeguimientoReto {
       this.sinAvance = 0;
       return;
     }
-    if (++this.sinAvance >= ORDENES_SIN_AVANCE) {
+    if (++this.sinAvance >= this.margen) {
       this.fallos++;
       this.sinAvance = 0;
     }

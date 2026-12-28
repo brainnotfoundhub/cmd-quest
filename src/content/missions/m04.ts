@@ -139,6 +139,115 @@ export const m04: MissionDef = {
       solucion: { comandos: ['del basura.txt'] },
     },
     {
+      id: 'm04-r7',
+      titulo: 'Dos copias para Trinity',
+      enunciado:
+        'Trinity quiere llevarse dos ficheros. Deja `C:\\Trabajo` así:\n1. En `Backup` hay una copia de `nota.txt`, con el mismo nombre.\n2. En `Backup` hay una copia de `plano.txt` llamada `plano_copia.txt`.\n3. Los dos originales siguen en su sitio.\n4. `viejo.txt` ya no existe.',
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Copia de nota.txt en Backup',
+            t: 'fs',
+            asserts: [{ contenido: 'C:\\Trabajo\\Backup\\nota.txt', contiene: 'Reunión el lunes' }, { existe: 'C:\\Trabajo\\nota.txt' }],
+          },
+          {
+            nombre: 'plano_copia.txt en Backup',
+            t: 'fs',
+            asserts: [{ contenido: 'C:\\Trabajo\\Backup\\plano_copia.txt', contiene: 'Plano de la nave' }, { existe: 'C:\\Trabajo\\plano.txt' }],
+          },
+          { nombre: 'viejo.txt borrado', t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\viejo.txt' }] },
+        ],
+      },
+      pista1: 'El destino de `copy` puede ser una carpeta (mismo nombre) o una carpeta y un nombre nuevo.',
+      pista2: '`copy nota.txt Backup`, `copy plano.txt Backup\\plano_copia.txt` y `del viejo.txt`.',
+      solucion: { comandos: ['copy nota.txt Backup', 'copy plano.txt Backup\\plano_copia.txt', 'del viejo.txt'] },
+    },
+    {
+      id: 'm04-r8',
+      titulo: 'Fichas mezcladas',
+      explorar: true,
+      enunciado:
+        'En `Naves` solo debe haber fichas de naves y en `Personas`, solo de tripulantes. Hay **una ficha equivocada en cada carpeta** y por el nombre no se distinguen. Lee las fichas, averigua cuáles son y pon cada una en su sitio.',
+      setup: {
+        C: {
+          Trabajo: {
+            Naves: { 'ficha1.txt': 'Nave: Logos', 'ficha2.txt': 'Tripulante: Switch' },
+            Personas: { 'ficha3.txt': 'Tripulante: Apoc', 'ficha4.txt': 'Nave: Icaro' },
+          },
+        },
+      },
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Solo naves en Naves',
+            t: 'fs',
+            asserts: [
+              { arbolIgual: 'C:\\Trabajo\\Naves', esperado: { 'ficha1.txt': '', 'ficha4.txt': '' } },
+              { contenido: 'C:\\Trabajo\\Naves\\ficha1.txt', contiene: 'Logos' },
+              { contenido: 'C:\\Trabajo\\Naves\\ficha4.txt', contiene: 'Icaro' },
+            ],
+          },
+          {
+            nombre: 'Solo tripulantes en Personas',
+            t: 'fs',
+            asserts: [
+              { arbolIgual: 'C:\\Trabajo\\Personas', esperado: { 'ficha2.txt': '', 'ficha3.txt': '' } },
+              { contenido: 'C:\\Trabajo\\Personas\\ficha2.txt', contiene: 'Switch' },
+              { contenido: 'C:\\Trabajo\\Personas\\ficha3.txt', contiene: 'Apoc' },
+            ],
+          },
+        ],
+      },
+      pista1: 'Lee cada ficha con `type` y su ruta, por ejemplo `type Naves\\ficha1.txt`. Después, traslada las dos que no encajan.',
+      pista2: 'Las equivocadas son `ficha2.txt` y `ficha4.txt`: `move Naves\\ficha2.txt Personas` y `move Personas\\ficha4.txt Naves`.',
+      solucion: {
+        comandos: [
+          'type Naves\\ficha1.txt',
+          'type Naves\\ficha2.txt',
+          'type Personas\\ficha3.txt',
+          'type Personas\\ficha4.txt',
+          'move Naves\\ficha2.txt Personas',
+          'move Personas\\ficha4.txt Naves',
+        ],
+      },
+    },
+    {
+      id: 'm04-r9',
+      titulo: 'Mudanza',
+      enunciado:
+        '1. Crea en `C:\\Trabajo` la carpeta `Proyecto` y, dentro, `Textos` y `Planos`.\n2. Mueve `informe.txt` a `Textos` y `plano.txt` a `Planos`.\n3. Borra la carpeta `Antigua` con todo lo que tiene dentro.',
+      setup: { C: { Trabajo: { Antigua: { 'resto.txt': 'Restos del proyecto anterior.' } } } },
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Carpetas del proyecto',
+            t: 'fs',
+            asserts: [{ esCarpeta: 'C:\\Trabajo\\Proyecto\\Textos' }, { esCarpeta: 'C:\\Trabajo\\Proyecto\\Planos' }],
+          },
+          {
+            nombre: 'Los dos ficheros en su carpeta',
+            t: 'fs',
+            asserts: [
+              { esFichero: 'C:\\Trabajo\\Proyecto\\Textos\\informe.txt' },
+              { esFichero: 'C:\\Trabajo\\Proyecto\\Planos\\plano.txt' },
+              { noExiste: 'C:\\Trabajo\\informe.txt' },
+              { noExiste: 'C:\\Trabajo\\plano.txt' },
+            ],
+          },
+          { nombre: 'Antigua borrada', t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\Antigua' }] },
+        ],
+      },
+      pista1: 'Crea primero las carpetas, después mueve y al final borra. `Antigua` no está vacía: `rd` necesita una opción.',
+      pista2: '`md Proyecto\\Textos`, `md Proyecto\\Planos`, `move informe.txt Proyecto\\Textos`, `move plano.txt Proyecto\\Planos` y `rd /s Antigua`.',
+      solucion: {
+        comandos: ['md Proyecto\\Textos', 'md Proyecto\\Planos', 'move informe.txt Proyecto\\Textos', 'move plano.txt Proyecto\\Planos', 'rd /s Antigua'],
+        respuestas: ['S'],
+      },
+    },
+    {
       id: 'm04-r6',
       titulo: 'Jefe: poner orden',
       jefe: true,

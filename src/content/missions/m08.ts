@@ -157,6 +157,33 @@ export const m08: MissionDef = {
       solucion: { comandos: ['copy agenda.txt agenda_copia.txt > nul'] },
     },
     {
+      id: 'm08-r7',
+      titulo: 'Lista de tripulación',
+      enunciado:
+        'Morfeo quiere un fichero `tripulacion.txt` con esto, en este orden:\n1. En la primera línea, `TRIPULACION`.\n2. Debajo, los nombres de `nombres.txt` en **orden alfabético**, sin escribirlos a mano.\n3. En la última línea, la **fecha** de hoy, sacada con una orden.',
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'TRIPULACION en la primera línea', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\tripulacion.txt', regex: r`^TRIPULACION[ \t]*\r?\n` }] },
+          {
+            nombre: 'Nombres ordenados debajo',
+            t: 'fs',
+            asserts: [{ contenido: 'C:\\Datos\\tripulacion.txt', regex: `^TRIPULACION[ \\t]*\\r?\\n${ORDENADOS.join('\\r?\\n')}\\r?\\n` }],
+          },
+          {
+            nombre: 'Fecha en la última línea',
+            t: 'fs',
+            asserts: [
+              { contenido: 'C:\\Datos\\tripulacion.txt', regex: `^TRIPULACION[ \\t]*\\r?\\n${ORDENADOS.join('\\r?\\n')}\\r?\\n\\d\\d/\\d\\d/\\d{4}\\s*$` },
+            ],
+          },
+        ],
+      },
+      pista1: 'Son tres órdenes que escriben en el mismo fichero. La primera lo crea con `>`; las otras dos añaden con `>>`.',
+      pista2: '`echo TRIPULACION > tripulacion.txt`, `sort < nombres.txt >> tripulacion.txt` y `date /t >> tripulacion.txt`.',
+      solucion: { comandos: ['echo TRIPULACION > tripulacion.txt', 'sort < nombres.txt >> tripulacion.txt', 'date /t >> tripulacion.txt'] },
+    },
+    {
       id: 'm08-r6',
       titulo: 'Jefe: ficha del sistema',
       jefe: true,

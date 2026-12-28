@@ -150,6 +150,92 @@ export const m07: MissionDef = {
       solucion: { comandos: ['xcopy C:\\Proyecto E:\\Backup /e /i /y'] },
     },
     {
+      id: 'm07-r6',
+      titulo: 'Dos entregas',
+      enunciado:
+        'Hay que llevar al pendrive dos partes de `C:\\Proyecto`, cada una por separado:\n1. Lo que hay en `docs`, a `E:\\Docs`.\n2. Lo que hay en `src`, **con su subcarpeta**, a `E:\\Codigo`.\n\nNo copies nada más.',
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'docs en E:\\Docs', t: 'fs', asserts: [{ arbolIgual: 'E:\\Docs', esperado: PROYECTO.docs }, { noExiste: 'E:\\leeme.txt' }] },
+          { nombre: 'src en E:\\Codigo', t: 'fs', asserts: [{ arbolIgual: 'E:\\Codigo', esperado: PROYECTO.src }, { noExiste: 'E:\\leeme.txt' }] },
+        ],
+      },
+      pista1: 'Son dos órdenes `xcopy`, cada una con su origen y su destino. Una de las dos necesita además copiar subcarpetas.',
+      pista2: '`xcopy C:\\Proyecto\\docs E:\\Docs /i` y `xcopy C:\\Proyecto\\src E:\\Codigo /s /i`.',
+      solucion: { comandos: ['xcopy C:\\Proyecto\\docs E:\\Docs /i', 'xcopy C:\\Proyecto\\src E:\\Codigo /s /i'] },
+    },
+    {
+      id: 'm07-r7',
+      titulo: 'La copia incompleta',
+      explorar: true,
+      enunciado:
+        'La copia de `C:\\Proyecto` en `E:\\Backup` se cortó y le faltan **dos carpetas**.\n1. Compara los dos árboles y averigua cuáles son.\n2. Añádelas, con lo que tengan dentro.\n3. No repitas la copia entera: Trinity ha escrito una nota en `E:\\Backup\\leeme.txt` y se perdería.',
+      setup: {
+        E: { Backup: { 'leeme.txt': 'Proyecto Zion v2. Nota de Trinity: revisar el manual.', src: PROYECTO.src, vacia: {}, img: {} } },
+      },
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Carpeta con ficheros, recuperada',
+            t: 'fs',
+            asserts: [
+              { arbolIgual: 'E:\\Backup\\docs', esperado: PROYECTO.docs },
+              { contenido: 'E:\\Backup\\leeme.txt', contiene: 'Nota de Trinity' },
+            ],
+          },
+          {
+            nombre: 'Carpeta vacía, recuperada',
+            t: 'fs',
+            asserts: [{ esCarpeta: 'E:\\Backup\\img\\iconos' }, { contenido: 'E:\\Backup\\leeme.txt', contiene: 'Nota de Trinity' }],
+          },
+        ],
+      },
+      pista1: 'Usa `tree` con ficheros en las dos carpetas. De las que faltan, una tiene un fichero y la otra está vacía: a esa le basta con `md`.',
+      pista2: 'Faltan `docs` e `img\\iconos`: `xcopy C:\\Proyecto\\docs E:\\Backup\\docs /i` y `md E:\\Backup\\img\\iconos`.',
+      solucion: {
+        comandos: ['tree C:\\Proyecto /f', 'tree E:\\Backup /f', 'xcopy C:\\Proyecto\\docs E:\\Backup\\docs /i', 'md E:\\Backup\\img\\iconos'],
+      },
+    },
+    {
+      id: 'm07-r8',
+      titulo: 'Entrega final',
+      enunciado:
+        '1. Copia `C:\\Proyecto` completo, también las carpetas vacías, en `E:\\Entrega`.\n2. En la copia, cambia el nombre de `leeme.txt` a `portada.txt`.\n3. Pon `portada.txt` como solo lectura. El proyecto original no debe cambiar.',
+      validador: {
+        t: 'all',
+        items: [
+          {
+            nombre: 'Copia completa en E:\\Entrega',
+            t: 'fs',
+            asserts: [
+              { arbolIgual: 'E:\\Entrega\\src', esperado: PROYECTO.src },
+              { arbolIgual: 'E:\\Entrega\\docs', esperado: PROYECTO.docs },
+              { arbolIgual: 'E:\\Entrega\\img', esperado: PROYECTO.img },
+              { esCarpeta: 'E:\\Entrega\\vacia' },
+              { arbolIgual: 'C:\\Proyecto', esperado: PROYECTO },
+            ],
+          },
+          {
+            nombre: 'portada.txt en la copia',
+            t: 'fs',
+            asserts: [{ esFichero: 'E:\\Entrega\\portada.txt' }, { noExiste: 'E:\\Entrega\\leeme.txt' }],
+          },
+          {
+            nombre: 'portada.txt de solo lectura',
+            t: 'fs',
+            asserts: [{ attrs: 'E:\\Entrega\\portada.txt', r: true }, { attrs: 'C:\\Proyecto\\leeme.txt', r: false }],
+          },
+        ],
+      },
+      pista1: 'Son tres órdenes: una de esta misión, una de la 4 y una de la 6. En `ren`, el nombre nuevo va sin ruta.',
+      pista2: '`xcopy C:\\Proyecto E:\\Entrega /e /i`, `ren E:\\Entrega\\leeme.txt portada.txt` y `attrib +r E:\\Entrega\\portada.txt`.',
+      solucion: {
+        comandos: ['xcopy C:\\Proyecto E:\\Entrega /e /i', 'ren E:\\Entrega\\leeme.txt portada.txt', 'attrib +r E:\\Entrega\\portada.txt'],
+      },
+    },
+    {
       id: 'm07-r5',
       titulo: 'Jefe: copia completa',
       jefe: true,

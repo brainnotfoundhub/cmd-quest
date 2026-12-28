@@ -95,6 +95,7 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
       return buscar((e) => re.test(e.linea.trim()));
     }
     case 'cwd':
+      if (v.ambito === 'ultimo') return ahora(ev.length > 0 && mismaRuta(ev[ev.length - 1].cwd, v.ruta));
       return buscar((e) => mismaRuta(e.cwd, v.ruta));
     case 'prompt':
       return buscar((e) => e.prompt === v.igual || e.formatoPrompt.toLowerCase() === v.igual.toLowerCase());

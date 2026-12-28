@@ -27,7 +27,7 @@ export type FsAssert =
 
 export type Validator =
   | { t: 'ran'; patron: string; flags?: string }
-  | { t: 'cwd'; ruta: string }
+  | { t: 'cwd'; ruta: string; ambito?: 'ultimo' }   // [Ampliación] 'ultimo': hay que estar ahí ahora; si no, basta con haber pasado
   | { t: 'prompt'; igual: string }
   | { t: 'fs'; asserts: FsAssert[] }
   | {
@@ -85,6 +85,8 @@ export interface ChallengeDef {
   titulo: string;
   enunciado: string;
   jefe?: boolean;
+  /** [Ampliación] Primero hay que investigar: se permiten más órdenes sin avance antes de contar un fallo. */
+  explorar?: boolean;
   cwd?: string;
   setup?: VfsSeed;
   promptInicial?: string;                // [Ampliación] formato del prompt al empezar el reto (m01-r5 empieza en `Neo$G`)
