@@ -1,6 +1,6 @@
 // Rastreo de los agentes: los fallos lo suben y cada reto superado lo baja. Si llega al máximo, los
 // agentes localizan al alumno y el reto empieza de nuevo. No quita XP ni progreso, y no hay reloj:
-// pensar es gratis. De momento, solo en los retos de las misiones con `rastreo: true`.
+// pensar es gratis. Está en los retos de todas las misiones y en los extras; ni en el tutorial ni en La Prueba.
 
 /** Con este nivel, los agentes te localizan. */
 export const RASTREO_MAX = 6;

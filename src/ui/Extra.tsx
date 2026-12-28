@@ -9,14 +9,18 @@ import type { MissionDef } from '../content/missions/types';
 import { type CodigoError, type Shell, formatearRuta } from '../engine';
 import { misionAccesible } from '../game/acceso';
 import { Cronometro } from '../game/cronometro';
-import { crearEscenario, scriptPropio } from '../game/escenario';
+import { crearEscenario, escenarioTrasLocalizar, scriptPropio } from '../game/escenario';
 import { conExtraHecho, extraActivo, extraHecho, extraVisible, logrosDeExtras } from '../game/extras';
-import { logro, logrosDeOrden } from '../game/logros';
+import { ambienteDeReto } from '../game/ambiente';
+import { guardarContadores, leerContadores, logro, logrosDeOrden } from '../game/logros';
 import { progresoDe } from '../game/progreso';
+import { RASTREO_MAX, rastreoTrasOrden } from '../game/rastreo';
 import { type EventoOrden, type Objetivo, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { ExplicacionError, Objetivos } from './Mision';
+import { LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea } from './nave/historia';
+import { FraseTripulacion, IndicadorRastreo } from './Rastreo';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
@@ -69,14 +73,24 @@ function Extra({ m }: { m: MissionDef }) {
   const [logros, setLogros] = useState<string[]>([]);
   /** ¿Lo tenía ya al entrar? (para no anunciar otra vez la estrella). */
   const [repetido] = useState(() => extraHecho(datos.progreso, m.id));
+  const [rastreo, setRastreo] = useState(0);
+  /** Frases de Tanque pendientes: explicar el rastreo (una sola vez) o avisar de que te han localizado. */
+  const [frases, setFrases] = useState<Linea[]>(() => (leerContadores(datos.claveLocal).rastreoExplicado ? [] : LINEAS_RASTREO));
+  const frase = frases[0] as Linea | undefined;
+  const seguirFrase = () => {
+    if (frase !== LINEA_LOCALIZADO) guardarContadores(datos.claveLocal, { ...leerContadores(datos.claveLocal), rastreoExplicado: true });
+    setFrases((f) => f.slice(1));
+  };
   const eventos = useRef<EventoOrden[]>([]);
   /** Solo cuentan las órdenes con error: estos retos piden muchas órdenes seguidas sin cerrar un objetivo. */
   const fallos = useRef(0);
   const crono = useRef<Cronometro | null>(null);
   const shellRef = useRef(shell);
   const superadoRef = useRef(false);
+  const rastreoRef = useRef(rastreo);
   useLayoutEffect(() => {
     shellRef.current = shell;
+    rastreoRef.current = rastreo;
     crono.current ??= new Cronometro(Date.now());
   });
 
@@ -116,7 +130,15 @@ function Extra({ m }: { m: MissionDef }) {
     const r = await validar(reto.validador, { eventos: lista, vfs: s.vfs });
     // Se ha reiniciado el escenario mientras se validaba.
     if (eventos.current !== lista) return;
-    if (error !== null && !r.ok) fallos.current++;
+    const fallo = error !== null && !r.ok;
+    if (fallo) fallos.current++;
+    const { nivel, localizado } = rastreoTrasOrden(rastreoRef.current, fallo ? 1 : 0, r.ok);
+    setRastreo(nivel);
+    if (localizado) {
+      eventos.current = [];
+      setShell(escenarioTrasLocalizar(m, reto, s));
+      setFrases([LINEA_LOCALIZADO]);
+    }
     if (r.ok) {
       superadoRef.current = true;
       const dato = { fallos: fallos.current, ms: crono.current?.ms ?? 0 };
@@ -129,17 +151,22 @@ function Extra({ m }: { m: MissionDef }) {
       );
       datos.actualizarMision(m.id, (p) => conExtraHecho(p, m.id, dato));
     }
-    setVista({ objetivos: r.objetivos, error: r.ok ? null : error, superado: r.ok, fallos: fallos.current });
+    setVista({ objetivos: localizado ? [] : r.objetivos, error: r.ok ? null : error, superado: r.ok, fallos: fallos.current });
   };
 
+  const localizada = frase === LINEA_LOCALIZADO;
+  const nivelVisto = localizada ? RASTREO_MAX : rastreo;
+  const ambiente = vista.superado ? 'extra' : ambienteDeReto({ superado: false, jefe: false, racha: 0, rastreo: nivelVisto });
+
   return (
-    <div className="mision mision--extra" data-ambiente={vista.superado ? 'extra' : vista.error ? 'error' : 'calma'}>
+    <div className="mision mision--extra" data-ambiente={ambiente}>
       <header className="mision__barra">
         <span className="mision__lugar">Dentro de la Matrix</span>
         <h1>
           <TextoDescifrado texto={`Misión ${m.numero} · Reto extra`} />
         </h1>
         <span className="mision__progreso">{reto.titulo}</span>
+        <IndicadorRastreo nivel={nivelVisto} />
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={reiniciar}>
             Reiniciar escenario
@@ -154,7 +181,17 @@ function Extra({ m }: { m: MissionDef }) {
       </header>
       <div className="mision__cuerpo">
         <section className="mision__terminal" aria-label="Terminal">
-          <Terminal shell={shell} alEjecutar={alEjecutar} alSalir={() => void navegar('/')} />
+          <Terminal shell={shell} bloqueado={frase !== undefined} alEjecutar={alEjecutar} alSalir={() => void navegar('/')} />
+          {frase && (
+            <FraseTripulacion
+              key={frase.texto}
+              id={frase.texto}
+              linea={frase}
+              etiqueta={`Reto extra · misión ${m.numero}`}
+              boton={frases.length > 1 ? 'Continuar' : '¡Vamos!'}
+              alSeguir={seguirFrase}
+            />
+          )}
         </section>
         <aside className="tutor" aria-label="Panel del reto extra" aria-live="polite">
           <div className="tutor__bloque">

@@ -2,7 +2,7 @@
 // de `baseFs` + `tutorialFs`. Nada depende de lo que se hizo antes.
 
 import type { ChallengeDef, MissionDef } from '../content/missions/types';
-import { LETRAS, Shell, Vfs, deserializarVfs, formatearRuta, politicaDeMision, rutaAbsoluta, serializarVfs } from '../engine';
+import { type Carpeta, LETRAS, type Letra, type RutaAbs, Shell, Vfs, deserializarVfs, formatearRuta, politicaDeMision, rutaAbsoluta, serializarVfs } from '../engine';
 
 /** Lo que un reto (normal o extra) cambia del escenario de su misión. */
 export type RetoEscenario = Pick<ChallengeDef, 'cwd' | 'setup' | 'promptInicial'>;
@@ -25,6 +25,34 @@ export function scriptPropio(m: MissionDef, reto: RetoEscenario | null, s: Shell
   const original = crearEscenario(m, reto).vfs.leerFichero(rutaAbsoluta(ruta));
   const ahora = s.vfs.leerFichero(rutaAbsoluta(ruta));
   return !original.ok || !ahora.ok || original.valor !== ahora.valor;
+}
+
+/**
+ * Escenario tras ser localizado por el rastreo: el reto empieza de nuevo, pero los scripts que ha
+ * escrito el alumno siguen donde estaban (rehacerlos sería un castigo) y las flechas ↑ ↓ también.
+ */
+export function escenarioTrasLocalizar(m: MissionDef, reto: RetoEscenario | null, anterior: Shell, esperar?: (ms: number) => Promise<void>): Shell {
+  const nuevo = crearEscenario(m, reto, esperar);
+  const deSerie = new Set(scriptsDe(nuevo.vfs).map((x) => x.contenido));
+  for (const { ruta, contenido } of scriptsDe(anterior.vfs)) {
+    // Un .bat del escenario copiado o movido no es del alumno; y si su carpeta ya no está, no se crea.
+    if (!deSerie.has(contenido) && nuevo.vfs.esCarpeta({ ...ruta, partes: ruta.partes.slice(0, -1) })) nuevo.vfs.escribirFichero(ruta, contenido);
+  }
+  for (const linea of anterior.historial.todas()) nuevo.historial.agregar(linea);
+  return nuevo;
+}
+
+function scriptsDe(vfs: Vfs): { ruta: RutaAbs; contenido: string }[] {
+  const lista: { ruta: RutaAbs; contenido: string }[] = [];
+  const recorrer = (unidad: Letra, partes: string[], carpeta: Carpeta) => {
+    for (const n of vfs.listar(carpeta)) {
+      const ruta = { unidad, partes: [...partes, n.nombre] };
+      if (n.tipo === 'carpeta') recorrer(unidad, ruta.partes, n);
+      else if (/\.(bat|cmd)$/i.test(n.nombre)) lista.push({ ruta, contenido: n.contenido });
+    }
+  };
+  for (const u of vfs.todasLasUnidades()) recorrer(u.letra, [], u.raiz);
+  return lista;
 }
 
 /**
