@@ -112,8 +112,8 @@ export function PlanoMetro({ paradas, elegida, enExtra, siguiente, entrando, alE
                 );
               })}
             </ol>
-            <Leyenda paradas={paradas} />
           </div>
+          <Leyenda paradas={paradas} />
         </div>
       </div>
       {entrando && (
