@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { Avatar } from './avatar/Avatar';
-import type { IdAvatar } from './avatar/variantes';
+import type { IdAvatar } from './avatar/personajes';
 import { movimientoReducido } from './movimiento';
 import { caracteresEn, repartir } from './tecleo';
 import { Texto } from './Texto';
