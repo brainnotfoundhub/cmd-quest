@@ -36,7 +36,7 @@ import { type Progreso, xpTotal } from '../game/progreso';
 import { type EntradaHistorial, type IntentoPrueba, intentoDesdeDoc } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
 import { ServicioAlertas } from './alertas';
-import { borrarDatosDe } from './borrado';
+import { borrarDatosDe, resetearDatosDe } from './borrado';
 import type { ConfigFirebase } from './config';
 import {
   CONFIG_INICIAL,
@@ -44,6 +44,7 @@ import {
   type ProgresoDoc,
   type Rol,
   type UsuarioDoc,
+  creacionDe,
   emailDe,
   progresoADoc,
   progresoDesdeDoc,
@@ -192,15 +193,22 @@ export class ServicioFirebase {
     );
   }
 
+  async tieneProgreso(uid: string): Promise<boolean> {
+    return (await getDoc(doc(this.db, 'progress', uid))).exists();
+  }
+
   /** Cambia el progreso de una misión en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
   /** Cambia el progreso en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
   /**
    * `ranking`: alias del alumno para su fila del ranking (GDD 14), que se escribe en la misma
    * transacción. Los profesores no salen en el ranking.
+   * `creacion`: la de la cuenta cuando se hizo el cambio. Si desde entonces la han reseteado, el cambio
+   * es del progreso antiguo y se descarta.
    */
-  async actualizarProgreso(uid: string, cambio: (p: Progreso) => Progreso, ranking?: { alias: string }): Promise<void> {
+  async actualizarProgreso(uid: string, creacion: number, cambio: (p: Progreso) => Progreso, ranking?: { alias: string }): Promise<void> {
     const ref = doc(this.db, 'progress', uid);
     await runTransaction(this.db, async (tx) => {
+      if (creacionDe((await tx.get(doc(this.db, 'users', uid))).data() as UsuarioDoc | undefined) !== creacion) return;
       const actual = progresoDesdeDoc((await tx.get(ref)).data() as Partial<ProgresoDoc> | undefined);
       const nuevo = cambio(actual);
       const d = progresoADoc(nuevo, rangoDe(nuevo, numeroDe).id);
@@ -318,6 +326,11 @@ export class ServicioFirebase {
     return borrarDatosDe(this.db, uid);
   }
 
+  /** Deja una cuenta como recién creada: conserva la ficha y la contraseña, y borra todo lo jugado. */
+  resetearUsuario(uid: string): Promise<void> {
+    return resetearDatosDe(this.db, uid);
+  }
+
   /** Página de la consola de Firebase donde se borran los accesos. */
   get consolaAccesos(): string {
     return `https://console.firebase.google.com/project/${this.config.projectId}/authentication/users`;
@@ -328,7 +341,7 @@ export class ServicioFirebase {
    * instancia de Firebase y la ficha se escribe con la sesión del profesor.
    */
   async crearCuenta(
-    datos: Omit<UsuarioDoc, 'activo' | 'esInicial'> & { contrasena: string },
+    datos: Omit<UsuarioDoc, 'activo' | 'esInicial' | 'creadoEn'> & { contrasena: string },
     creadoPor: string,
   ): Promise<'ok' | 'existe' | 'contrasena' | 'otro'> {
     const secundaria = initializeApp(this.config, `alta-${Date.now()}`);

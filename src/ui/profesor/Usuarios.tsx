@@ -1,7 +1,7 @@
-// Usuarios (GDD 15 y 15.1 a 15.3): alta individual y por CSV, activar, desactivar o borrar,
-// rol y migración de progreso de una cuenta a otra.
+// Usuarios (GDD 15 y 15.1 a 15.3): alta individual y por CSV, activar, desactivar, resetear
+// o borrar, rol y migración de progreso de una cuenta a otra.
 
-import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto, emailDe } from '../../firebase/modelo';
 import { type ServicioFirebase, esPermisoDenegado } from '../../firebase/servicio';
 import { type FilaCsv, PLANTILLA, aCsv, leerCsv } from '../../profesor/csv';
@@ -64,6 +64,9 @@ export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
       <TablaUsuarios datos={datos} servicio={servicio} uidProfesor={uidProfesor} recargar={recargar} alBorrar={(usuario) => {
         setAviso(null);
         setBorrada(usuario);
+      }} alResetear={(usuario) => {
+        setBorrada(null);
+        setAviso(`Cuenta ${usuario} reseteada: ha quedado como recién creada. Entra con su usuario y contraseña de siempre.`);
       }} />
       <Migrar datos={datos} servicio={servicio} alMigrar={(m) => {
         setBorrada(null);
@@ -318,7 +321,8 @@ function AltaCsv({
   );
 }
 
-function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar }: Props & { alBorrar: (usuario: string) => void }) {
+function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar, alResetear }: Props & { alBorrar: (usuario: string) => void; alResetear: (usuario: string) => void }) {
+  const [porResetear, setPorResetear] = useState<Fila | null>(null);
   const [porBorrar, setPorBorrar] = useState<Fila | null>(null);
   const [usuarios, setUsuarios] = useState<Fila[]>(datos.usuarios);
   const [error, setError] = useState<string | null>(null);
@@ -357,7 +361,7 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar }: Pro
               <th>Alias</th>
               <th>Rol</th>
               <th>Estado</th>
-              <th>Borrar</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -411,16 +415,21 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar }: Pro
                     )}
                   </td>
                   <td>
-                    {!fija && (
-                      <button
-                        type="button"
-                        className="profesor__enlace profesor__mal"
-                        aria-label={`Borrar la cuenta ${u.usuario}`}
-                        onClick={() => setPorBorrar(u)}
-                      >
-                        Borrar
+                    <div className="usuarios__acciones">
+                      <button type="button" className="profesor__enlace" aria-label={`Resetear la cuenta ${u.usuario}`} onClick={() => setPorResetear(u)}>
+                        Resetear
                       </button>
-                    )}
+                      {!fija && (
+                        <button
+                          type="button"
+                          className="profesor__enlace profesor__mal"
+                          aria-label={`Borrar la cuenta ${u.usuario}`}
+                          onClick={() => setPorBorrar(u)}
+                        >
+                          Borrar
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );
@@ -429,88 +438,124 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar }: Pro
         </table>
       </div>
       <p className="acceso__nota">
-        Una cuenta desactivada sale de la web al momento y conserva sus datos. Una cuenta borrada los pierde para siempre.
+        Una cuenta desactivada sale de la web al momento y conserva sus datos. Una cuenta reseteada
+        vuelve a empezar de cero con el mismo usuario y contraseña. Una cuenta borrada desaparece con todos sus datos.
       </p>
+      {porResetear && (
+        <Confirmar
+          titulo={`¿Resetear la cuenta ${porResetear.usuario}?`}
+          boton="Resetear la cuenta"
+          enMarcha="Reseteando…"
+          accion={() => servicio.resetearUsuario(porResetear.uid)}
+          alCerrar={() => setPorResetear(null)}
+          alHacer={() => {
+            setPorResetear(null);
+            alResetear(porResetear.usuario);
+            void recargar();
+          }}
+        >
+          <p>
+            La cuenta de{' '}
+            <strong>
+              {porResetear.nombre} {porResetear.apellidos}
+            </strong>{' '}
+            quedará como recién creada. Se borrarán para siempre sus misiones, estrellas, logros, XP, puestos en el ranking, retos de clase y{' '}
+            <strong>notas de La Prueba</strong>.
+          </p>
+          <p>Conserva su usuario, contraseña, nombre, alias y rol.</p>
+          <p className="modal__nota">No se puede deshacer.</p>
+        </Confirmar>
+      )}
       {porBorrar && (
-        <ConfirmarBorrado
-          cuenta={porBorrar}
-          borrar={() => servicio.borrarUsuario(porBorrar.uid)}
+        <Confirmar
+          titulo={`¿Borrar la cuenta ${porBorrar.usuario}?`}
+          boton="Borrar para siempre"
+          enMarcha="Borrando…"
+          accion={() => servicio.borrarUsuario(porBorrar.uid)}
           alCerrar={() => setPorBorrar(null)}
-          alBorrar={() => {
+          alHacer={() => {
             setUsuarios((us) => us.filter((x) => x.uid !== porBorrar.uid));
             setPorBorrar(null);
             alBorrar(porBorrar.usuario);
             void recargar();
           }}
-        />
+        >
+          <p>
+            Se borrarán para siempre la cuenta de{' '}
+            <strong>
+              {porBorrar.nombre} {porBorrar.apellidos}
+            </strong>{' '}
+            y todos sus datos: progreso, puestos en el ranking, retos de clase y notas de La Prueba.
+          </p>
+          <p className="modal__nota">No se puede deshacer. Si solo quieres que no entre, desactívala.</p>
+        </Confirmar>
       )}
     </section>
   );
 }
 
-/** Borrar no tiene vuelta atrás: se confirma siempre, con el foco en Cancelar. */
-function ConfirmarBorrado({
-  cuenta,
-  borrar,
+/** Ni borrar ni resetear tienen vuelta atrás: se confirman siempre, con el foco en Cancelar. */
+function Confirmar({
+  titulo,
+  boton,
+  enMarcha,
+  accion,
   alCerrar,
-  alBorrar,
+  alHacer,
+  children,
 }: {
-  cuenta: Fila;
-  borrar: () => Promise<void>;
+  titulo: string;
+  boton: string;
+  enMarcha: string;
+  accion: () => Promise<void>;
   alCerrar: () => void;
-  alBorrar: () => void;
+  alHacer: () => void;
+  children: ReactNode;
 }) {
   const cancelar = useRef<HTMLButtonElement>(null);
-  const [borrando, setBorrando] = useState(false);
+  const [haciendo, setHaciendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => cancelar.current?.focus(), []);
   useEffect(() => {
-    if (borrando) return;
+    if (haciendo) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && alCerrar();
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [alCerrar, borrando]);
+  }, [alCerrar, haciendo]);
 
   const confirmar = async () => {
-    setBorrando(true);
+    setHaciendo(true);
     setError(null);
     try {
-      await borrar();
-      alBorrar();
+      await accion();
+      alHacer();
     } catch (e) {
       console.error(e);
-      setBorrando(false);
+      setHaciendo(false);
       setError(
         esPermisoDenegado(e)
           ? 'Faltan las reglas nuevas de Firestore: pega el contenido de firebase/firestore.rules en la consola de Firebase y publícalo. No se ha borrado nada.'
-          : 'No se ha podido borrar. Comprueba la conexión e inténtalo de nuevo.',
+          : 'No se ha podido hacer. Comprueba la conexión e inténtalo de nuevo.',
       );
     }
   };
 
   return (
-    <div className="modal__fondo" onClick={() => !borrando && alCerrar()}>
-      <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-borrar" onClick={(e) => e.stopPropagation()}>
-        <h2 id="titulo-borrar">¿Borrar la cuenta {cuenta.usuario}?</h2>
-        <p>
-          Se borrarán para siempre la cuenta de{' '}
-          <strong>
-            {cuenta.nombre} {cuenta.apellidos}
-          </strong>{' '}
-          y todos sus datos: progreso, puestos en el ranking, retos de clase y notas de La Prueba.
-        </p>
-        <p className="modal__nota">No se puede deshacer. Si solo quieres que no entre, desactívala.</p>
+    <div className="modal__fondo" onClick={() => !haciendo && alCerrar()}>
+      <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" onClick={(e) => e.stopPropagation()}>
+        <h2 id="titulo-confirmar">{titulo}</h2>
+        {children}
         {error && (
           <p className="acceso__error" role="alert">
             {error}
           </p>
         )}
         <div className="profesor__fila">
-          <button ref={cancelar} type="button" className="boton boton--secundario" onClick={alCerrar} disabled={borrando}>
+          <button ref={cancelar} type="button" className="boton boton--secundario" onClick={alCerrar} disabled={haciendo}>
             Cancelar
           </button>
-          <button type="button" className="boton boton--peligro" onClick={() => void confirmar()} disabled={borrando}>
-            {borrando ? 'Borrando…' : 'Borrar para siempre'}
+          <button type="button" className="boton boton--peligro" onClick={() => void confirmar()} disabled={haciendo}>
+            {haciendo ? enMarcha : boton}
           </button>
         </div>
       </div>

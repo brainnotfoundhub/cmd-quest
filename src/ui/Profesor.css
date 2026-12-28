@@ -162,6 +162,11 @@
   color: var(--error);
 }
 
+.usuarios__acciones {
+  display: flex;
+  gap: 1rem;
+}
+
 .profesor__ok {
   color: var(--acento);
   border: 1px solid var(--acento);
