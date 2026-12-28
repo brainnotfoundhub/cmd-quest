@@ -57,7 +57,7 @@ export function Perfil() {
         </div>
       </header>
 
-      <section aria-labelledby="t-rangos">
+      <section className="perfil__seccion" aria-labelledby="t-rangos">
         <h2 id="t-rangos">Rangos</h2>
         <ul className="perfil__rangos">
           {RANGOS.map((r) => {
@@ -76,7 +76,7 @@ export function Perfil() {
       <SeccionLogros id="t-logros" titulo="Logros" logros={LOGROS.filter((l) => !l.alerta)} conseguidos={progreso.logros} />
       <SeccionLogros id="t-logros-alerta" titulo="Logros de alerta roja" logros={LOGROS.filter((l) => l.alerta)} conseguidos={progreso.logros} />
 
-      <section aria-labelledby="t-estadisticas">
+      <section className="perfil__resumen" aria-labelledby="t-estadisticas">
         <h2 id="t-estadisticas">Estadísticas</h2>
         <dl className="perfil__estadisticas">
           {estadisticas.map(([k, v]) => (
@@ -93,7 +93,7 @@ export function Perfil() {
 
 function SeccionLogros({ id, titulo, logros, conseguidos }: { id: string; titulo: string; logros: readonly Logro[]; conseguidos?: Record<string, number> }) {
   return (
-    <section aria-labelledby={id}>
+    <section className="perfil__seccion" aria-labelledby={id}>
       <h2 id={id}>
         {titulo} ({logros.filter((l) => conseguidos?.[l.id]).length} de {logros.length})
       </h2>

@@ -375,3 +375,9 @@
     animation: none;
   }
 }
+
+@media (min-width: 1200px) {
+  .alerta-panel__columnas:has(> section + section) {
+    grid-template-columns: 3fr 2fr;
+  }
+}

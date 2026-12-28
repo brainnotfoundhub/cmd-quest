@@ -3,9 +3,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 2rem;
-  max-width: 84rem;
-  margin: 0 auto;
-  padding: 1.2rem 1.2rem 0.5rem;
+  padding: 1.2rem var(--margen-pagina) 0.5rem;
 }
 
 .cabecera h1 {

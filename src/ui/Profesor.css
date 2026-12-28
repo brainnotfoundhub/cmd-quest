@@ -1,9 +1,7 @@
 @import './Acceso.css';
 
 .profesor {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1rem var(--margen-pagina) 3rem;
 }
 
 .profesor__cabecera {
@@ -60,7 +58,7 @@
 }
 
 .profesor__cabecera h1 {
-  margin-right: auto;
+  margin: 0 auto 0 0;
 }
 
 .profesor__pestanas {
@@ -91,7 +89,7 @@
 
 .profesor__tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: 0.6rem;
   margin: 0;
 }
@@ -224,4 +222,79 @@
 .profesor__tabla tr.estad__aparte:first-of-type td,
 .profesor__tabla tr:not(.estad__aparte) + tr.estad__aparte td {
   border-top: 2px solid var(--borde);
+}
+
+/* --- Reparto en columnas para pantallas panorámicas --------------------------------------- */
+
+.profesor p {
+  max-width: 100ch;
+}
+
+/* Las filas son largas: al pasar el ratón se marca la que se está leyendo. */
+.profesor__tabla tbody tr:not(.profesor__detalle):hover > td {
+  background: rgb(46 230 107 / 0.07);
+}
+
+.misiones__reparto > .profesor__tabla {
+  margin-top: 1rem;
+}
+
+@media (min-width: 1200px) {
+  .profesor__columnas {
+    display: grid;
+    column-gap: 1.2rem;
+    align-items: start;
+  }
+
+  .profesor__columnas > * {
+    min-width: 0;
+  }
+
+  .profesor__columnas > :not(section) {
+    grid-column: 1 / -1;
+  }
+
+  .misiones__reparto {
+    display: grid;
+    grid-template-columns: minmax(20rem, 2fr) 3fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .misiones__reparto > .profesor__tabla {
+    margin-top: 0;
+  }
+
+  /* Las cuentas, a la derecha; las altas y la migración, apiladas a la izquierda. */
+  .usuarios__columnas {
+    grid-template-columns: minmax(26rem, 2fr) 3fr;
+    grid-template-rows: repeat(3, auto) 1fr;
+  }
+
+  .usuarios__columnas > section {
+    grid-column: 1;
+  }
+
+  .usuarios__columnas > .usuarios__cuentas {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  /* Con aviso arriba, todo baja una fila. */
+  .usuarios__columnas:has(> .profesor__ok) > .usuarios__cuentas {
+    grid-row: 2 / -1;
+  }
+}
+
+/* La tabla por persona crece con cada misión: solo cabe al lado de la otra en pantallas anchas. */
+@media (min-width: 1500px) {
+  .estad__columnas {
+    grid-template-columns: minmax(34rem, 2fr) 3fr;
+  }
+}
+
+@media (min-width: 1600px) {
+  .misiones__columnas {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
 }

@@ -63,7 +63,7 @@ export function AlertaRoja({ config, servicio }: { config: ConfigGlobal; servici
   }
   if (!alertas) return <p>Cargando…</p>;
   return (
-    <>
+    <div className="profesor__columnas alerta-panel__columnas">
       {fallo && (
         <p className="acceso__error" role="alert">
           {fallo}
@@ -75,7 +75,7 @@ export function AlertaRoja({ config, servicio }: { config: ConfigGlobal; servici
         <Lanzar config={config} alertas={alertas} alLanzar={(o) => hacer(servicio.alertas.lanzar(o))} />
       )}
       <Anteriores alertas={alertas.filter((a) => a !== activa).slice(0, 10)} />
-    </>
+    </div>
   );
 }
 
