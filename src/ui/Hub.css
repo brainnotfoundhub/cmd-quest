@@ -142,23 +142,6 @@
   color: var(--acento);
 }
 
-.hub__barra {
-  margin: 0.6rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.hub__barra-llena {
-  color: var(--acento);
-}
-
-.hub__barra-vacia {
-  color: var(--texto-suave);
-  opacity: 0.35;
-}
-
 .hub__marcas {
   display: flex;
   align-items: center;
@@ -210,7 +193,7 @@
 }
 
 
-/* --- Estilo «La nave»: puente de mando ------------------------------------------------- */
+/* --- Estilo «La nave»: monitor con el plano y el informe -------------------------------- */
 
 .nave {
   position: relative;
@@ -218,327 +201,112 @@
   padding: 0.5rem var(--margen-pagina) 2rem;
 }
 
-.nave__estado {
-  margin: 1rem 0 1.2rem;
-  padding: 0.7rem 1rem;
-  font-family: var(--fuente-hud);
-  background: rgb(10 16 13 / 0.9);
-  border: 1px solid var(--borde);
-}
-
-.nave__puente {
-  display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr) 20rem;
-  gap: 2.2rem;
-  align-items: start;
-}
-
-.nave__tripulacion ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-}
-
-.tripulante {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.45rem;
-  background: var(--panel);
-  border: 1px solid var(--borde);
-}
-
-.tripulante__retrato {
-  width: 46px;
-  height: 48px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: #06110a;
-  border: 1px solid var(--borde);
-  color: var(--texto-suave);
-  font-family: var(--fuente-hud);
-}
-
-.tripulante__nombre {
-  display: block;
-  font-family: var(--fuente-titulo);
-  font-weight: 700;
-  font-size: 1.1rem;
-  line-height: 1.1;
-}
-
-.tripulante__papel {
-  display: block;
-  font-family: var(--fuente-hud);
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-}
-
-.tripulante--ausente {
-  opacity: 0.6;
-  border-style: dashed;
-}
-
 .nave__monitor {
-  padding: 16px;
+  margin: 1.8rem 16px 1.8rem;
 }
 
-.nave__monitor .crt {
-  aspect-ratio: 4 / 3;
-  container-type: inline-size;
-}
-
-.crt__rotulo {
+/* Barra de estado, encima de la ciudad. */
+.nave__estado {
   position: absolute;
-  left: 1.1rem;
-  top: 0.7rem;
-  margin: 0;
-  z-index: 2;
+  z-index: 4;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.9rem 1.6rem 0;
   font-family: var(--fuente-hud);
-  font-size: 0.78rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.nave__estado .tecleado {
+  flex: 1;
+}
+
+.nave__estado p {
+  margin: 0;
   color: var(--acento-vivo);
 }
 
-.crt__ruta {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+.nave__progreso {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.nave__barra {
+  width: 12rem;
+  height: 0.75rem;
+  border: 1px solid var(--acento);
+}
+
+.nave__barra > span {
+  display: block;
   height: 100%;
-}
-
-.crt__ruta polyline {
-  fill: none;
-  stroke: var(--acento);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 5;
-  opacity: 0.45;
-}
-
-.crt__puntos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.nave__monitor .crt {
-  background-image:
-    linear-gradient(rgb(0 255 65 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(0 255 65 / 0.07) 1px, transparent 1px),
-    radial-gradient(ellipse at center, #062a10 0%, #021406 70%, #010a03 100%);
-  background-size:
-    34px 34px,
-    34px 34px,
-    100% 100%;
-}
-
-.punto {
-  position: absolute;
-  z-index: 1;
-  transform: translate(-9px, -50%);
-}
-
-.punto button {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.2rem;
-  font: inherit;
-  font-family: var(--fuente-hud);
-  font-size: 0.85rem;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-/* Reto extra: estrella al lado de la misión, con su propio botón. */
-.punto {
-  display: flex;
-  align-items: center;
-}
-
-.punto .punto__extra {
-  flex: none;
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  margin-left: 0.15rem;
-  padding: 0;
-  font-size: 1.3rem;
-  line-height: 1;
-  color: var(--extra);
-  background: rgb(1 10 3 / 0.85);
-  border: 1px solid rgb(111 211 255 / 0.55);
-  transition: box-shadow var(--transicion);
-}
-
-.punto .punto__extra--hecho {
-  background: rgb(111 211 255 / 0.18);
-}
-
-.punto .punto__extra:hover,
-.punto .punto__extra--elegido {
-  color: #ffffff;
-  border-color: var(--extra);
-  box-shadow: 0 0 14px var(--extra);
-}
-
-.punto--izquierda {
-  transform: translate(calc(-100% + 9px), -50%);
-}
-
-.punto--izquierda button {
-  flex-direction: row-reverse;
-}
-
-.punto__marca {
-  width: 13px;
-  height: 13px;
-  flex: none;
-  transform: rotate(45deg);
-  background: #0b2a14;
-  border: 1px solid #4e6b57;
-  transition:
-    transform var(--transicion),
-    box-shadow var(--transicion);
-}
-
-.punto__texto {
-  padding: 0 0.3rem;
-  background: rgb(1 10 3 / 0.75);
-}
-
-.punto--bloqueada {
-  color: #6f9c7c;
-}
-
-.punto--completada,
-.punto--en-curso {
-  color: var(--acento-vivo);
-}
-
-.punto--completada .punto__marca {
   background: var(--acento);
-  border-color: var(--acento);
 }
 
-.punto--en-curso .punto__marca {
-  background: var(--aviso);
-  border-color: var(--aviso);
+.nave__estado .nave__progreso {
+  color: var(--texto);
 }
 
-.punto--disponible {
-  color: #ffffff;
+.nave__estado .nave__extras {
+  color: var(--extra);
 }
 
-.punto--disponible .punto__marca {
-  background: #ffffff;
-  border-color: #ffffff;
+/* Informe de la misión elegida: franja inferior del monitor. */
+.informe {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr) auto;
+  gap: 1rem 2rem;
+  align-items: center;
+  min-height: 7.5rem;
+  box-sizing: border-box;
+  padding: 0.9rem 1.8rem;
+  background: #0b1611;
+  border-top: 1px solid var(--acento);
 }
 
-.punto--prueba .punto__marca {
-  background: #5a1414;
-  border-color: #ff6b6b;
-}
-
-.punto--prueba {
-  color: #ff9a9a;
-}
-
-.punto button:hover .punto__marca,
-.punto--elegido .punto__marca {
-  transform: rotate(45deg) scale(1.5);
-  box-shadow:
-    0 0 12px #ffffff,
-    0 0 26px var(--acento);
-}
-
-.punto--elegido .punto__texto {
-  color: #ffffff;
-  outline: 1px solid var(--acento);
-}
-
-.nave__leyenda {
-  margin: 1.6rem 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.5rem;
-  font-family: var(--fuente-hud);
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-}
-
-.nave__leyenda .punto--completada {
-  color: var(--acento);
-}
-
-.nave__leyenda .punto--bloqueada {
-  color: #4e6b57;
-}
-
-.nave__leyenda .punto--prueba {
-  color: #ff6b6b;
-}
-
-.nave__informe {
-  padding: 1rem 1.1rem 1.2rem;
-  background: var(--panel);
-  border: 1px solid var(--borde);
+.informe p {
+  margin: 0;
 }
 
 .informe__numero {
-  margin: 0;
   font-family: var(--fuente-hud);
   color: var(--acento-vivo);
 }
 
 .informe__titulo {
-  margin: 0.1rem 0 0.5rem;
-  font-size: 1.9rem;
+  margin: 0;
+  font-size: clamp(1.6rem, 2.1vw, 2.4rem);
   line-height: 1.1;
   color: var(--texto);
 }
 
 .informe__texto {
-  margin: 0 0 0.9rem;
+  max-width: 80ch;
 }
 
-.informe__datos {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.8rem;
-  margin: 0 0 1.2rem;
+.informe .informe__datos {
+  margin-top: 0.4rem;
   font-family: var(--fuente-hud);
   font-size: 0.9rem;
-}
-
-.informe__datos dt {
   color: var(--texto-suave);
 }
 
-.informe__datos dd {
-  margin: 0;
+.informe__accion {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
 }
 
 .informe__boton {
-  display: block;
-  text-align: center;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 1.5rem;
   font-size: 1.05rem;
   letter-spacing: 0.1em;
-}
-
-.informe__accion {
-  display: grid;
-  gap: 0.7rem;
+  text-align: center;
 }
 
 .informe__boton.boton--extra {
@@ -549,96 +317,57 @@
   box-shadow: 0 0 20px rgb(46 230 107 / 0.35);
 }
 
+/* Todo el mapa cabe en la pantalla: el plano ocupa la altura que dejan los avisos y las opciones. */
+.nave:has(> .hub__aviso) {
+  --resto: 27.2rem;
+}
+
+.nave:has(> .hub__profesor) {
+  --resto: 32rem;
+}
+
+/* Portátiles: la franja del informe ocupa lo justo y el plano gana altura. */
+@media (max-height: 850px) {
+  .nave {
+    --resto: 21.7rem;
+  }
+
+  .nave__monitor {
+    margin-block: 1.4rem;
+  }
+
+  .informe {
+    min-height: 6.4rem;
+    padding-block: 0.5rem;
+  }
+}
+
 @media (max-width: 1100px) {
-  .nave__puente {
-    grid-template-columns: minmax(0, 1fr) 18rem;
+  .informe {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.4fr);
   }
-  .nave__tripulacion {
+
+  .informe__accion {
     grid-column: 1 / -1;
-    order: 3;
-  }
-  .nave__tripulacion ul {
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   }
 }
 
 @media (max-width: 760px) {
-  .nave__puente {
+  .informe {
     grid-template-columns: minmax(0, 1fr);
   }
-  .nave__monitor .crt {
-    aspect-ratio: 3 / 4;
-  }
-  .punto button {
-    font-size: 0.72rem;
-  }
-}
 
-@media (max-width: 760px) {
-  .punto:not(.punto--elegido) .punto__nombre {
-    display: none;
-  }
-}
-
-/* El monitor puede ser estrecho aunque la ventana no lo sea: que no se pisen nombres y estrellas. */
-@container (max-width: 620px) {
-  .punto button {
-    font-size: 0.75rem;
-  }
-}
-
-@container (max-width: 540px) {
-  .punto:not(.punto--elegido) .punto__nombre {
-    display: none;
-  }
-}
-
-/* En panorámicas el monitor ocupa el ancho que queda y toda la altura de la pantalla, sin pasarse. */
-@media (min-width: 1101px) {
-  .nave__monitor .crt {
-    aspect-ratio: auto;
-    height: clamp(24rem, calc(100vh - var(--resto, 24.5rem)), 60rem);
+  .informe__accion {
+    flex-wrap: wrap;
   }
 
-  .nave:has(> .hub__aviso) {
-    --resto: 28rem;
-  }
-
-  .nave:has(> .hub__profesor) {
-    --resto: 32rem;
-  }
-}
-
-/* En portátiles, la tripulación se junta un poco para caber en la misma altura que el monitor. */
-@media (min-width: 1101px) and (max-height: 850px) {
-  .nave__tripulacion ul {
-    gap: 0.3rem;
-  }
-
-  .tripulante {
-    padding: 0.2rem 0.45rem;
-  }
-}
-
-@media (min-width: 1200px) {
   .nave__estado {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem 2.5rem;
+    flex-wrap: wrap;
+    padding-inline: 1rem;
+    font-size: 0.9rem;
   }
 
   .nave__estado .tecleado {
-    flex: 1;
-  }
-
-  .nave__estado .hub__barra {
-    margin: 0;
-    flex: none;
-  }
-}
-
-@media (min-width: 2200px) {
-  .nave__puente {
-    grid-template-columns: 18rem minmax(0, 1fr) 25rem;
+    flex-basis: 100%;
   }
 }
