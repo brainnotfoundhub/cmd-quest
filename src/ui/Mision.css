@@ -372,3 +372,125 @@
 .extra__aviso p {
   margin-top: 0;
 }
+
+/* --- Ambiente: el color del marco dice cómo va el alumno (src/game/ambiente.ts) ------------
+   Solo cambian colores. El texto del terminal, los botones y el diseño se quedan igual. */
+
+.mision {
+  --ambiente: var(--acento);
+  --ambiente-rotulo: var(--acento-vivo);
+  --ambiente-barra: #1b2320;
+  --ambiente-panel: var(--panel);
+  --ambiente-marco: var(--metal-borde);
+  --ambiente-led: #3dff72;
+}
+
+.mision[data-ambiente='acierto'] {
+  --ambiente-barra: #17402a;
+  --ambiente-panel: #14251b;
+  --ambiente-marco: #2ee66b;
+}
+
+.mision[data-ambiente='racha'] {
+  --ambiente: #ffd76a;
+  --ambiente-rotulo: #ffe08c;
+  --ambiente-barra: #4a3c10;
+  --ambiente-panel: #26210f;
+  --ambiente-marco: #ffd76a;
+  --ambiente-led: #ffd76a;
+}
+
+.mision[data-ambiente='extra'] {
+  --ambiente: var(--extra);
+  --ambiente-rotulo: var(--extra);
+  --ambiente-barra: #143546;
+  --ambiente-panel: #12222b;
+  --ambiente-marco: var(--extra);
+  --ambiente-led: var(--extra);
+}
+
+.mision[data-ambiente='error'] {
+  --ambiente: #ffa05e;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-marco: #b5673a;
+  --ambiente-led: #ffa05e;
+}
+
+.mision[data-ambiente='jefe'] {
+  --ambiente: #ff8a47;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-barra: #3a1c0d;
+  --ambiente-panel: #221710;
+  --ambiente-marco: #b5673a;
+  --ambiente-led: #ff8a47;
+}
+
+/* Rastreo: de ámbar a naranja intenso según se acercan los agentes. */
+.mision[data-ambiente='rastreo-bajo'] {
+  --ambiente: #e5c05a;
+  --ambiente-rotulo: #ecd07f;
+  --ambiente-barra: #2c2814;
+  --ambiente-marco: #8a7433;
+  --ambiente-led: #e5c05a;
+}
+
+.mision[data-ambiente='rastreo-medio'] {
+  --ambiente: #ffa05e;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-barra: #43220f;
+  --ambiente-panel: #251810;
+  --ambiente-marco: #e07b3c;
+  --ambiente-led: #ffa05e;
+}
+
+.mision[data-ambiente='rastreo-alto'] {
+  --ambiente: #ff7a3d;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-barra: #7a2e0c;
+  --ambiente-panel: #35190c;
+  --ambiente-marco: #ff7a3d;
+  --ambiente-led: #ff7a3d;
+}
+
+.mision .mision__barra {
+  background: linear-gradient(180deg, var(--ambiente-barra), var(--panel));
+}
+
+.mision .mision__barra::after {
+  background: linear-gradient(90deg, var(--ambiente), transparent 70%);
+}
+
+.mision .mision__lugar,
+.mision .tutor::before {
+  color: var(--ambiente-rotulo);
+}
+
+.mision .mision__terminal {
+  box-shadow:
+    inset 0 0 0 2px var(--ambiente-marco),
+    0 10px 30px rgb(0 0 0 / 0.5);
+  transition: box-shadow 400ms;
+}
+
+.mision .tutor {
+  background: var(--ambiente-panel);
+  border-top-color: var(--ambiente);
+  transition:
+    background-color 400ms,
+    border-color 400ms;
+}
+
+.mision .terminal__led {
+  background: var(--ambiente-led);
+  box-shadow: 0 0 8px var(--ambiente-led);
+}
+
+/* Un error explica, no castiga: naranja en lugar de rojo. */
+.mision .tutor__error {
+  border-left-color: #ffa05e;
+  background: rgb(255 160 94 / 0.08);
+}
+
+.mision .tutor__error-titulo {
+  color: #ffa05e;
+}

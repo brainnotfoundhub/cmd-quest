@@ -37,6 +37,12 @@ export class SeguimientoReto {
     }
   }
 
+  /** El reto empieza de nuevo: lo avanzado ya no cuenta, pero los fallos y las pistas se mantienen. */
+  empezarDeNuevo(): void {
+    this.sinAvance = 0;
+    this.mejorAvance = 0;
+  }
+
   get pista1Desbloqueada(): boolean {
     return this.fallos >= FALLOS_PISTA1;
   }

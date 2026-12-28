@@ -13,7 +13,9 @@ import { crearEscenario, instantanea, pasoAnterior, scriptPropio } from '../game
 import { misionAccesible } from '../game/acceso';
 import { extraActivo, extraHecho } from '../game/extras';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
+import { type Ambiente, ambienteDeReto } from '../game/ambiente';
 import { type PasoTutorialHecho, type Progreso, type ProgresoMision, progresoDe, xpMision } from '../game/progreso';
+import { rastreoTrasOrden } from '../game/rastreo';
 import { type Rango, rangoDe } from '../game/rangos';
 import { Cronometro } from '../game/cronometro';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
@@ -21,7 +23,7 @@ import { explicarError } from '../game/explicacion';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Avatar } from './avatar/Avatar';
 import { Bocadillo } from './Bocadillo';
-import { HISTORIA, type Linea, PERSONAJES } from './nave/historia';
+import { HISTORIA, LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea, PERSONAJES } from './nave/historia';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
@@ -50,6 +52,8 @@ interface Vista {
   pista1: boolean;
   pista2: boolean;
   profesor: boolean;
+  /** Retos seguidos a la primera al superar este. */
+  racha: number;
 }
 
 const VISTA_INICIAL: Vista = {
@@ -62,6 +66,7 @@ const VISTA_INICIAL: Vista = {
   pista1: false,
   pista2: false,
   profesor: false,
+  racha: 0,
 };
 
 export function PantallaMision() {
@@ -120,6 +125,9 @@ function Mision({ m }: { m: MissionDef }) {
   const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
   const seguimiento = useRef(new SeguimientoReto());
+  /** Nivel de rastreo (misiones con `rastreo`): se arrastra de un reto al siguiente. */
+  const [rastreo, setRastreo] = useState(0);
+  const rastreoRef = useRef(rastreo);
   // Estadísticas para el profesor: tiempo de trabajo y fallos del paso o reto actual.
   const crono = useRef(new Cronometro());
   const fallosPaso = useRef(0);
@@ -136,6 +144,7 @@ function Mision({ m }: { m: MissionDef }) {
     explicandoRef.current = explicando;
     shellRef.current = shell;
     vistaRef.current = vista;
+    rastreoRef.current = rastreo;
   });
 
   const ganar = (ids: readonly string[]) => {
@@ -164,6 +173,14 @@ function Mision({ m }: { m: MissionDef }) {
       inicioPasos.current[f.paso] = instantanea(nuevo ?? shellRef.current);
     }
     setFase(f);
+  };
+
+  /** Entrar en los retos desde la introducción o el tutorial (no al pasar de un reto al siguiente). */
+  const entrarEnRetos = (i: number) => {
+    irA({ t: 'reto', i }, true);
+    if (!m.rastreo) return;
+    setRastreo(0);
+    setEscena({ lineas: LINEAS_RASTREO, i: 0 });
   };
 
   /**
@@ -253,12 +270,21 @@ function Mision({ m }: { m: MissionDef }) {
     if (vistaRef.current.superado) return setVista((v) => ({ ...v, error }));
     const r = await validar(reto.validador, { eventos: eventos.current, vfs: s.vfs });
     if (faseRef.current !== f) return;
+    const fallosAntes = seg.fallos;
     seg.registrar(error !== null && !r.ok, avance(r));
+    let localizado = false;
+    if (m.rastreo) {
+      const cambio = rastreoTrasOrden(rastreoRef.current, seg.fallos - fallosAntes, r.ok);
+      localizado = cambio.localizado;
+      setRastreo(cambio.nivel);
+    }
+    let rachaActual = 0;
     let xpGanada = 0;
     if (r.ok) {
       xpGanada = xpReto(!!reto.jefe, seg.fallos, seg.pistasAbiertas);
       const c = leerContadores(datos.claveLocal);
       const racha = rachaTrasReto(c.racha, seg.fallos === 0 && seg.pistasAbiertas === 0);
+      rachaActual = racha.racha;
       guardarContadores(datos.claveLocal, { ...c, racha: racha.racha });
       ganar(racha.logros);
       actualizarMision((p) => {
@@ -269,8 +295,15 @@ function Mision({ m }: { m: MissionDef }) {
         return { ...p, retos: { ...p.retos, [reto.id]: { xp: xpGanada, fallos: seg.fallos, pistas: seg.pistasAbiertas, ms } } };
       });
     }
+    if (localizado) {
+      // El escenario vuelve al principio del reto; los fallos y las pistas se mantienen.
+      seg.empezarDeNuevo();
+      eventos.current = [];
+      setShell(crearEscenario(m, reto));
+      setEscena({ lineas: [LINEA_LOCALIZADO], i: 0 });
+    }
     setVista({
-      objetivos: r.objetivos,
+      objetivos: localizado ? [] : r.objetivos,
       error: r.ok ? null : error,
       superado: r.ok,
       xpGanada,
@@ -279,6 +312,7 @@ function Mision({ m }: { m: MissionDef }) {
       pista1: seg.pista1Desbloqueada,
       pista2: seg.pista2Desbloqueada,
       profesor: seg.avisoProfesor,
+      racha: rachaActual,
     });
   };
   const abrirPista = (n: 1 | 2) => {
@@ -331,8 +365,21 @@ function Mision({ m }: { m: MissionDef }) {
     completarPaso(fase.paso);
   };
 
+  const retoActual = fase.t === 'reto' ? m.retos[fase.i] : undefined;
+  let ambiente: Ambiente = vista.error !== null ? 'error' : 'calma';
+  if (linea === LINEA_LOCALIZADO) ambiente = 'rastreo-alto';
+  else if (retoActual) {
+    ambiente = ambienteDeReto({
+      superado: vista.superado,
+      error: vista.error !== null,
+      jefe: !!retoActual.jefe,
+      racha: vista.racha,
+      rastreo: m.rastreo ? rastreo : null,
+    });
+  } else if (fase.t === 'resultado' || explicando !== null) ambiente = 'acierto';
+
   return (
-    <div className="mision">
+    <div className="mision" data-ambiente={ambiente}>
       <header className="mision__barra">
         <span className="mision__lugar">Dentro de la Matrix</span>
         <h1>
@@ -410,7 +457,7 @@ function Mision({ m }: { m: MissionDef }) {
               m={m}
               pm={pm}
               alTutorial={() => irA({ t: 'tutorial', paso: 0 }, true)}
-              alRetos={(i) => irA({ t: 'reto', i }, true)}
+              alRetos={entrarEnRetos}
             />
           )}
           {fase.t === 'tutorial' && (
@@ -423,7 +470,7 @@ function Mision({ m }: { m: MissionDef }) {
               alEscuchar={() => setEscuchando(true)}
               alVolver={pasoAnterior(fase.paso, explicando) !== null ? volverAtras : undefined}
               alContinuar={() => irA({ t: 'tutorial', paso: fase.paso + 1 }, false)}
-              alRetos={() => irA({ t: 'reto', i: primerPendiente(m, pm) ?? 0 }, true)}
+              alRetos={() => entrarEnRetos(primerPendiente(m, pm) ?? 0)}
             />
           )}
           {fase.t === 'reto' && (
