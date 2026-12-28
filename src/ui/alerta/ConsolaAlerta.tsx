@@ -3,14 +3,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AlertaDef } from '../../content/alertas';
 import { MISIONES } from '../../content/missions';
-import { type CodigoError, type Shell, formatearRuta } from '../../engine';
+import { type Shell, formatearRuta } from '../../engine';
 import { type EstadoClase, XP_NAVE, XP_ORDEN } from '../../game/alerta';
 import { crearEscenario, scriptPropio } from '../../game/escenario';
 import { logrosDeOrden } from '../../game/logros';
 import { type EventoOrden, type Objetivo, validar } from '../../game/validadores';
 import { Chuleta } from '../Chuleta';
 import { useDatos } from '../contexto';
-import { ExplicacionError, Objetivos } from '../Mision';
+import { Objetivos } from '../Mision';
 import { Terminal } from '../terminal/Terminal';
 import type { OrdenEjecutada } from '../terminal/consola';
 import { Texto } from '../Texto';
@@ -36,7 +36,6 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
   const m = MISIONES.find((x) => x.id === def.mision)!;
   const [shell, setShell] = useState<Shell>(() => crearEscenario(m, def));
   const [objetivos, setObjetivos] = useState<Objetivo[]>([]);
-  const [error, setError] = useState<{ codigo: CodigoError; linea: string } | null>(null);
   const [envio, setEnvio] = useState<'no' | 'enviando' | 'tarde'>('no');
   const [chuleta, setChuleta] = useState(false);
   const eventos = useRef<EventoOrden[]>([]);
@@ -54,7 +53,6 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
   const reiniciar = () => {
     eventos.current = [];
     setObjetivos([]);
-    setError(null);
     setShell(crearEscenario(m, def));
   };
 
@@ -75,9 +73,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
         { scriptPropio: (ruta) => scriptPropio(m, def, s, ruta) },
       ),
     );
-    const codigo = o.resultado.codigos[0];
-    setError(codigo ? { codigo, linea: o.linea } : null);
-    if (codigo) errores.current++;
+    if (o.resultado.codigos.length > 0) errores.current++;
     if (resuelto.current) return;
     const r = await validar(def.validador, { eventos: lista, vfs: s.vfs });
     // Se ha reiniciado el escenario mientras se validaba.
@@ -85,7 +81,6 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
     setObjetivos(r.objetivos);
     if (!r.ok) return;
     resuelto.current = true;
-    setError(null);
     setEnvio('enviando');
     const limpio = errores.current === 0;
     try {
@@ -130,7 +125,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
             {!activa ? (
               <Final hecho={hecho} clase={clase} antes={antes} />
             ) : hecho ? (
-              <Cumplida def={def} clase={clase} antes={antes} />
+              <Cumplida clase={clase} antes={antes} />
             ) : (
               <>
                 <h2>{def.titulo}</h2>
@@ -138,8 +133,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
                 <Objetivos objetivos={objetivos} />
                 {envio === 'enviando' && <p role="status">Orden cumplida. Avisando a la nave…</p>}
                 {envio === 'tarde' && <p role="status">La orden está bien, pero no ha llegado a tiempo.</p>}
-                <ExplicacionError error={error} mision={m.numero} />
-                <p className="tutor__nota">Aquí no hay pistas ni rastreo: los fallos no quitan nada.</p>
+                <p className="tutor__nota">Aquí no hay ayudas, solo los mensajes de CMD. Tampoco hay rastreo: los fallos no quitan nada.</p>
               </>
             )}
             <div className="alerta__clase">
@@ -174,7 +168,7 @@ function Ganancia({ salvada, antes }: { salvada: boolean; antes: number }) {
   );
 }
 
-function Cumplida({ def, clase, antes }: { def: AlertaDef; clase: EstadoClase; antes: number }) {
+function Cumplida({ clase, antes }: { clase: EstadoClase; antes: number }) {
   return (
     <>
       <h2>Orden cumplida</h2>
@@ -182,7 +176,7 @@ function Cumplida({ def, clase, antes }: { def: AlertaDef; clase: EstadoClase; a
         <Ganancia salvada={clase.salvada} antes={antes} />
       </div>
       <p>
-        ¿Alguien cerca se ha atascado? Ayúdale <strong>sin darle la solución</strong>: pregúntale {def.ayuda}.
+        ¿Alguien cerca se ha atascado? Ayúdale <strong>sin darle la solución</strong>.
       </p>
     </>
   );

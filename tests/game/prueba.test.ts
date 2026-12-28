@@ -72,3 +72,20 @@ describe('cada tarea se supera con su solución de referencia', () => {
     expect(r, eventos.map((e) => `${e.linea}\n${e.salida}`).join('\n')).toMatchObject({ ok: true });
   });
 });
+
+describe('el enunciado no dice la orden, así que valen otras', () => {
+  it.each([
+    ['3.3', ['robocopy C:\\Fotos D:\\Copia\\Fotos /e']],
+    ['3.5', ['rd /s /q D:\\Espejo', 'xcopy Web D:\\Espejo /e /i']],
+  ])('%s', async (id, comandos) => {
+    const t = TAREAS_PRUEBA.find((x) => x.id === id)!;
+    const shell = escenarioTarea(t, async () => {});
+    const eventos: EventoOrden[] = [];
+    for (const c of comandos) {
+      const salida = new SalidaCapturada();
+      const res = await shell.ejecutar(c, { salida });
+      eventos.push({ linea: c, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt });
+    }
+    expect((await validar(t.validador, { eventos, vfs: shell.vfs })).ok).toBe(true);
+  });
+});

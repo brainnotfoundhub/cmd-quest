@@ -545,7 +545,7 @@ export function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
   );
 }
 
-export function ExplicacionError({ error, mision }: { error: { codigo: CodigoError; linea: string } | null; mision: number }) {
+function ExplicacionError({ error, mision }: { error: { codigo: CodigoError; linea: string } | null; mision: number }) {
   if (!error) return null;
   const e = explicarError(error.codigo, { linea: error.linea, mision });
   return (

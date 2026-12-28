@@ -1,5 +1,6 @@
 // Retos extra: uno por misión, opcional y más difícil, para quien ya la ha completado. Solo piden
 // lo aprendido hasta esa misión, sin tutorial ni pistas. Dan una estrella extra (no dan XP).
+// El enunciado dice qué se pide y qué se comprueba, nunca cómo hacerlo ni con qué orden (salvo que se valide).
 
 import { type ExtraDef, r } from './types';
 
@@ -42,7 +43,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm02-extra',
     titulo: 'Salto sin red',
     enunciado:
-      'Estás en `C:\\Matrix\\Nivel1\\Nivel2\\Tesoro`. En este orden:\n1. Con **una sola orden** y una **ruta relativa** (subiendo con `..`), llega a `C:\\Users\\Alumno\\Documents\\Apuntes de clase`.\n2. Con **una sola orden**, salta a `D:\\Datos\\Fotos`.\n3. Vuelve a los apuntes escribiendo **solo dos caracteres**.\n4. Sin moverte de ahí, lista el contenido de `E:\\Trabajos`.',
+      'Estás en `C:\\Matrix\\Nivel1\\Nivel2\\Tesoro`. En este orden:\n1. Con **una sola orden** y una **ruta relativa**, llega a `C:\\Users\\Alumno\\Documents\\Apuntes de clase`.\n2. Con **una sola orden**, salta a `D:\\Datos\\Fotos`.\n3. Vuelve a los apuntes escribiendo **solo dos caracteres**.\n4. Sin moverte de ahí, lista el contenido de `E:\\Trabajos`.',
     cwd: r`C:\Matrix\Nivel1\Nivel2\Tesoro`,
     validador: {
       t: 'seq',
@@ -69,7 +70,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm03-extra',
     titulo: 'Plano maestro',
     enunciado:
-      'Estás en `C:\\Users\\Alumno` y no te vas a mover: **no puedes usar** `cd` (ni `chdir`) en todo el reto. Si lo usas, pulsa «Reiniciar escenario».\n\nDeja `C:\\Taller` **exactamente** con este árbol (9 carpetas). Ojo: algunas ya existen, otras faltan y otras sobran.\n\n```\nC:\\Taller\n└───Sector 7\n    ├───Muelle\n    │   ├───Norte\n    │   └───Sur\n    ├───Nave\n    │   ├───Cabina\n    │   └───Sala de motores\n    └───Refugio\n        └───Agua\n```',
+      'Estás en `C:\\Users\\Alumno` y no te vas a mover: **no puedes usar** `cd` (ni `chdir`) en todo el reto. Si lo usas, pulsa «Reiniciar escenario».\n\nDeja `C:\\Taller` **exactamente** con este árbol (9 carpetas).\n\n```\nC:\\Taller\n└───Sector 7\n    ├───Muelle\n    │   ├───Norte\n    │   └───Sur\n    ├───Nave\n    │   ├───Cabina\n    │   └───Sala de motores\n    └───Refugio\n        └───Agua\n```',
     cwd: r`C:\Users\Alumno`,
     setup: {
       C: {
@@ -114,7 +115,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm04-extra',
     titulo: 'El cambiazo',
     enunciado:
-      'Alguien ha **intercambiado los nombres** de `norte.txt` y `sur.txt`: míralos por dentro.\n1. Haz que cada fichero tenga el nombre que le corresponde por su contenido.\n2. Guarda en `Backup` una copia de los dos, ya corregidos, con los nombres `norte_ok.txt` y `sur_ok.txt`.\n3. No dejes en `C:\\Trabajo` ningún fichero de más ni pierdas ninguno de los que había.',
+      'Alguien ha **intercambiado los nombres** de `norte.txt` y `sur.txt`.\n1. Haz que cada fichero tenga el nombre que le corresponde por su contenido.\n2. Guarda en `Backup` una copia de los dos, ya corregidos, con los nombres `norte_ok.txt` y `sur_ok.txt`.\n3. No dejes en `C:\\Trabajo` ningún fichero de más ni pierdas ninguno de los que había.',
     setup: {
       C: { Trabajo: { 'norte.txt': 'Informe del sector SUR: dos centinelas.', 'sur.txt': 'Informe del sector NORTE: todo tranquilo.' } },
     },
@@ -209,7 +210,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm06-extra',
     titulo: 'Segunda infección',
     enunciado:
-      'El virus ha vuelto a `E:\\` y se ha extendido a `Fotos`, donde además ha **escondido** las fotos de Trinity. Empiezas en `C:`.\n1. Elimina los **cinco** ficheros del virus: los `.exe` y los `.inf`, en `E:\\` y en `Fotos`.\n2. Deja **visibles** las dos fotos.\n3. Protege el diario: `secreto.txt` debe quedar **oculto y de solo lectura**.\n4. `plano.txt` debe seguir siendo de solo lectura e `informe.txt`, seguir igual.',
+      'El virus ha vuelto a `E:\\` y se ha extendido a `Fotos`, donde además ha **escondido** las fotos de Trinity.\n1. Elimina **todos** los ficheros del virus: los `.exe` y los `.inf`, en `E:\\` y en `Fotos`.\n2. Deja **visibles** las dos fotos.\n3. Protege el diario: `secreto.txt` debe quedar **oculto y de solo lectura**.\n4. `plano.txt` debe seguir siendo de solo lectura e `informe.txt`, seguir igual.',
     cwd: r`C:\Users\Alumno`,
     setup: {
       E: {
@@ -273,7 +274,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm07-extra',
     titulo: 'Dos copias, dos criterios',
     enunciado:
-      'Trabaja desde `C:\\Users\\Alumno`, **sin usar** `cd` (si lo usas, pulsa «Reiniciar escenario»). En el pendrive hay una copia vieja en `E:\\Completa`.\n1. `E:\\Completa` debe quedar **idéntica** a `C:\\Proyecto`: mismos ficheros, mismas carpetas (también las vacías) y **nada de más**.\n2. En `E:\\Textos`, copia **solo los `.txt`** de `C:\\Proyecto`, cada uno en su subcarpeta y **sin carpetas vacías**.\n3. Marca `E:\\Completa\\leeme.txt` como **solo lectura**.',
+      'Trabaja desde `C:\\Users\\Alumno`, **sin usar** `cd` (si lo usas, pulsa «Reiniciar escenario»). En el pendrive hay una copia vieja en `E:\\Completa`.\n1. `E:\\Completa` debe quedar **idéntica** a `C:\\Proyecto`: mismos ficheros, mismas carpetas y **nada de más**.\n2. En `E:\\Textos`, copia **solo los `.txt`** de `C:\\Proyecto`, cada uno en su subcarpeta y **sin carpetas vacías**.\n3. Marca `E:\\Completa\\leeme.txt` como **solo lectura**.',
     cwd: r`C:\Users\Alumno`,
     setup: {
       E: { Completa: { 'leeme.txt': 'Proyecto Zion v1. Versión antigua.', 'obsoleto.txt': 'Esto ya no sirve', viejo: { 'plan.txt': 'Plan antiguo' } } },
@@ -324,7 +325,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm08-extra',
     titulo: 'La agenda de Madrid',
     enunciado:
-      'Crea `madrid.txt` a partir de `agenda.txt`, sin escribir los contactos a mano:\n1. La primera línea debe ser `CONTACTOS DE MADRID`.\n2. Debajo, **solo** los contactos de Madrid (esté escrito como esté), en **orden alfabético**.\n3. La última línea debe ser `FIN`.\n\nNo puede quedar en `C:\\Datos` ningún otro fichero nuevo ni colarse la cabecera `----------` de `find`.',
+      'Crea `madrid.txt` a partir de `agenda.txt`, sin escribir los contactos a mano:\n1. La primera línea debe ser `CONTACTOS DE MADRID`.\n2. Debajo, **solo** los contactos de Madrid (esté escrito como esté), en **orden alfabético**.\n3. La última línea debe ser `FIN`.\n\nNo puede quedar en `C:\\Datos` ningún otro fichero nuevo.',
     validador: {
       t: 'all',
       items: [
@@ -368,7 +369,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm09-extra',
     titulo: 'Cierre del turno',
     enunciado:
-      'Crea `cierre.bat` en `C:\\Scripts`. La carpeta `Cierre` ya existe. Al ejecutarlo:\n1. Mueve a `Cierre` **todos** los `.log` que haya en ese momento (mañana serán otros).\n2. Crea `Cierre\\resumen.txt`: en la primera línea, `CIERRE DEL TURNO`; después, la **fecha** y el **listado** (`dir`) de la carpeta `Cierre`.\n3. En pantalla se ve **solo** `Turno cerrado`: ni comandos ni mensajes de «movido».\n\nSe probará con ficheros `.log` distintos y ejecutándolo más de una vez.',
+      'Crea `cierre.bat` en `C:\\Scripts`. La carpeta `Cierre` ya existe. Al ejecutarlo:\n1. Mueve a `Cierre` **todos** los `.log` que haya en ese momento.\n2. Crea `Cierre\\resumen.txt`: en la primera línea, `CIERRE DEL TURNO`; después, la **fecha** y el **listado** de la carpeta `Cierre`.\n3. En pantalla se ve **solo** `Turno cerrado`.\n\nSe probará con ficheros `.log` distintos y ejecutándolo más de una vez.',
     setup: { C: { Scripts: { Cierre: {}, 'red.log': 'Red estable', 'nave.log': 'Motores en marcha' } } },
     validador: {
       t: 'script',
@@ -417,7 +418,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm10-extra',
     titulo: 'Oficina de reclutamiento',
     enunciado:
-      'Crea `recluta.bat`, que recibe **dos parámetros**: un nombre y una nave. Por ejemplo, `recluta Neo Logos`:\n1. Pregunta `Rango: ` y guarda la respuesta en una variable.\n2. Crea la carpeta de la nave y dentro un fichero con el nombre del recluta (`Logos\\Neo.txt`) con **tres líneas**: `Nombre: Neo`, `Nave: Logos` y `Rango: ` con el rango escrito.\n3. **Añade** a `registro.txt` la línea `Neo - Logos`, sin borrar lo que ya hubiera.\n4. Termina mostrando `Alta de Neo completada`.',
+      'Crea `recluta.bat`, que recibe **dos parámetros**: un nombre y una nave. Por ejemplo, `recluta Neo Logos`:\n1. Pregunta `Rango: ` y espera la respuesta.\n2. Crea la carpeta de la nave y dentro un fichero con el nombre del recluta (`Logos\\Neo.txt`) con **tres líneas**: `Nombre: Neo`, `Nave: Logos` y `Rango: ` con el rango escrito.\n3. **Añade** a `registro.txt` la línea `Neo - Logos`, sin borrar lo que ya hubiera.\n4. Termina mostrando `Alta de Neo completada`.',
     validador: {
       t: 'script',
       ruta: r`C:\Fabrica\recluta.bat`,
@@ -613,7 +614,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm13-extra',
     titulo: 'Protocolo Zion',
     enunciado:
-      'Crea `protocolo.bat` en `C:\\Zion`, que al ejecutarlo:\n1. Con `for`, haga `ping` (1 mensaje) a `nabucodonosor`, `oraculo` y `logos`, en ese orden, y muestre **solo** una línea por cada una: `nabucodonosor: en linea` o `oraculo: sin respuesta`, según contesten.\n2. Cree `informe.txt` con el **nombre del equipo** en la primera línea y, debajo, todas las líneas con la palabra **alerta** (escrita como sea) de los ficheros de `Registros`.\n3. Pregunte con `choice` (S y N) `Cerrar agentes`. Con **S**, cierre por la fuerza todos los procesos que empiecen por `agente` y muestre `Agentes cerrados`; con **N**, muestre `Agentes vigilados`.\n\nLo que escriben `ping` y `taskkill` no debe verse.',
+      'Crea `protocolo.bat` en `C:\\Zion`, que al ejecutarlo:\n1. Con `for`, haga `ping` (1 mensaje) a `nabucodonosor`, `oraculo` y `logos`, en ese orden, y muestre **solo** una línea por cada una: `nabucodonosor: en linea` o `oraculo: sin respuesta`, según contesten.\n2. Cree `informe.txt` con el **nombre del equipo** en la primera línea y, debajo, todas las líneas con la palabra **alerta** (escrita como sea) de los ficheros de `Registros`.\n3. Pregunte `Cerrar agentes` y acepte **S** o **N**, en mayúscula o en minúscula. Con **S**, cierre por la fuerza todos los procesos que empiecen por `agente` y muestre `Agentes cerrados`; con **N**, muestre `Agentes vigilados`.\n\nAparte de la pregunta y de esos mensajes, no debe verse nada más.',
     validador: {
       t: 'all',
       items: [
