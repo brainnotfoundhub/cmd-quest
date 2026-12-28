@@ -9,6 +9,7 @@ import { Fondo } from './Fondo';
 import { AvisoConexion, AvisoDesarrollo } from './Conexion';
 import { ProveedorDatos } from './datos';
 import { Hub } from './Hub';
+import { SinCopiar } from './SinCopiar';
 
 // El terminal (xterm.js y el motor) se carga solo al entrar en una misión o en el Laboratorio.
 const PantallaMision = lazy(() => import('./Mision').then((m) => ({ default: m.PantallaMision })));
@@ -25,6 +26,7 @@ export function App() {
   return (
     <ProveedorDatos>
       <Puerta>
+        <SinCopiar />
         <Fondo />
         {/* La alerta roja se abre encima y lo deja todo como estaba debajo. */}
         <div id={ID_CONTENIDO} className="contenido">

@@ -1,5 +1,5 @@
 // En el terminal no se copia ni se pega: los alumnos escriben las órdenes
-// (decisión del profesor, 28/12/2026). Vale para todas las pantallas con <Terminal>.
+// (decisión del profesor, 28/12/2026). SinCopiar.tsx usa lo mismo para el resto del juego.
 
 /** Eventos del navegador que copian, cortan, pegan, arrastran texto o abren el menú con esas opciones. */
 const EVENTOS = ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'dragover', 'drop'] as const;
