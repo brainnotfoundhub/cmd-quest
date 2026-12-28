@@ -332,3 +332,14 @@ label:hover > input[type='checkbox'] {
   border-color: rgb(111 211 255 / 0.55);
   color: var(--extra);
 }
+
+/* En el juego no se puede seleccionar texto para copiarlo (SinCopiar.tsx). Los campos, sí. */
+.sin-copiar body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sin-copiar :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
