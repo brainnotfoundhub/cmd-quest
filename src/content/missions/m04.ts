@@ -61,9 +61,9 @@ export const m04: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\Archivo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\nuevo.txt' }] },
-          { t: 'out', regex: r`Directorio de C:\\Trabajo$`, flags: 'i', noContiene: 'nuevo.txt', ambito: 'cualquiera' },
-          { t: 'out', regex: r`Directorio de C:\\Trabajo\\Archivo$[\s\S]*\snuevo\.txt$`, flags: 'i', ambito: 'cualquiera' },
+          { nombre: 'nuevo.txt movido a Archivo', t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\Archivo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\nuevo.txt' }] },
+          { nombre: 'Comprobado con dir', t: 'out', regex: r`Directorio de C:\\Trabajo$`, flags: 'i', noContiene: 'nuevo.txt', ambito: 'cualquiera' },
+          { nombre: 'Comprobado con dir Archivo', t: 'out', regex: r`Directorio de C:\\Trabajo\\Archivo$[\s\S]*\snuevo\.txt$`, flags: 'i', ambito: 'cualquiera' },
         ],
       },
     },
@@ -148,6 +148,7 @@ export const m04: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: 'Copia plano_v1.txt en Archivo',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Trabajo\\Archivo\\plano_v1.txt', contiene: 'Plano de la nave' },
@@ -155,6 +156,7 @@ export const m04: MissionDef = {
             ],
           },
           {
+            nombre: 'final.txt dentro de Backup',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Trabajo\\Backup\\final.txt', contiene: 'Versión casi terminada' },
@@ -162,7 +164,7 @@ export const m04: MissionDef = {
               { noExiste: 'C:\\Trabajo\\final.txt' },
             ],
           },
-          { t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\basura.txt' }] },
+          { nombre: 'basura.txt borrado', t: 'fs', asserts: [{ noExiste: 'C:\\Trabajo\\basura.txt' }] },
         ],
       },
       pista1: 'Hazlo paso a paso: una copia con nombre nuevo, un cambio de nombre, un traslado y un borrado. Comprueba con `dir` entre medias.',

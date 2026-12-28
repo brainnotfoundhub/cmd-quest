@@ -50,7 +50,7 @@ describe('trampas de los retos extra', () => {
   it('m03: usar cd en cualquier momento lo impide', async () => {
     const sol = EXTRAS.m03.solucion.comandos!;
     const r = await jugar(crearEscenario(m('m03'), EXTRAS.m03), 'm03', [...sol, 'cd ..']);
-    expect(r).toEqual({ ok: false, objetivos: [{ ok: true }, { ok: false }] });
+    expect(r).toEqual({ ok: false, objetivos: [{ ok: true, nombre: 'Árbol de carpetas' }, { ok: false, nombre: 'Sin usar cd' }] });
   });
 
   it('m05: * en vez de ? se lleva cámaras de más, y no valen los nombres completos', async () => {

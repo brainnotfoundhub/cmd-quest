@@ -40,8 +40,8 @@ export const m08: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola'] }] },
-          { t: 'out', contiene: 'Hola', ambito: 'ultimo' },
+          { nombre: 'Hola guardado en saludo.txt', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola'] }] },
+          { nombre: 'Comprobado con type', t: 'out', contiene: 'Hola', ambito: 'ultimo' },
         ],
       },
     },
@@ -56,8 +56,8 @@ export const m08: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola', 'Adiós'] }] },
-          { t: 'out', regex: r`^Hola\s*\nAdiós\s*$`, ambito: 'cualquiera' },
+          { nombre: 'Adiós añadido al final', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola', 'Adiós'] }] },
+          { nombre: 'Comprobado con type', t: 'out', regex: r`^Hola\s*\nAdiós\s*$`, ambito: 'cualquiera' },
         ],
       },
     },
@@ -80,8 +80,8 @@ export const m08: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^sort\s*(<\s*)?nombres\.txt$`, flags: 'i' },
-          { t: 'ran', patron: r`^(more\s*<?\s*largo\.txt|type\s+largo\.txt\s*\|\s*more)$`, flags: 'i' },
+          { nombre: 'Nombres ordenados con sort', t: 'ran', patron: r`^sort\s*(<\s*)?nombres\.txt$`, flags: 'i' },
+          { nombre: 'largo.txt leído con more', t: 'ran', patron: r`^(more\s*<?\s*largo\.txt|type\s+largo\.txt\s*\|\s*more)$`, flags: 'i' },
         ],
       },
     },
@@ -96,8 +96,8 @@ export const m08: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^find\s+(/i\s+)?"madrid"\s+agenda\.txt$`, flags: 'i' },
-          { t: 'ran', patron: r`^systeminfo\s*\|\s*find\s`, flags: 'i' },
+          { nombre: 'Buscar madrid en la agenda', t: 'ran', patron: r`^find\s+(/i\s+)?"madrid"\s+agenda\.txt$`, flags: 'i' },
+          { nombre: 'Filtrar systeminfo con find', t: 'ran', patron: r`^systeminfo\s*\|\s*find\s`, flags: 'i' },
         ],
       },
     },
@@ -147,9 +147,9 @@ export const m08: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\agenda_copia.txt', contiene: 'Niobe - Madrid' }] },
-          { t: 'ran', patron: r`^copy\s.*>\s*nul$`, flags: 'i' },
-          { t: 'out', noContiene: 'copiado', ambito: 'ultimo' },
+          { nombre: 'agenda_copia.txt creado', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\agenda_copia.txt', contiene: 'Niobe - Madrid' }] },
+          { nombre: 'Mensaje de copy silenciado', t: 'ran', patron: r`^copy\s.*>\s*nul$`, flags: 'i' },
+          { nombre: 'Pantalla sin el mensaje', t: 'out', noContiene: 'copiado', ambito: 'ultimo' },
         ],
       },
       pista1: 'Hay un "dispositivo" especial que se traga todo lo que le mandas.',

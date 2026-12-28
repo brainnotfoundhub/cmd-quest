@@ -54,8 +54,8 @@ export const m06: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ attrs: 'E:\\prueba.txt', h: true }] },
-          { t: 'out', regex: r`Directorio de E:\\$`, flags: 'i', noContiene: 'prueba.txt', ambito: 'cualquiera' },
+          { nombre: 'prueba.txt oculto', t: 'fs', asserts: [{ attrs: 'E:\\prueba.txt', h: true }] },
+          { nombre: 'Comprobado con dir', t: 'out', regex: r`Directorio de E:\\$`, flags: 'i', noContiene: 'prueba.txt', ambito: 'cualquiera' },
         ],
       },
     },
@@ -70,8 +70,8 @@ export const m06: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'fs', asserts: [{ attrs: 'E:\\prueba.txt', h: false, r: true }] },
-          { t: 'out', contiene: 'Acceso denegado.', ambito: 'ultimo' },
+          { nombre: 'Visible y de solo lectura', t: 'fs', asserts: [{ attrs: 'E:\\prueba.txt', h: false, r: true }] },
+          { nombre: 'Intento de borrarlo', t: 'out', contiene: 'Acceso denegado.', ambito: 'ultimo' },
         ],
       },
     },
@@ -113,8 +113,8 @@ export const m06: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^dir\s+.*/a`, flags: 'i' },
-          { t: 'out', contiene: 'autorun.inf', ambito: 'ultimo' },
+          { nombre: 'Pedir los ocultos con dir', t: 'ran', patron: r`^dir\s+.*/a`, flags: 'i' },
+          { nombre: 'Ocultos de E:\\ en pantalla', t: 'out', contiene: 'autorun.inf', ambito: 'ultimo' },
         ],
       },
       pista1: '`dir` necesita un modificador para enseñar los ocultos. Puedes ir antes a `E:` o poner la ruta `E:\\` en el `dir`.',

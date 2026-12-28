@@ -62,8 +62,8 @@ export const m13: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'ran', patron: r`^hostname$`, flags: 'i' },
-          { t: 'ran', patron: r`^whoami$`, flags: 'i' },
+          { nombre: 'Nombre del equipo', t: 'ran', patron: r`^hostname$`, flags: 'i' },
+          { nombre: 'Tu usuario', t: 'ran', patron: r`^whoami$`, flags: 'i' },
         ],
       },
     },
@@ -86,8 +86,8 @@ export const m13: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^ping\s+zion$`, flags: 'i' },
-          { t: 'out', contiene: 'recibidos = 4', ambito: 'ultimo' },
+          { nombre: 'Hacer ping a zion', t: 'ran', patron: r`^ping\s+zion$`, flags: 'i' },
+          { nombre: '4 respuestas recibidas', t: 'out', contiene: 'recibidos = 4', ambito: 'ultimo' },
         ],
       },
     },
@@ -146,8 +146,8 @@ export const m13: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^findstr\s`, flags: 'i' },
-          { t: 'out', contiene: 'agente detectado en zion', ambito: 'ultimo' },
+          { nombre: 'Usar findstr', t: 'ran', patron: r`^findstr\s`, flags: 'i' },
+          { nombre: 'Alertas en pantalla', t: 'out', contiene: 'agente detectado en zion', ambito: 'ultimo' },
         ],
       },
     },
@@ -183,8 +183,8 @@ export const m13: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'ran', patron: r`^choice(\s|$)`, flags: 'i' },
-          { t: 'ran', patron: r`^echo\s+%errorlevel%$`, flags: 'i' },
+          { nombre: 'Usar choice', t: 'ran', patron: r`^choice(\s|$)`, flags: 'i' },
+          { nombre: 'Ver %errorlevel%', t: 'ran', patron: r`^echo\s+%errorlevel%$`, flags: 'i' },
         ],
       },
     },
@@ -199,8 +199,8 @@ export const m13: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'ran', patron: r`^shutdown\s+/[sr]\s+/t\s+\d+$`, flags: 'i' },
-          { t: 'ran', patron: r`^shutdown\s+/a$`, flags: 'i' },
+          { nombre: 'Programar el apagado', t: 'ran', patron: r`^shutdown\s+/[sr]\s+/t\s+\d+$`, flags: 'i' },
+          { nombre: 'Anularlo', t: 'ran', patron: r`^shutdown\s+/a$`, flags: 'i' },
         ],
       },
     },
@@ -213,8 +213,8 @@ export const m13: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^ping\s.*nabucodonosor`, flags: 'i' },
-          { t: 'out', contiene: 'enviados = 2, recibidos = 2', ambito: 'cualquiera' },
+          { nombre: 'ping a nabucodonosor', t: 'ran', patron: r`^ping\s.*nabucodonosor`, flags: 'i' },
+          { nombre: 'Solo 2 mensajes, respondidos', t: 'out', contiene: 'enviados = 2, recibidos = 2', ambito: 'cualquiera' },
         ],
       },
       pista1: '`ping` manda 4 mensajes si no le dices otra cosa. Hay una opción para cambiar cuántos.',
@@ -244,9 +244,9 @@ export const m13: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_smith\.exe" )?con PID 6660\.`, ambito: 'cualquiera' },
-          { t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_brown\.exe" )?con PID 6661\.`, ambito: 'cualquiera' },
-          { t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_jones\.exe" )?con PID 6662\.`, ambito: 'cualquiera' },
+          { nombre: 'Agente Smith cerrado', t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_smith\.exe" )?con PID 6660\.`, ambito: 'cualquiera' },
+          { nombre: 'Agente Brown cerrado', t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_brown\.exe" )?con PID 6661\.`, ambito: 'cualquiera' },
+          { nombre: 'Agente Jones cerrado', t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_jones\.exe" )?con PID 6662\.`, ambito: 'cualquiera' },
         ],
       },
       pista1: 'Búscalos con `tasklist`. En `taskkill /im` vale el comodín `*`, y para los que no obedecen hace falta una opción.',

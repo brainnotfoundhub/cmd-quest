@@ -38,10 +38,17 @@ export type Validator =
       noContiene?: string;          // [Ampliación] la salida NO contiene el texto
       ambito: 'ultimo' | 'cualquiera';
     }
-  | { t: 'all'; items: Validator[] }
-  | { t: 'seq'; items: Validator[] }
+  | { t: 'all'; items: ItemValidador[] }
+  | { t: 'seq'; items: ItemValidador[] }
   | { t: 'nunca'; patron: string; flags?: string }   // [Ampliación] ninguna orden escrita cumple la expresión (retos extra)
   | { t: 'script'; ruta: string; casos: CasoScript[] };
+
+/**
+ * [Ampliación] Parte de un `all` o `seq`. En el primer nivel de un paso, reto, extra o alerta cada parte
+ * es un objetivo que ve el alumno y lleva `nombre`. El nombre dice qué se pide, nunca cómo: en los extras
+ * y en la alerta roja no hay ayudas, así que solo repite lo que ya dice el enunciado.
+ */
+export type ItemValidador = Validator & { nombre?: string };
 
 export interface CasoScript {
   args?: string[];

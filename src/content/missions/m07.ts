@@ -50,8 +50,8 @@ export const m07: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ existe: 'E:\\Prueba2\\src\\util\\ayuda.txt' }, { noExiste: 'E:\\Prueba2\\vacia' }] },
-          { t: 'out', regex: r`^Listado de rutas[\s\S]*ayuda\.txt$`, noContiene: 'vacia', ambito: 'cualquiera' },
+          { nombre: 'Copia en E:\\Prueba2', t: 'fs', asserts: [{ existe: 'E:\\Prueba2\\src\\util\\ayuda.txt' }, { noExiste: 'E:\\Prueba2\\vacia' }] },
+          { nombre: 'Comprobado con tree', t: 'out', regex: r`^Listado de rutas[\s\S]*ayuda\.txt$`, noContiene: 'vacia', ambito: 'cualquiera' },
         ],
       },
     },
@@ -81,8 +81,8 @@ export const m07: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^xcopy\s`, flags: 'i' },
-          { t: 'fs', asserts: [{ contenido: 'E:\\manual.txt', contiene: 'Manual de usuario' }] },
+          { nombre: 'Usar xcopy', t: 'ran', patron: r`^xcopy\s`, flags: 'i' },
+          { nombre: 'manual.txt copiado en E:\\', t: 'fs', asserts: [{ contenido: 'E:\\manual.txt', contiene: 'Manual de usuario' }] },
         ],
       },
       pista1: '`xcopy origen destino`, igual que `copy`. El destino puede ser la raíz de la unidad.',
@@ -133,8 +133,9 @@ export const m07: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^xcopy\s.*/y`, flags: 'i' },
+          { nombre: 'Sin preguntas al sobrescribir', t: 'ran', patron: r`^xcopy\s.*/y`, flags: 'i' },
           {
+            nombre: 'Copia actualizada en E:\\Backup',
             t: 'fs',
             asserts: [
               { contenido: 'E:\\Backup\\leeme.txt', contiene: 'Versión nueva' },

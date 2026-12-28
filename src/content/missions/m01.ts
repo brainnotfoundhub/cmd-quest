@@ -108,8 +108,8 @@ export const m01: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'prompt', igual: 'Neo>' },
-          { t: 'prompt', igual: '$P$G' },
+          { nombre: 'Prompt Neo>', t: 'prompt', igual: 'Neo>' },
+          { nombre: 'Prompt original', t: 'prompt', igual: '$P$G' },
         ],
       },
     },
@@ -171,9 +171,9 @@ export const m01: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'prompt', igual: '$P$G' },
-          { t: 'ran', patron: r`^cls$`, flags: 'i' },
-          { t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
+          { nombre: 'Prompt original', t: 'prompt', igual: '$P$G' },
+          { nombre: 'Pantalla limpia', t: 'ran', patron: r`^cls$`, flags: 'i' },
+          { nombre: 'Fecha en pantalla', t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
         ],
       },
       pista1: 'Son tres órdenes: `prompt` con los códigos de la carpeta y del signo `>`, la que limpia la pantalla y la que muestra la fecha.',

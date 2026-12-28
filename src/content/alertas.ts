@@ -27,7 +27,7 @@ export const ALERTAS: readonly AlertaDef[] = [
     aviso: 'Los agentes revisan las consolas una por una. Hay que hacerse pasar por Zion.',
     practica: 'Ponerse el prompt Zion> y mostrar la versión',
     enunciado: 'Cambia el prompt para que se vea **exactamente** `Zion>` y, con ese disfraz puesto, muestra la **versión** de Windows.',
-    validador: { t: 'seq', items: [{ t: 'prompt', igual: 'Zion$G' }, { t: 'all', items: [{ t: 'prompt', igual: 'Zion$G' }, { t: 'ran', patron: r`^ver$`, flags: 'i' }] }] },
+    validador: { t: 'seq', items: [{ nombre: 'Prompt Zion>', t: 'prompt', igual: 'Zion$G' }, { nombre: 'Versión con ese disfraz', t: 'all', items: [{ t: 'prompt', igual: 'Zion$G' }, { t: 'ran', patron: r`^ver$`, flags: 'i' }] }] },
     solucion: { comandos: ['prompt Zion$G', 'ver'] },
   },
   {
@@ -42,8 +42,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     validador: {
       t: 'all',
       items: [
-        { t: 'cwd', ruta: r`D:\Datos\Fotos` },
-        { t: 'out', contiene: 'playa.jpg', ambito: 'ultimo' },
+        { nombre: 'Estar en Fotos', t: 'cwd', ruta: r`D:\Datos\Fotos` },
+        { nombre: 'Listar lo que hay', t: 'out', contiene: 'playa.jpg', ambito: 'ultimo' },
       ],
     },
     solucion: { comandos: [r`cd /d D:\Datos\Fotos`, 'dir'] },
@@ -60,8 +60,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     validador: {
       t: 'all',
       items: [
-        { t: 'fs', asserts: [{ arbolIgual: r`C:\Taller\Refugio`, esperado: { Agua: {}, Armas: {} } }] },
-        { t: 'ran', patron: r`^tree\b`, flags: 'i' },
+        { nombre: 'Refugio, con Agua y Armas', t: 'fs', asserts: [{ arbolIgual: r`C:\Taller\Refugio`, esperado: { Agua: {}, Armas: {} } }] },
+        { nombre: 'Comprobado con tree', t: 'ran', patron: r`^tree\b`, flags: 'i' },
       ],
     },
     solucion: { comandos: [r`md Refugio\Agua`, r`md Refugio\Armas`, 'tree'] },
@@ -78,8 +78,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     validador: {
       t: 'all',
       items: [
-        { t: 'fs', asserts: [{ existe: r`C:\Trabajo\plano.txt` }, { contenido: r`C:\Trabajo\Backup\plano.txt`, contiene: 'Plano de la nave' }] },
-        { t: 'fs', asserts: [{ noExiste: r`C:\Trabajo\secreto.txt` }, { noExiste: r`C:\Trabajo\Backup\secreto.txt` }] },
+        { nombre: 'Copia de plano.txt en Backup', t: 'fs', asserts: [{ existe: r`C:\Trabajo\plano.txt` }, { contenido: r`C:\Trabajo\Backup\plano.txt`, contiene: 'Plano de la nave' }] },
+        { nombre: 'secreto.txt borrado', t: 'fs', asserts: [{ noExiste: r`C:\Trabajo\secreto.txt` }, { noExiste: r`C:\Trabajo\Backup\secreto.txt` }] },
       ],
     },
     solucion: { comandos: ['copy plano.txt Backup', 'del secreto.txt'] },
@@ -97,6 +97,7 @@ export const ALERTAS: readonly AlertaDef[] = [
       t: 'all',
       items: [
         {
+          nombre: 'Borrar los .tmp de una vez',
           t: 'all',
           items: [
             { t: 'ran', patron: r`^(del|erase)\s.*\*`, flags: 'i' },
@@ -104,6 +105,7 @@ export const ALERTAS: readonly AlertaDef[] = [
           ],
         },
         {
+          nombre: 'Mover los .jpg de una vez',
           t: 'all',
           items: [
             { t: 'ran', patron: r`^move\s.*\*`, flags: 'i' },
@@ -167,6 +169,7 @@ export const ALERTAS: readonly AlertaDef[] = [
       t: 'all',
       items: [
         {
+          nombre: 'Líneas de AGENTE guardadas',
           t: 'fs',
           asserts: [
             { contenido: r`C:\Datos\agentes.txt`, contiene: 'AGENTE Smith en el sector 3' },
@@ -175,7 +178,7 @@ export const ALERTAS: readonly AlertaDef[] = [
             { contenido: r`C:\Datos\agentes.txt`, regex: r`^(?![\s\S]*(Ruido|Musica))` },
           ],
         },
-        { t: 'nunca', patron: r`^echo\b.*agente\s+(smith|brown|jones)`, flags: 'i' },
+        { nombre: 'Sin escribirlas a mano', t: 'nunca', patron: r`^echo\b.*agente\s+(smith|brown|jones)`, flags: 'i' },
       ],
     },
     solucion: { comandos: ['find "AGENTE" radio.txt > agentes.txt'] },
@@ -192,8 +195,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     validador: {
       t: 'all',
       items: [
-        { t: 'script', ruta: r`C:\Scripts\baliza.bat`, casos: [{ salidaEsperada: ['SOS Zion'], modo: 'igual' }] },
-        { t: 'out', contiene: 'SOS Zion', ambito: 'ultimo' },
+        { nombre: 'El script muestra solo SOS Zion', t: 'script', ruta: r`C:\Scripts\baliza.bat`, casos: [{ salidaEsperada: ['SOS Zion'], modo: 'igual' }] },
+        { nombre: 'Script ejecutado', t: 'out', contiene: 'SOS Zion', ambito: 'ultimo' },
       ],
     },
     solucion: { comandos: ['notepad baliza.bat', 'baliza'], ficheros: { [r`C:\Scripts\baliza.bat`]: '@echo off\necho SOS Zion' } },
@@ -250,8 +253,8 @@ export const ALERTAS: readonly AlertaDef[] = [
     validador: {
       t: 'all',
       items: [
-        { t: 'ran', patron: r`^for\s+%[a-z]\s+in\s*\(.*\)\s*do\s+(md|mkdir)\b`, flags: 'i' },
-        { t: 'fs', asserts: ['Logos', 'Icaro', 'Vigilante'].map((n) => ({ esCarpeta: `C:\\Scripts\\${n}` })) },
+        { nombre: 'Un solo for en la consola', t: 'ran', patron: r`^for\s+%[a-z]\s+in\s*\(.*\)\s*do\s+(md|mkdir)\b`, flags: 'i' },
+        { nombre: 'Las tres carpetas creadas', t: 'fs', asserts: ['Logos', 'Icaro', 'Vigilante'].map((n) => ({ esCarpeta: `C:\\Scripts\\${n}` })) },
       ],
     },
     solucion: { comandos: ['for %i in (Logos Icaro Vigilante) do md %i'] },
@@ -268,8 +271,9 @@ export const ALERTAS: readonly AlertaDef[] = [
     validador: {
       t: 'all',
       items: [
-        { t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_smith\.exe" )?con PID 6660\.`, ambito: 'cualquiera' },
+        { nombre: 'agente_smith.exe cerrado', t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_smith\.exe" )?con PID 6660\.`, ambito: 'cualquiera' },
         {
+          nombre: 'logos responde al ping',
           t: 'all',
           items: [
             { t: 'ran', patron: r`^ping\s.*\blogos\b`, flags: 'i' },

@@ -58,8 +58,8 @@ export const m10: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'ran', patron: r`^set\s+/p\s+nombre=`, flags: 'i' },
-          { t: 'out', regex: r`Hola, \S`, ambito: 'ultimo' },
+          { nombre: 'Preguntar el nombre', t: 'ran', patron: r`^set\s+/p\s+nombre=`, flags: 'i' },
+          { nombre: 'Saludar con la variable', t: 'out', regex: r`Hola, \S`, ambito: 'ultimo' },
         ],
       },
     },
@@ -115,13 +115,14 @@ export const m10: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: 'Neo guardado en una variable',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Fabrica\\saludo.bat', regex: r`(^|\n)\s*set\s+\w+=Neo\s*(\n|$)` },
               { contenido: 'C:\\Fabrica\\saludo.bat', regex: r`echo\s+Hola,\s*%\w+%` },
             ],
           },
-          { t: 'script', ruta: 'C:\\Fabrica\\saludo.bat', casos: [{ salidaEsperada: ['Hola, Neo'], modo: 'igual' }] },
+          { nombre: 'Muestra Hola, Neo', t: 'script', ruta: 'C:\\Fabrica\\saludo.bat', casos: [{ salidaEsperada: ['Hola, Neo'], modo: 'igual' }] },
         ],
       },
       pista1: 'Primero `set nombre=valor` y luego usa la variable rodeada de `%`.',

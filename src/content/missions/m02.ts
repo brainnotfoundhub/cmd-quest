@@ -75,8 +75,8 @@ export const m02: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents' },
-          { t: 'cwd', ruta: 'C:\\Users\\Alumno' },
+          { nombre: 'Entrar en Documents', t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents' },
+          { nombre: 'Volver atrás', t: 'cwd', ruta: 'C:\\Users\\Alumno' },
         ],
       },
     },
@@ -91,8 +91,8 @@ export const m02: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'cwd', ruta: 'C:\\' },
-          { t: 'cwd', ruta: 'C:\\Users\\Alumno' },
+          { nombre: 'Ir a la raíz', t: 'cwd', ruta: 'C:\\' },
+          { nombre: 'Volver a C:\\Users\\Alumno', t: 'cwd', ruta: 'C:\\Users\\Alumno' },
         ],
       },
     },
@@ -124,8 +124,8 @@ export const m02: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents' },
-          { t: 'ran', patron: r`^(cd|chdir)\s+"?(\.\\)?documents\\?"?$`, flags: 'i' },
+          { nombre: 'Estar en Documents', t: 'cwd', ruta: 'C:\\Users\\Alumno\\Documents' },
+          { nombre: 'Con una ruta relativa', t: 'ran', patron: r`^(cd|chdir)\s+"?(\.\\)?documents\\?"?$`, flags: 'i' },
         ],
       },
       pista1: 'Una ruta relativa no empieza por `\\` ni por la letra de la unidad: solo el nombre de la carpeta.',
@@ -140,8 +140,8 @@ export const m02: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'cwd', ruta: 'D:\\Datos\\Fotos' },
-          { t: 'ran', patron: r`^(cd|chdir)\s+/d\s+"?d:\\datos\\fotos\\?"?$`, flags: 'i' },
+          { nombre: 'Estar en D:\\Datos\\Fotos', t: 'cwd', ruta: 'D:\\Datos\\Fotos' },
+          { nombre: 'Con una sola orden', t: 'ran', patron: r`^(cd|chdir)\s+/d\s+"?d:\\datos\\fotos\\?"?$`, flags: 'i' },
         ],
       },
       pista1: 'Para cambiar de unidad **y** de carpeta a la vez, `cd` necesita un modificador.',
@@ -156,8 +156,8 @@ export const m02: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'cwd', ruta: 'C:\\Matrix\\Nivel1' },
-          { t: 'ran', patron: r`^(cd|chdir)\s*\.\.\\\.\.\\?$`, flags: 'i' },
+          { nombre: 'Subir dos niveles', t: 'cwd', ruta: 'C:\\Matrix\\Nivel1' },
+          { nombre: 'Con una sola orden', t: 'ran', patron: r`^(cd|chdir)\s*\.\.\\\.\.\\?$`, flags: 'i' },
         ],
       },
       pista1: '`..` es la carpeta de arriba. Puedes encadenar varios `..` separados por `\\`.',
@@ -184,8 +184,8 @@ export const m02: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'cwd', ruta: 'C:\\Matrix\\Nivel1\\Nivel2\\Tesoro' },
-          { t: 'ran', patron: r`^dir(\s.*)?$`, flags: 'i' },
+          { nombre: 'Llegar a Tesoro', t: 'cwd', ruta: 'C:\\Matrix\\Nivel1\\Nivel2\\Tesoro' },
+          { nombre: 'Listar su contenido', t: 'ran', patron: r`^dir(\s.*)?$`, flags: 'i' },
         ],
       },
       pista1: 'Estás en otra unidad. Primero tienes que volver a `C:` (o usar `cd /d`), luego llegar a la carpeta y después mirar qué hay.',

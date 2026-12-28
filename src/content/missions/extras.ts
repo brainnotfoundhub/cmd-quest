@@ -28,12 +28,12 @@ export const EXTRAS: Record<string, ExtraDef> = {
     validador: {
       t: 'seq',
       items: [
-        { t: 'prompt', igual: 'Neo [$P]$G' },
-        { t: 'ran', patron: r`^ver$`, flags: 'i' },
-        { t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
-        { t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
-        { t: 'prompt', igual: '$P$G' },
-        { t: 'ran', patron: r`^cls$`, flags: 'i' },
+        { nombre: 'Prompt de Neo', t: 'prompt', igual: 'Neo [$P]$G' },
+        { nombre: 'Versión de Windows', t: 'ran', patron: r`^ver$`, flags: 'i' },
+        { nombre: 'Fecha', t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
+        { nombre: 'Hora', t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
+        { nombre: 'Prompt original', t: 'prompt', igual: '$P$G' },
+        { nombre: 'Pantalla limpia', t: 'ran', patron: r`^cls$`, flags: 'i' },
       ],
     },
     solucion: { comandos: ['prompt Neo [$P]$G', 'ver', 'date /t', 'time /t', 'prompt', 'cls'] },
@@ -48,10 +48,11 @@ export const EXTRAS: Record<string, ExtraDef> = {
     validador: {
       t: 'seq',
       items: [
-        { t: 'ran', patron: r`^(cd|chdir)\s*"?(\.\.\\){4}users\\alumno\\documents\\"?apuntes de clase\\?"?$`, flags: 'i' },
-        { t: 'ran', patron: r`^(cd|chdir)\s+/d\s+"?d:\\datos\\fotos\\?"?$`, flags: 'i' },
-        { t: 'ran', patron: r`^c:$`, flags: 'i' },
+        { nombre: 'Llegar a los apuntes', t: 'ran', patron: r`^(cd|chdir)\s*"?(\.\.\\){4}users\\alumno\\documents\\"?apuntes de clase\\?"?$`, flags: 'i' },
+        { nombre: 'Saltar a D:\\Datos\\Fotos', t: 'ran', patron: r`^(cd|chdir)\s+/d\s+"?d:\\datos\\fotos\\?"?$`, flags: 'i' },
+        { nombre: 'Volver con dos caracteres', t: 'ran', patron: r`^c:$`, flags: 'i' },
         {
+          nombre: 'Listar E:\\Trabajos sin moverte',
           t: 'all',
           items: [
             { t: 'cwd', ruta: r`C:\Users\Alumno\Documents\Apuntes de clase` },
@@ -84,6 +85,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'Árbol de carpetas',
           t: 'fs',
           asserts: [
             {
@@ -94,7 +96,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
             },
           ],
         },
-        { t: 'nunca', patron: r`^(cd|chdir)\b`, flags: 'i' },
+        { nombre: 'Sin usar cd', t: 'nunca', patron: r`^(cd|chdir)\b`, flags: 'i' },
       ],
     },
     solucion: {
@@ -123,6 +125,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'Nombres corregidos',
           t: 'fs',
           asserts: [
             { contenido: r`C:\Trabajo\norte.txt`, contiene: 'sector NORTE' },
@@ -130,6 +133,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'Copias en Backup',
           t: 'fs',
           asserts: [
             { contenido: r`C:\Trabajo\Backup\norte_ok.txt`, contiene: 'sector NORTE' },
@@ -137,6 +141,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'Nada de más ni de menos',
           t: 'fs',
           asserts: [
             {
@@ -183,6 +188,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'Lo de 2024 en Antiguo',
           t: 'fs',
           asserts: [
             {
@@ -191,8 +197,9 @@ export const EXTRAS: Record<string, ExtraDef> = {
             },
           ],
         },
-        { t: 'fs', asserts: [{ arbolIgual: r`C:\Descarga\Puerta`, esperado: { 'cam1_2025.jpg': '', 'cam7_2025.jpg': '' } }] },
+        { nombre: 'Fotos de 2025 en Puerta', t: 'fs', asserts: [{ arbolIgual: r`C:\Descarga\Puerta`, esperado: { 'cam1_2025.jpg': '', 'cam7_2025.jpg': '' } }] },
         {
+          nombre: 'Demás fotos borradas',
           t: 'fs',
           asserts: [
             { existe: r`C:\Descarga\acta_2025.doc` },
@@ -200,7 +207,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
             { noExiste: r`C:\Descarga\cam25_2025.jpg` },
           ],
         },
-        { t: 'nunca', patron: r`(cam\d+|acta)_\d{4}\.(jpg|doc)`, flags: 'i' },
+        { nombre: 'Sin escribir nombres completos', t: 'nunca', patron: r`(cam\d+|acta)_\d{4}\.(jpg|doc)`, flags: 'i' },
       ],
     },
     solucion: { comandos: ['move *_2024.* Antiguo', 'move cam?_2025.jpg Puerta', 'del *.jpg'] },
@@ -227,6 +234,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'Virus eliminado',
           t: 'fs',
           asserts: [
             { noExiste: r`E:\virus.exe` },
@@ -237,14 +245,16 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'Fotos visibles',
           t: 'fs',
           asserts: [
             { attrs: r`E:\Fotos\vacaciones.jpg`, h: false, s: false },
             { attrs: r`E:\Fotos\nave.jpg`, h: false, s: false },
           ],
         },
-        { t: 'fs', asserts: [{ attrs: r`E:\secreto.txt`, h: true, r: true }] },
+        { nombre: 'Diario protegido', t: 'fs', asserts: [{ attrs: r`E:\secreto.txt`, h: true, r: true }] },
         {
+          nombre: 'plano.txt e informe.txt, igual',
           t: 'fs',
           asserts: [
             { attrs: r`E:\plano.txt`, r: true, h: false },
@@ -283,6 +293,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'E:\\Completa idéntica',
           t: 'fs',
           asserts: [
             {
@@ -299,6 +310,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'Solo los .txt en E:\\Textos',
           t: 'fs',
           asserts: [
             {
@@ -307,8 +319,8 @@ export const EXTRAS: Record<string, ExtraDef> = {
             },
           ],
         },
-        { t: 'fs', asserts: [{ attrs: r`E:\Completa\leeme.txt`, r: true }] },
-        { t: 'nunca', patron: r`^(cd|chdir)\b`, flags: 'i' },
+        { nombre: 'leeme.txt de solo lectura', t: 'fs', asserts: [{ attrs: r`E:\Completa\leeme.txt`, r: true }] },
+        { nombre: 'Sin usar cd', t: 'nunca', patron: r`^(cd|chdir)\b`, flags: 'i' },
       ],
     },
     solucion: {
@@ -330,6 +342,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'Contenido de madrid.txt',
           t: 'fs',
           asserts: [
             {
@@ -339,12 +352,13 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'Ningún otro fichero nuevo',
           t: 'fs',
           asserts: [
             { arbolIgual: r`C:\Datos`, esperado: { 'nombres.txt': '', 'agenda.txt': '', 'largo.txt': '', 'madrid.txt': '' } },
           ],
         },
-        { t: 'nunca', patron: r`^echo\b.*\b600\d`, flags: 'i' },
+        { nombre: 'Contactos no escritos a mano', t: 'nunca', patron: r`^echo\b.*\b600\d`, flags: 'i' },
       ],
     },
     setup: {
@@ -476,8 +490,9 @@ export const EXTRAS: Record<string, ExtraDef> = {
     validador: {
       t: 'all',
       items: [
-        { t: 'fs', asserts: [{ contenido: r`C:\Scripts\guarda.bat`, regex: r`set\s+/p\s+\w+=\s*Sobrescribir \(s/n\):` }] },
+        { nombre: 'Pregunta Sobrescribir (s/n)', t: 'fs', asserts: [{ contenido: r`C:\Scripts\guarda.bat`, regex: r`set\s+/p\s+\w+=\s*Sobrescribir \(s/n\):` }] },
         {
+          nombre: 'Responde bien en cada caso',
           t: 'script',
           ruta: r`C:\Scripts\guarda.bat`,
           casos: [
@@ -561,6 +576,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'for que llama a clasifica.bat',
           t: 'fs',
           asserts: [
             { contenido: r`C:\Scripts\reparte.bat`, regex: r`for\s+%%[a-z]\s+in\s+\([^)]*\*` },
@@ -568,6 +584,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'Correo bien repartido',
           t: 'script',
           ruta: r`C:\Scripts\reparte.bat`,
           casos: [
@@ -619,6 +636,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
+          nombre: 'for y cierre por la fuerza',
           t: 'fs',
           asserts: [
             { contenido: r`C:\Zion\protocolo.bat`, regex: r`for\s+%%[a-z]\s+in\s+\(` },
@@ -626,6 +644,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
           ],
         },
         {
+          nombre: 'El script hace todo lo pedido',
           t: 'script',
           ruta: r`C:\Zion\protocolo.bat`,
           casos: [
