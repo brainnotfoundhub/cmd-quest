@@ -98,6 +98,64 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // Alerta roja: reto de clase en directo. La lanza el profesor y cada alumno escribe solo su
+    // participación; las horas son siempre las del servidor.
+    function alertaValida(d) {
+      return d.keys().hasOnly(['reto', 'inicio', 'duracion', 'porcentaje', 'cerradaEn', 'latido', 'resumen'])
+        && d.reto is string && d.reto.matches('^alerta-[0-9]{2}$')
+        && d.inicio is timestamp
+        && d.duracion is int && d.duracion >= 60 && d.duracion <= 3600
+        && d.porcentaje is int && d.porcentaje >= 1 && d.porcentaje <= 100
+        && (d.cerradaEn == null || d.cerradaEn is timestamp);
+    }
+    // 5 segundos de cortesía por lo que tarda en llegar la escritura.
+    function alertaEnMarcha(id) {
+      let a = get(/databases/$(db)/documents/alertas/$(id)).data;
+      return a.cerradaEn == null && request.time < a.inicio + duration.value(a.duracion + 5, 's');
+    }
+    function participanteValido(d) {
+      return d.keys().hasOnly(['cuenta', 'entrada', 'hechoEn', 'visto'])
+        && d.cuenta == (me().rol == 'alumno');
+    }
+
+    match /alertas/{id} {
+      allow read: if isActive();
+      allow create: if isTeacher() && alertaValida(request.resource.data)
+        && request.resource.data.inicio == request.time && request.resource.data.cerradaEn == null;
+      allow update: if isTeacher() && alertaValida(request.resource.data)
+        && request.resource.data.inicio == resource.data.inicio && request.resource.data.reto == resource.data.reto;
+      allow delete: if isTeacher();
+
+      match /participantes/{uid} {
+        allow read: if isActive();
+        allow create: if isOwner(uid) && me().rol in ['alumno', 'tester'] && participanteValido(request.resource.data)
+          && request.resource.data.entrada == request.time && request.resource.data.hechoEn == null
+          && alertaEnMarcha(id);
+        // Lo único que cambia: la hora en que cumplió la orden, una vez y a tiempo (y `visto`, para ajustar el reloj).
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hechoEn', 'visto'])
+          && (request.resource.data.hechoEn == resource.data.hechoEn
+              || (resource.data.hechoEn == null && request.resource.data.hechoEn == request.time && alertaEnMarcha(id)));
+        allow delete: if isTeacher();
+      }
+    }
+
+    // XP de los retos de clase, aparte de la de las misiones. `oculto`: no sale en el ranking.
+    function retosValido(d) {
+      return d.keys().hasOnly(['alias', 'xp', 'superadas', 'oculto', 'actualizadoEn'])
+        && d.alias is string && d.alias.size() >= 2 && d.alias.size() <= 16
+        && d.superadas is map && d.superadas.size() <= 13
+        && d.xp is int && d.xp >= 0 && d.xp <= d.superadas.size() * 75
+        && d.oculto is bool;
+    }
+
+    match /retosClase/{uid} {
+      allow read: if isOwner(uid) || isTeacher() || (isActive() && get(configDoc()).data.rankingActivo == true);
+      allow create, update: if retosValido(request.resource.data)
+        && (isTeacher() || (isOwner(uid) && request.resource.data.oculto == (me().rol != 'alumno')));
+      allow delete: if isTeacher();
+    }
+
     // La Prueba (GDD 12). El alumno crea y avanza sus intentos, pero no puede leerlos (no ve su
     // nota) ni tocar uno terminado. La nota oficial la calcula el panel: la mejor de sus intentos.
     function intentoValido(d) {

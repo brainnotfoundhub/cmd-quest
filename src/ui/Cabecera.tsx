@@ -4,6 +4,7 @@
 import { NavLink, useLocation } from 'react-router';
 import { APP_NAME } from '../config';
 import { MISIONES } from '../content/missions';
+import { RETOS_VACIO, xpRetos } from '../game/alerta';
 import { xpTotal } from '../game/progreso';
 import { rangoDe } from '../game/rangos';
 import { useDatos } from './contexto';
@@ -17,7 +18,7 @@ const clase = ({ isActive }: { isActive: boolean }) => (isActive ? 'boton' : 'bo
 
 export function Cabecera() {
   const { pathname } = useLocation();
-  const { sesion, progreso, config, servicio } = useDatos();
+  const { sesion, progreso, config, servicio, retosClase } = useDatos();
   const todas = useTodasAbiertas(sesion.t === 'local');
   if (esPantallaDeTrabajo(pathname)) return null;
 
@@ -38,7 +39,7 @@ export function Cabecera() {
         <div className="usuario__texto">
           <span className="usuario__alias">{usuario?.alias ?? 'Operador'}</span>
           <span className="usuario__detalle">
-            {rango.nombre} · {xpTotal(progreso)} XP
+            {rango.nombre} · {xpTotal(progreso) + xpRetos(retosClase ?? RETOS_VACIO)} XP
           </span>
         </div>
         {servicio && (

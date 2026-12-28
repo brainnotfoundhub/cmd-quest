@@ -92,6 +92,38 @@ export function ordenarRanking<T extends { xp: number; misionesCompletadas: numb
   return [...filas].sort((a, b) => b.xp - a.xp || b.misionesCompletadas - a.misionesCompletadas || a.alias.localeCompare(b.alias, 'es'));
 }
 
+export type TipoRanking = 'misiones' | 'retos' | 'total';
+interface FilaMisiones {
+  uid: string;
+  alias: string;
+  xp: number;
+  rango: string;
+  misionesCompletadas: number;
+}
+export interface FilaTresRankings extends FilaMisiones {
+  xpMisiones: number;
+  xpRetos: number;
+  superadas: number;
+}
+
+/** Una fila por alumno con la XP del ranking elegido en `xp`, ya ordenadas. En el de retos, solo quien tiene alguno. */
+export function rankingDe(
+  tipo: TipoRanking,
+  misiones: readonly FilaMisiones[],
+  retos: readonly { uid: string; alias: string; xp: number; superadas: number }[],
+): FilaTresRankings[] {
+  const filas = new Map<string, FilaTresRankings>();
+  for (const m of misiones) filas.set(m.uid, { ...m, xpMisiones: m.xp, xpRetos: 0, superadas: 0 });
+  for (const r of retos) {
+    const base = filas.get(r.uid) ?? { uid: r.uid, alias: r.alias, xp: 0, rango: 'novato', misionesCompletadas: 0, xpMisiones: 0 };
+    filas.set(r.uid, { ...base, xpRetos: r.xp, superadas: r.superadas });
+  }
+  const todas = [...filas.values()];
+  if (tipo === 'misiones') return ordenarRanking(todas.filter((f) => misiones.some((m) => m.uid === f.uid)));
+  if (tipo === 'retos') return ordenarRanking(todas.filter((f) => f.xpRetos > 0).map((f) => ({ ...f, xp: f.xpRetos })));
+  return ordenarRanking(todas.map((f) => ({ ...f, xp: f.xpMisiones + f.xpRetos })));
+}
+
 /**
  * Lo que ve un alumno del ranking ya ordenado: los `top` primeros (0 = todos) y, si su fila
  * se queda fuera, esa fila aparte con su puesto (1 = primero).

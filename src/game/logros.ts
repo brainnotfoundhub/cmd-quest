@@ -15,12 +15,19 @@ export type IdLogro =
   | 'agente_caido'
   | 'explorador'
   | 'todos_extras'
-  | 'neo';
+  | 'neo'
+  | 'primera_alerta'
+  | 'defensa_zion'
+  | 'sangre_fria'
+  | 'siempre_guardia'
+  | 'guardian_zion';
 
 export interface Logro {
   id: IdLogro;
   nombre: string;
   descripcion: string;
+  /** De la Alerta roja: en el Perfil van en su propia sección. */
+  alerta?: true;
 }
 
 export const LOGROS: readonly Logro[] = [
@@ -36,6 +43,11 @@ export const LOGROS: readonly Logro[] = [
   { id: 'explorador', nombre: 'Explorador', descripcion: 'Ejecuta 25 comandos en el Laboratorio.' },
   { id: 'todos_extras', nombre: 'El Elegido', descripcion: 'Consigue la estrella extra de todas las misiones.' },
   { id: 'neo', nombre: 'Neo', descripcion: 'Consigue el rango Neo.' },
+  { id: 'primera_alerta', nombre: 'Primera alerta', descripcion: 'Cumple la orden en una alerta roja.', alerta: true },
+  { id: 'defensa_zion', nombre: 'Defensa de Zion', descripcion: 'Participa en una alerta en la que la clase salve la nave.', alerta: true },
+  { id: 'sangre_fria', nombre: 'Sangre fría', descripcion: 'Cumple la orden de una alerta sin ningún error.', alerta: true },
+  { id: 'siempre_guardia', nombre: 'Siempre en guardia', descripcion: 'Cumple la orden de 5 alertas distintas.', alerta: true },
+  { id: 'guardian_zion', nombre: 'Guardián de Zion', descripcion: 'Cumple la orden de las 13 alertas.', alerta: true },
 ];
 
 export const ORDENES_EXPLORADOR = 25;

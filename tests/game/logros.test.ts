@@ -110,7 +110,7 @@ describe('logros de retos y misiones', () => {
   });
 
   it('hay 12 logros con id único', () => {
-    expect(new Set(LOGROS.map((l) => l.id)).size).toBe(12);
+    expect(new Set(LOGROS.map((l) => l.id)).size).toBe(17);
   });
 });
 

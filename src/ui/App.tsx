@@ -1,6 +1,8 @@
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { Puerta } from './Acceso';
+import { AlertaAlumno } from './alerta/AlertaAlumno';
+import { ID_CONTENIDO } from './alerta/comun';
 import { Avisos } from './Avisos';
 import { Cabecera } from './Cabecera';
 import { Fondo } from './Fondo';
@@ -16,6 +18,7 @@ const Perfil = lazy(() => import('./Perfil').then((m) => ({ default: m.Perfil })
 const PantallaPrueba = lazy(() => import('./Prueba').then((m) => ({ default: m.PantallaPrueba })));
 const ChuletaComandos = lazy(() => import('./ChuletaComandos').then((m) => ({ default: m.ChuletaComandos })));
 const Ranking = lazy(() => import('./Ranking').then((m) => ({ default: m.Ranking })));
+const Proyector = lazy(() => import('./alerta/Proyector').then((m) => ({ default: m.Proyector })));
 const Profesor = lazy(() => import('./Profesor').then((m) => ({ default: m.Profesor })));
 
 export function App() {
@@ -23,20 +26,25 @@ export function App() {
     <ProveedorDatos>
       <Puerta>
         <Fondo />
-        <Cabecera />
-        <Suspense fallback={<p className="pagina">Cargando…</p>}>
-          <Routes>
-            <Route path="/mision/:id" element={<PantallaMision />} />
-            <Route path="/extra/:id" element={<PantallaExtra />} />
-            <Route path="/laboratorio" element={<Laboratorio />} />
-            <Route path="/profesor" element={<Profesor />} />
-            <Route path="/chuleta" element={<ChuletaComandos />} />
-            <Route path="/perfil" element={<Perfil />} />
-            <Route path="/ranking" element={<Ranking />} />
-            <Route path="/prueba" element={<PantallaPrueba />} />
-            <Route path="*" element={<Hub />} />
-          </Routes>
-        </Suspense>
+        {/* La alerta roja se abre encima y lo deja todo como estaba debajo. */}
+        <div id={ID_CONTENIDO} className="contenido">
+          <Cabecera />
+          <Suspense fallback={<p className="pagina">Cargando…</p>}>
+            <Routes>
+              <Route path="/mision/:id" element={<PantallaMision />} />
+              <Route path="/extra/:id" element={<PantallaExtra />} />
+              <Route path="/laboratorio" element={<Laboratorio />} />
+              <Route path="/profesor" element={<Profesor />} />
+              <Route path="/chuleta" element={<ChuletaComandos />} />
+              <Route path="/perfil" element={<Perfil />} />
+              <Route path="/ranking" element={<Ranking />} />
+              <Route path="/prueba" element={<PantallaPrueba />} />
+              <Route path="/proyector" element={<Proyector />} />
+              <Route path="*" element={<Hub />} />
+            </Routes>
+          </Suspense>
+        </div>
+        <AlertaAlumno />
         <Avisos />
         <AvisoConexion />
       </Puerta>
