@@ -6,6 +6,7 @@ import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto, emailDe } from '../..
 import { type ServicioFirebase, esPermisoDenegado } from '../../firebase/servicio';
 import { type FilaCsv, PLANTILLA, aCsv, leerCsv } from '../../profesor/csv';
 import type { DatosPanel, Fila } from '../Profesor';
+import { CampoContrasena } from './CampoContrasena';
 import { descargar } from './comun';
 
 interface Props {
@@ -90,6 +91,8 @@ function AltaIndividual({
   const [f, setF] = useState(vacio);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Tras cada alta el campo de la contraseña empieza de nuevo, oculto.
+  const [altas, setAltas] = useState(0);
   const campo = (k: keyof typeof f) => ({
     value: f[k],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value }),
@@ -110,6 +113,7 @@ function AltaIndividual({
     if (r === 'ok') {
       setError(null);
       setF(vacio);
+      setAltas((n) => n + 1);
       alCrear(`Cuenta ${usuario} creada. Pásale su usuario y contraseña.`);
     } else {
       setError(`No se ha creado: ${MENSAJE_ALTA[r]}.`);
@@ -136,10 +140,7 @@ function AltaIndividual({
           Alias (opcional)
           <input className="campo" {...campo('alias')} />
         </label>
-        <label>
-          Contraseña
-          <input className="campo" {...campo('contrasena')} required autoComplete="new-password" />
-        </label>
+        <CampoContrasena key={altas} {...campo('contrasena')} />
         <label>
           Rol
           <select className="campo" {...campo('rol')}>
