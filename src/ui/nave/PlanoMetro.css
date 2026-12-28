@@ -1,5 +1,5 @@
 /* Plano de metro del mapa de misiones. Dentro de .plano__mapa, 1cqw es el 1 % del ancho del plano:
-   estaciones, nombres y leyenda crecen y encogen con él. */
+   estaciones y nombres crecen y encogen con él. */
 
 .plano {
   position: relative;
@@ -37,13 +37,15 @@
   z-index: 2;
   top: 1.8rem;
   height: calc(100% - 1.8rem);
+  /* Ancho del plano: el que quepa sin deformarlo. */
+  --ancho-plano: min(100cqw, 100cqh * 1508 / 680);
 }
 
 .plano__mapa {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: min(100cqw, 100cqh * 1508 / 680);
+  width: var(--ancho-plano);
   aspect-ratio: 1508 / 680;
   container-type: inline-size;
 }
@@ -298,18 +300,21 @@
   box-shadow: 0 0 14px var(--extra);
 }
 
+/* Pegada al borde derecho del monitor, aunque el plano no llegue hasta él. Su tamaño sigue al del plano. */
 .lineas {
+  --u: calc(var(--ancho-plano) / 100);
   position: absolute;
-  right: 2%;
+  right: 0;
   bottom: 3.5%;
-  width: 26cqw;
+  width: calc(26 * var(--u));
   box-sizing: border-box;
-  padding: 0.8cqw 1.3cqw 0.9cqw;
+  padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.9 * var(--u));
   font-family: var(--fuente-hud);
-  font-size: clamp(0.72rem, 1.25cqw, 1.35rem);
+  font-size: clamp(0.72rem, calc(1.25 * var(--u)), 1.35rem);
   color: #d8ffe5;
   background: rgb(2 14 7 / 0.93);
   border: 1px solid #1cb058;
+  border-right: 0;
 }
 
 .lineas__titulo {
@@ -408,11 +413,17 @@
     top: 5.5rem;
     height: calc(100% - 5.5rem);
     overflow-x: auto;
+    --ancho-plano: 56rem;
   }
 
   .plano__mapa {
     margin: auto 0;
-    width: 56rem;
+  }
+
+  /* Va con el plano al desplazarlo, en su extremo derecho. */
+  .lineas {
+    right: auto;
+    left: calc(74 * var(--u));
   }
 }
 
