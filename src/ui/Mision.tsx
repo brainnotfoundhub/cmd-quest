@@ -9,7 +9,7 @@ import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
 import { type CodigoError, type Shell, formatearRuta } from '../engine';
-import { crearEscenario, instantanea, pasoAnterior, scriptPropio } from '../game/escenario';
+import { crearEscenario, escenarioTrasLocalizar, instantanea, pasoAnterior, scriptPropio } from '../game/escenario';
 import { misionAccesible } from '../game/acceso';
 import { extraActivo, extraHecho } from '../game/extras';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
@@ -23,11 +23,12 @@ import { explicarError } from '../game/explicacion';
 import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Avatar } from './avatar/Avatar';
 import { Bocadillo } from './Bocadillo';
-import { HISTORIA, LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea, PERSONAJES } from './nave/historia';
+import { HISTORIA, LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea } from './nave/historia';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Insignia } from './Insignia';
+import { FraseTripulacion, IndicadorRastreo } from './Rastreo';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
@@ -125,7 +126,7 @@ function Mision({ m }: { m: MissionDef }) {
   const [logrosMision, setLogrosMision] = useState<string[]>([]);
   const eventos = useRef<EventoOrden[]>([]);
   const seguimiento = useRef(new SeguimientoReto());
-  /** Nivel de rastreo (misiones con `rastreo`): se arrastra de un reto al siguiente. */
+  /** Nivel de rastreo: se arrastra de un reto al siguiente. */
   const [rastreo, setRastreo] = useState(0);
   const rastreoRef = useRef(rastreo);
   // Estadísticas para el profesor: tiempo de trabajo y fallos del paso o reto actual.
@@ -178,8 +179,10 @@ function Mision({ m }: { m: MissionDef }) {
   /** Entrar en los retos desde la introducción o el tutorial (no al pasar de un reto al siguiente). */
   const entrarEnRetos = (i: number) => {
     irA({ t: 'reto', i }, true);
-    if (!m.rastreo) return;
     setRastreo(0);
+    const c = leerContadores(datos.claveLocal);
+    if (c.rastreoExplicado) return;
+    guardarContadores(datos.claveLocal, { ...c, rastreoExplicado: true });
     setEscena({ lineas: LINEAS_RASTREO, i: 0 });
   };
 
@@ -272,12 +275,8 @@ function Mision({ m }: { m: MissionDef }) {
     if (faseRef.current !== f) return;
     const fallosAntes = seg.fallos;
     seg.registrar(error !== null && !r.ok, avance(r));
-    let localizado = false;
-    if (m.rastreo) {
-      const cambio = rastreoTrasOrden(rastreoRef.current, seg.fallos - fallosAntes, r.ok);
-      localizado = cambio.localizado;
-      setRastreo(cambio.nivel);
-    }
+    const { nivel, localizado } = rastreoTrasOrden(rastreoRef.current, seg.fallos - fallosAntes, r.ok);
+    setRastreo(nivel);
     let rachaActual = 0;
     let xpGanada = 0;
     if (r.ok) {
@@ -299,7 +298,7 @@ function Mision({ m }: { m: MissionDef }) {
       // El escenario vuelve al principio del reto; los fallos y las pistas se mantienen.
       seg.empezarDeNuevo();
       eventos.current = [];
-      setShell(crearEscenario(m, reto));
+      setShell(escenarioTrasLocalizar(m, reto, s));
       setEscena({ lineas: [LINEA_LOCALIZADO], i: 0 });
     }
     setVista({
@@ -371,10 +370,9 @@ function Mision({ m }: { m: MissionDef }) {
   else if (retoActual) {
     ambiente = ambienteDeReto({
       superado: vista.superado,
-      error: vista.error !== null,
       jefe: !!retoActual.jefe,
       racha: vista.racha,
-      rastreo: m.rastreo ? rastreo : null,
+      rastreo,
     });
   } else if (fase.t === 'resultado' || explicando !== null) ambiente = 'acierto';
 
@@ -386,7 +384,7 @@ function Mision({ m }: { m: MissionDef }) {
           <TextoDescifrado key={m.id} texto={`Misión ${m.numero} · ${m.titulo}`} />
         </h1>
         <span className="mision__progreso">{progresoTexto}</span>
-        {m.rastreo && fase.t === 'reto' && <IndicadorRastreo nivel={linea === LINEA_LOCALIZADO ? RASTREO_MAX : rastreo} />}
+        {fase.t === 'reto' && <IndicadorRastreo nivel={linea === LINEA_LOCALIZADO ? RASTREO_MAX : rastreo} />}
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={reiniciarEscenario} disabled={fase.t === 'resultado'}>
             Reiniciar escenario
@@ -414,21 +412,14 @@ function Mision({ m }: { m: MissionDef }) {
             }}
           />
           {linea && escena && (
-            <>
-              <div className="bloqueo" aria-hidden="true">
-                {dicho ? '🔒 Pulsa «Continuar ▸» para seguir' : `🔒 Escucha a ${PERSONAJES[linea.quien].nombre}…`}
-              </div>
-              <Bocadillo
-                key={`escena-${fase.t}-${escena.i}`}
-                id={`escena-${fase.t}-${escena.i}`}
-                etiqueta={fase.t === 'resultado' ? 'Misión completada' : `Misión ${m.numero}`}
-                texto={linea.texto}
-                quien={PERSONAJES[linea.quien]}
-                boton={escena.i + 1 < escena.lineas.length ? 'Continuar' : fase.t === 'resultado' ? 'Cerrar' : '¡Vamos!'}
-                alSeguir={seguirEscena}
-                alTerminarDeHablar={setDicho}
-              />
-            </>
+            <FraseTripulacion
+              key={`escena-${fase.t}-${escena.i}`}
+              id={`escena-${fase.t}-${escena.i}`}
+              linea={linea}
+              etiqueta={fase.t === 'resultado' ? 'Misión completada' : `Misión ${m.numero}`}
+              boton={escena.i + 1 < escena.lineas.length ? 'Continuar' : fase.t === 'resultado' ? 'Cerrar' : '¡Vamos!'}
+              alSeguir={seguirEscena}
+            />
           )}
           {bocadillo && (
             <>
@@ -504,20 +495,6 @@ function Mision({ m }: { m: MissionDef }) {
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}
     </div>
-  );
-}
-
-/** Rastreo en la barra de la misión: una casilla llena por punto. */
-function IndicadorRastreo({ nivel }: { nivel: number }) {
-  return (
-    <span className="rastreo" role="img" aria-label={`Rastreo: ${nivel} de ${RASTREO_MAX}`}>
-      Rastreo
-      <span className="rastreo__casillas">
-        {Array.from({ length: RASTREO_MAX }, (_, i) => (
-          <span key={i} className={i < nivel ? 'rastreo__casilla rastreo__casilla--llena' : 'rastreo__casilla'} />
-        ))}
-      </span>
-    </span>
   );
 }
 

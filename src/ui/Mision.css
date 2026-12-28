@@ -519,3 +519,29 @@
 .rastreo__casilla--llena {
   background: var(--ambiente);
 }
+
+/* En portátiles, el texto va encima de las casillas: así la barra sigue en una sola fila. */
+@media (max-width: 1600px) {
+  .rastreo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .rastreo__casillas {
+    gap: 3px;
+  }
+
+  .rastreo__casilla {
+    width: 11px;
+    height: 9px;
+  }
+}
+
+@media (max-width: 1340px) {
+  .mision__barra {
+    column-gap: 0.6rem;
+  }
+}

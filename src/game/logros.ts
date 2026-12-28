@@ -97,6 +97,8 @@ export function logrosDeMision(numero: number, pistas: number, estrellas: number
 export interface Contadores {
   racha: number;
   laboratorio: number;
+  /** Tanque ya ha explicado el rastreo (se cuenta una sola vez). */
+  rastreoExplicado?: boolean;
 }
 
 const clave = (usuario: string) => `cmdq:${usuario}:contadores`;
@@ -104,7 +106,7 @@ const clave = (usuario: string) => `cmdq:${usuario}:contadores`;
 export function leerContadores(usuario: string): Contadores {
   try {
     const c = JSON.parse(localStorage.getItem(clave(usuario)) ?? '{}') as Partial<Contadores>;
-    return { racha: Number(c.racha) || 0, laboratorio: Number(c.laboratorio) || 0 };
+    return { racha: Number(c.racha) || 0, laboratorio: Number(c.laboratorio) || 0, rastreoExplicado: c.rastreoExplicado === true };
   } catch {
     return { racha: 0, laboratorio: 0 };
   }

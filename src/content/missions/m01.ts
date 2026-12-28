@@ -125,7 +125,6 @@ export const m01: MissionDef = {
       validador: { t: 'ran', patron: r`^exit$`, flags: 'i' },
     },
   ],
-  rastreo: true,
   retos: [
     {
       id: 'm01-r1',
