@@ -9,7 +9,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import { type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { borrarDatosDe } from '../../src/firebase/borrado';
+import { borrarDatosDe, resetearDatosDe } from '../../src/firebase/borrado';
 
 let env: RulesTestEnvironment;
 
@@ -344,6 +344,20 @@ describe('borrar cuentas', () => {
     expect(await quedan('luis')).toEqual(rutas('luis'));
     // Quien tuviera la sesión abierta ya no puede volver a escribir.
     await assertFails(setDoc(doc(como('ana'), 'progress/ana'), { misiones: {}, xpTotal: 0, rango: 'novato' }));
+  });
+
+  it('el profesor resetea una cuenta: solo queda la ficha, con fecha nueva', async () => {
+    const resetear = (como_: string, uid: string) => resetearDatosDe(como(como_) as unknown as Firestore, uid);
+    await resetear('prof', 'ana');
+    expect(await quedan('ana')).toEqual(['users/ana']);
+    expect(await quedan('luis')).toEqual(rutas('luis'));
+    const { creadoEn, ...resto } = (await getDoc(doc(como('ana'), 'users/ana'))).data()!;
+    expect(creadoEn).toBeInstanceOf(Timestamp);
+    expect(resto).toEqual(ficha(resto.usuario, 'alumno'));
+    // Puede volver a empezar; la del profesor inicial también se puede resetear, y un alumno no resetea nada.
+    await assertSucceeds(setDoc(doc(como('ana'), 'progress/ana'), { misiones: {}, xpTotal: 0, rango: 'novato' }));
+    await resetear('prof', 'prof');
+    await assertFails(resetear('ana', 'ana'));
   });
 
   it('una cuenta sin datos o desactivada también se borra', async () => {

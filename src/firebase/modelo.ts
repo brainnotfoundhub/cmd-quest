@@ -16,6 +16,13 @@ export interface UsuarioDoc {
   rol: Rol;
   activo: boolean;
   esInicial?: boolean;
+  /** Timestamp de Firestore. Cambia al resetear la cuenta: ver `creacionDe`. */
+  creadoEn?: unknown;
+}
+
+/** Fecha de creación (ms) de una cuenta, que identifica a qué «vida» pertenece un progreso. 0: no consta. */
+export function creacionDe(u: Pick<UsuarioDoc, 'creadoEn'> | undefined): number {
+  return fecha(u?.creadoEn);
 }
 
 export interface ConfigGlobal {

@@ -3,9 +3,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CONFIG_FIREBASE } from '../firebase/config';
-import { CONFIG_INICIAL, type ConfigGlobal } from '../firebase/modelo';
+import { CONFIG_INICIAL, type ConfigGlobal, creacionDe } from '../firebase/modelo';
 import { ServicioFirebase, esPermisoDenegado } from '../firebase/servicio';
 import type { Alerta, RetosClase } from '../game/alerta';
+import { ponerAlDia } from '../game/cuentaNueva';
 import { logro } from '../game/logros';
 import type { EntradaHistorial, IntentoPrueba } from '../game/prueba';
 import { type AvisoLogro, Contexto, type Datos, type EstadoSesion } from './contexto';
@@ -146,8 +147,10 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       try {
         const r = await srv.leerUsuario(u.uid);
         if (cancelado) return;
-        if (r.t === 'ok') setSesion({ t: 'dentro', uid: u.uid, usuario: r.usuario });
-        else if (r.t === 'sinArranque') setSesion({ t: 'arranque', uid: u.uid });
+        if (r.t === 'ok') {
+          await ponerAlDia(u.uid, creacionDe(r.usuario), () => srv.tieneProgreso(u.uid));
+          if (!cancelado) setSesion({ t: 'dentro', uid: u.uid, usuario: r.usuario });
+        } else if (r.t === 'sinArranque') setSesion({ t: 'arranque', uid: u.uid });
         else {
           setSesion({ t: 'inactivo' });
           await srv.salir();
@@ -165,6 +168,7 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
 
   // Listeners solo con la sesión dentro (GDD 16.4).
   const uid = sesion.t === 'dentro' ? sesion.uid : null;
+  const creacion = sesion.t === 'dentro' ? creacionDe(sesion.usuario) : 0;
   // Solo los alumnos tienen fila en el ranking.
   const aliasRanking = sesion.t === 'dentro' && sesion.usuario.rol === 'alumno' ? sesion.usuario.alias : null;
   useEffect(() => {
@@ -174,7 +178,14 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     const c = srv.escucharUsuario(
       uid,
       (u) => {
-        if (u?.activo) return;
+        if (u?.activo) {
+          // 0: escritura propia a la que el servidor aún no ha puesto la hora.
+          const ahora = creacionDe(u);
+          if (ahora === 0 || ahora === creacion) return;
+          // Han reseteado la cuenta: se recarga para no seguir con nada de lo que hubiera en pantalla.
+          void ponerAlDia(uid, ahora, () => Promise.resolve(false)).then(() => window.location.reload());
+          return;
+        }
         setSesion({ t: 'inactivo' });
         void srv.salir();
       },
@@ -187,7 +198,7 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       setProgreso(progresoVacio());
       setConfig(null);
     };
-  }, [srv, uid, alErrorPropio]);
+  }, [srv, uid, creacion, alErrorPropio]);
 
   // Alerta roja. Un error aquí nunca cierra la sesión: si las reglas nuevas aún no están publicadas,
   // el juego sigue igual pero sin alertas.
@@ -210,13 +221,13 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
   const enviar = useCallback(
     (cambio: (p: Progreso) => Progreso) => {
       if (!uid) return;
-      srv.actualizarProgreso(uid, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch((e: unknown) => {
+      srv.actualizarProgreso(uid, creacion, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch((e: unknown) => {
         if (esPermisoDenegado(e)) return alErrorPropio(e);
         console.warn('Progreso pendiente de guardar', e);
         pendientes.current.push(cambio);
       });
     },
-    [srv, uid, aliasRanking, alErrorPropio],
+    [srv, uid, creacion, aliasRanking, alErrorPropio],
   );
   useEffect(() => {
     const reintentar = () => {
