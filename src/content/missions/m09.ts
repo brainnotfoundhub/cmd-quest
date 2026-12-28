@@ -59,7 +59,8 @@ export const m09: MissionDef = {
         t: 'seq',
         items: [
           { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`^\s*@echo off` }] },
-          { t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
+          // La última salida, no `ran`: ejecutarlo antes de editarlo no cuenta.
+          { t: 'out', regex: r`^Hola Matrix`, flags: 'i', ambito: 'ultimo' },
         ],
       },
     },

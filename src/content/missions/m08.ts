@@ -52,7 +52,14 @@ export const m08: MissionDef = {
       explicacion:
         'Ahora `saludo.txt` tiene dos líneas: `Hola` y, debajo, la nueva. `>>` añadió sin borrar lo que había. Si hubieras usado `>`, solo quedaría la última línea.',
       comandoSugerido: 'echo Adiós >> saludo.txt',
-      validador: { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola', 'Adiós'] }] },
+      solucion: { comandos: ['echo Adiós >> saludo.txt', 'type saludo.txt'] },
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola', 'Adiós'] }] },
+          { t: 'out', regex: r`^Hola\s*\nAdiós\s*$`, ambito: 'cualquiera' },
+        ],
+      },
     },
     {
       id: 'm08-t3',

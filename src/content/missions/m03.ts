@@ -26,7 +26,14 @@ export const m03: MissionDef = {
       explicacion:
         '`md` no escribe nada si todo va bien: la nueva carpeta solo se ve al hacer `dir`, donde aparece `Prueba` con `<DIR>`. Esto pasa con muchas órdenes de CMD: **si no hay mensaje, es que ha funcionado**. Los mensajes suelen ser de error.',
       comandoSugerido: 'md Prueba',
-      validador: { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Prueba' }] },
+      solucion: { comandos: ['md Prueba', 'dir'] },
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Prueba' }] },
+          { t: 'out', regex: r`<DIR>\s+Prueba$`, flags: 'i', ambito: 'cualquiera' },
+        ],
+      },
     },
     {
       id: 'm03-t2',

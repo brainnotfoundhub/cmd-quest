@@ -50,7 +50,14 @@ export const m06: MissionDef = {
       explicacion:
         '`attrib` no escribe nada si funciona. `prueba.txt` sigue en el pendrive, pero ahora tiene el atributo `H` y `dir` ya no lo enseña. Ocultar no es borrar: el fichero ocupa lo mismo y se puede usar igual.',
       comandoSugerido: 'attrib +h prueba.txt',
-      validador: { t: 'fs', asserts: [{ attrs: 'E:\\prueba.txt', h: true }] },
+      solucion: { comandos: ['attrib +h prueba.txt', 'dir'] },
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'fs', asserts: [{ attrs: 'E:\\prueba.txt', h: true }] },
+          { t: 'out', regex: r`Directorio de E:\\$`, flags: 'i', noContiene: 'prueba.txt', ambito: 'cualquiera' },
+        ],
+      },
     },
     {
       id: 'm06-t4',
