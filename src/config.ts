@@ -7,10 +7,10 @@ export const TUTOR_NAME = 'Tanque';
 export const AVATAR_TUTOR = 'tanque' as const;
 
 /** Compilación de la rama `dev` (publicada en /cmd-quest/dev/): muestra un aviso y marca la pestaña. */
-export const ES_DESARROLLO = import.meta.env.VITE_CANAL === 'dev' || import.meta.env.VITE_CANAL === 'nave';
+export const ES_DESARROLLO = import.meta.env.VITE_CANAL === 'dev' || import.meta.env.VITE_CANAL === 'gamificacion';
 
-/** Compilación de la rama `nave` (publicada en /cmd-quest/nave/): prueba del estilo «La nave». */
-export const ES_NAVE = import.meta.env.VITE_CANAL === 'nave';
+/** Compilación de la rama `gamificacion` (publicada en /cmd-quest/gamificacion/): pruebas de gamificación. */
+export const ES_GAMIFICACION = import.meta.env.VITE_CANAL === 'gamificacion';
 
 /** Dominio interno para los emails de Firebase Auth: usuario@EMAIL_DOMAIN (GDD 16.5). */
 export const EMAIL_DOMAIN = 'cmdquest.local';

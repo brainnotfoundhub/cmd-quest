@@ -1,7 +1,7 @@
 // Aviso de "sin conexión" (GDD 19.4, pantalla de errores): el avance se guarda al volver la red.
 
 import { useEffect, useState } from 'react';
-import { ES_DESARROLLO, ES_NAVE } from '../config';
+import { ES_DESARROLLO, ES_GAMIFICACION } from '../config';
 
 export function AvisoConexion() {
   const [enLinea, setEnLinea] = useState(() => navigator.onLine);
@@ -28,7 +28,7 @@ export function AvisoDesarrollo() {
   if (!ES_DESARROLLO) return null;
   return (
     <p className="aviso-desarrollo" role="note">
-      {ES_NAVE ? 'Prueba del estilo «La nave»' : 'Versión de desarrollo'} · los datos son los mismos que en la versión principal
+      {ES_GAMIFICACION ? 'Pruebas de gamificación' : 'Versión de desarrollo'} · los datos son los mismos que en la versión principal
     </p>
   );
 }
