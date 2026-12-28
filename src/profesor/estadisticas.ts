@@ -207,32 +207,34 @@ export interface EstadisticaMision {
   etapas: FilaEtapa[];
 }
 
+type MisionDeMapa = (typeof MISIONES)[number];
+
+/** Pasos del tutorial, retos y reto extra de una misión, en orden y con el nombre que se enseña. */
+function etapasDe(m: MisionDeMapa, titulosPaso: (pasoId: string) => string): Pick<FilaEtapa, 'id' | 'nombre' | 'tipo'>[] {
+  return [
+    ...m.tutorial.map((t, k) => ({ id: t.id, nombre: `Paso ${k + 1} · ${titulosPaso(t.id)}`, tipo: 'paso' as const })),
+    ...m.retos.map((r, k) => ({ id: r.id, nombre: `Reto ${k + 1} · ${r.titulo}${r.jefe ? ' (jefe)' : ''}`, tipo: 'reto' as const })),
+    { id: EXTRAS[m.id].id, nombre: `Extra · ${EXTRAS[m.id].titulo}`, tipo: 'reto' as const },
+  ];
+}
+
 /** Resumen por misión y desglose por paso del tutorial y por reto. */
 export function estadisticasMisiones(progresos: (Progreso | undefined)[], titulosPaso: (pasoId: string) => string): EstadisticaMision[] {
   return MISIONES.map((m) => {
     const celdas = progresos.map((p) => celdaAlumnoMision(p, m.id)).filter((c) => c.completada);
-    const pasos: FilaEtapa[] = m.tutorial.map((t, k) => {
-      const datos = progresos.map((p) => p?.misiones[m.id]?.pasos?.[t.id]).filter((x) => x !== undefined);
+    const etapas = etapasDe(m, titulosPaso).map((x): FilaEtapa => {
+      const misiones = progresos.map((p) => p?.misiones[m.id]);
+      if (x.tipo === 'paso') {
+        const datos = misiones.map((pm) => pm?.pasos?.[x.id]).filter((d) => d !== undefined);
+        return { ...x, hechos: datos.length, fallosMedios: media(datos.map((d) => d.fallos)), pistasMedias: null, msMedio: media(datos.map((d) => d.ms)) };
+      }
+      const datos = misiones.map((pm) => pm?.retos[x.id]).filter((d) => d !== undefined);
       return {
-        id: t.id,
-        nombre: `Paso ${k + 1} · ${titulosPaso(t.id)}`,
-        tipo: 'paso',
+        ...x,
         hechos: datos.length,
-        fallosMedios: media(datos.map((x) => x.fallos)),
-        pistasMedias: null,
-        msMedio: media(datos.map((x) => x.ms)),
-      };
-    });
-    const retos: FilaEtapa[] = [...m.retos, EXTRAS[m.id]].map((r, k) => {
-      const datos = progresos.map((p) => p?.misiones[m.id]?.retos[r.id]).filter((x) => x !== undefined);
-      return {
-        id: r.id,
-        nombre: esExtra(r.id) ? `Extra · ${r.titulo}` : `Reto ${k + 1} · ${r.titulo}${m.retos[k].jefe ? ' (jefe)' : ''}`,
-        tipo: 'reto',
-        hechos: datos.length,
-        fallosMedios: media(datos.map((x) => x.fallos)),
-        pistasMedias: media(datos.map((x) => x.pistas)),
-        msMedio: media(datos.map((x) => x.ms).filter((x): x is number => x !== undefined)),
+        fallosMedios: media(datos.map((d) => d.fallos)),
+        pistasMedias: media(datos.map((d) => d.pistas)),
+        msMedio: media(datos.map((d) => d.ms).filter((ms) => ms !== undefined)),
       };
     });
     return {
@@ -244,7 +246,46 @@ export function estadisticasMisiones(progresos: (Progreso | undefined)[], titulo
       fallosMedios: media(celdas.map((c) => c.fallos)),
       pistasMedias: media(celdas.map((c) => c.pistas)),
       msMedio: media(celdas.map((c) => c.ms).filter((x): x is number => x !== null)),
-      etapas: [...pasos, ...retos],
+      etapas,
+    };
+  });
+}
+
+export interface EtapaPersona {
+  id: string;
+  nombre: string;
+  tipo: 'paso' | 'reto';
+  hecho: boolean;
+  /** null si no se ha hecho o se hizo antes de guardarse este dato. */
+  fallos: number | null;
+  pistas: number | null;
+  ms: number | null;
+}
+
+export interface MisionPersona extends CeldaAlumnoMision {
+  id: string;
+  numero: number;
+  titulo: string;
+  etapas: EtapaPersona[];
+}
+
+/** El mismo desglose que `estadisticasMisiones`, con los datos de una sola persona. */
+export function desglosePersona(p: Progreso | undefined, titulosPaso: (pasoId: string) => string): MisionPersona[] {
+  return MISIONES.map((m) => {
+    const pm = p?.misiones[m.id];
+    return {
+      id: m.id,
+      numero: m.numero,
+      titulo: m.titulo,
+      ...celdaAlumnoMision(p, m.id),
+      etapas: etapasDe(m, titulosPaso).map((x) => {
+        if (x.tipo === 'paso') {
+          const d = pm?.pasos?.[x.id];
+          return { ...x, hecho: !!d || (pm?.tutorialHecho ?? false), fallos: d?.fallos ?? null, pistas: null, ms: d?.ms ?? null };
+        }
+        const d = pm?.retos[x.id];
+        return { ...x, hecho: !!d, fallos: d?.fallos ?? null, pistas: d?.pistas ?? null, ms: d?.ms ?? null };
+      }),
     };
   });
 }

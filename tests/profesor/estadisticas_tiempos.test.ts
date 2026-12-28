@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Cronometro, HUECO_MAXIMO } from '../../src/game/cronometro';
 import { type Progreso, progresoVacio } from '../../src/game/progreso';
 import { progresoADoc, progresoDesdeDoc } from '../../src/firebase/modelo';
-import { celdaAlumnoMision, duracion, estadisticasMisiones, media } from '../../src/profesor/estadisticas';
+import { celdaAlumnoMision, desglosePersona, duracion, estadisticasMisiones, media } from '../../src/profesor/estadisticas';
 
 const MIN = 60_000;
 
@@ -55,6 +55,23 @@ describe('estadísticas por alumno y misión', () => {
     expect(r1).toMatchObject({ tipo: 'reto', hechos: 2, fallosMedios: 1, msMedio: 3 * MIN });
     const t1 = e.etapas.find((x) => x.id === 'm01-t1')!;
     expect(t1).toMatchObject({ tipo: 'paso', hechos: 1, fallosMedios: 2, msMedio: 2 * MIN });
+  });
+
+  it('por persona, con las mismas etapas que por misión', () => {
+    const [m1, m2] = desglosePersona(a, (id) => id);
+    expect(m1).toMatchObject({ numero: 1, completada: true, fallos: 6, pistas: 1, ms: 10 * MIN });
+    expect(m1.etapas.map((x) => x.nombre)).toEqual(estadisticasMisiones([a], (id) => id)[0].etapas.map((x) => x.nombre));
+    expect(m1.etapas.find((x) => x.id === 'm01-t1')).toMatchObject({ hecho: true, fallos: 2, pistas: null, ms: 2 * MIN });
+    expect(m1.etapas.find((x) => x.id === 'm01-r2')).toMatchObject({ hecho: true, fallos: 4, pistas: 1, ms: 4 * MIN });
+    expect(m2.empezada).toBe(false);
+    expect(m2.etapas.every((x) => !x.hecho && x.fallos === null)).toBe(true);
+  });
+
+  it('por persona, lo guardado antes de las estadísticas sale hecho y sin cifras', () => {
+    const m1 = desglosePersona(b, (id) => id)[0];
+    expect(m1.etapas.find((x) => x.id === 'm01-t1')).toMatchObject({ hecho: true, fallos: null, ms: null });
+    expect(m1.etapas.find((x) => x.id === 'm01-r1')).toMatchObject({ hecho: true, fallos: 2, ms: null });
+    expect(m1.etapas.find((x) => x.id === 'm01-r2')).toMatchObject({ hecho: false, fallos: null });
   });
 
   it('formato de duración y media', () => {
