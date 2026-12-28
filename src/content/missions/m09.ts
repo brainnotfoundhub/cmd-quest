@@ -42,8 +42,8 @@ export const m09: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
-          { t: 'out', contiene: 'Hola Matrix', ambito: 'ultimo' },
+          { nombre: 'Ejecutar hola', t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
+          { nombre: 'Hola Matrix en pantalla', t: 'out', contiene: 'Hola Matrix', ambito: 'ultimo' },
         ],
       },
     },
@@ -58,9 +58,9 @@ export const m09: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`^\s*@echo off` }] },
+          { nombre: '@echo off al principio', t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`^\s*@echo off` }] },
           // La última salida, no `ran`: ejecutarlo antes de editarlo no cuenta.
-          { t: 'out', regex: r`^Hola Matrix`, flags: 'i', ambito: 'ultimo' },
+          { nombre: 'Ejecutado sin ver los comandos', t: 'out', regex: r`^Hola Matrix`, flags: 'i', ambito: 'ultimo' },
         ],
       },
     },
@@ -99,8 +99,8 @@ export const m09: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^copy\s+con\s+"?saludo\.bat"?$`, flags: 'i' },
-          { t: 'script', ruta: 'C:\\Scripts\\saludo.bat', casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }] },
+          { nombre: 'Creado con copy con', t: 'ran', patron: r`^copy\s+con\s+"?saludo\.bat"?$`, flags: 'i' },
+          { nombre: 'Muestra Hola Matrix', t: 'script', ruta: 'C:\\Scripts\\saludo.bat', casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }] },
         ],
       },
       pista1: '`copy con` copia lo que escribes en la consola (CON) a un fichero. Para terminar, Ctrl+Z y Enter.',
@@ -116,6 +116,7 @@ export const m09: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: '@echo off, comentario y echo.',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Scripts\\limpio.bat', regex: r`^\s*@echo off` },
@@ -123,7 +124,7 @@ export const m09: MissionDef = {
               { contenido: 'C:\\Scripts\\limpio.bat', regex: r`(^|\n)\s*echo\.\s*(\n|$)` },
             ],
           },
-          { t: 'script', ruta: 'C:\\Scripts\\limpio.bat', casos: [{ salidaEsperada: ['', 'Sistema limpio'], modo: 'igual' }] },
+          { nombre: 'Muestra solo lo pedido', t: 'script', ruta: 'C:\\Scripts\\limpio.bat', casos: [{ salidaEsperada: ['', 'Sistema limpio'], modo: 'igual' }] },
         ],
       },
       pista1: 'Cuatro líneas: la que apaga el eco, la del comentario, la de la línea en blanco y la del mensaje.',
@@ -189,8 +190,9 @@ export const m09: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\info.bat', regex: r`^\s*@echo off` }] },
+          { nombre: 'Sin mostrar los comandos', t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\info.bat', regex: r`^\s*@echo off` }] },
           {
+            nombre: 'Informe completo y pausa final',
             t: 'script',
             ruta: 'C:\\Scripts\\info.bat',
             casos: [

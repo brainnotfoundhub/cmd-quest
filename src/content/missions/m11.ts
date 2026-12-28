@@ -64,8 +64,8 @@ export const m11: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'out', contiene: 'Despues', ambito: 'ultimo' },
-          { t: 'out', noContiene: 'Esto nunca se ve', ambito: 'ultimo' },
+          { nombre: 'Llega a Despues', t: 'out', contiene: 'Despues', ambito: 'ultimo' },
+          { nombre: 'Se salta la línea del medio', t: 'out', noContiene: 'Esto nunca se ve', ambito: 'ultimo' },
         ],
       },
     },
@@ -80,8 +80,8 @@ export const m11: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^echo\s+%errorlevel%$`, flags: 'i' },
-          { t: 'out', regex: r`^1\s*$`, ambito: 'ultimo' },
+          { nombre: 'Consultar %errorlevel%', t: 'ran', patron: r`^echo\s+%errorlevel%$`, flags: 'i' },
+          { nombre: 'El valor es 1', t: 'out', regex: r`^1\s*$`, ambito: 'ultimo' },
         ],
       },
     },
@@ -95,8 +95,8 @@ export const m11: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`(&&|\|\|)`, flags: 'i' },
-          { t: 'out', contiene: 'No esta', ambito: 'ultimo' },
+          { nombre: 'Usar && o ||', t: 'ran', patron: r`(&&|\|\|)`, flags: 'i' },
+          { nombre: 'No esta en pantalla', t: 'out', contiene: 'No esta', ambito: 'ultimo' },
         ],
       },
     },
@@ -181,6 +181,7 @@ export const m11: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: 'echo Dos sigue, con goto',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Scripts\\salto.bat', regex: r`echo\s+Dos` },
@@ -188,7 +189,7 @@ export const m11: MissionDef = {
               { contenido: 'C:\\Scripts\\salto.bat', regex: r`(^|\n)\s*:\w+` },
             ],
           },
-          { t: 'script', ruta: 'C:\\Scripts\\salto.bat', casos: [{ salidaEsperada: ['Uno', 'Tres'], modo: 'igual' }] },
+          { nombre: 'Solo se ven Uno y Tres', t: 'script', ruta: 'C:\\Scripts\\salto.bat', casos: [{ salidaEsperada: ['Uno', 'Tres'], modo: 'igual' }] },
         ],
       },
       pista1: 'Pon un `goto` justo antes de `echo Dos` y una etiqueta justo después.',

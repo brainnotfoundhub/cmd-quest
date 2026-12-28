@@ -88,10 +88,11 @@ export const m05: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: 'Ficheros .tmp cambiados a .old',
             t: 'fs',
             asserts: [{ existe: 'C:\\Galeria\\a.old' }, { existe: 'C:\\Galeria\\cache.old' }, { noExiste: 'C:\\Galeria\\a.tmp' }],
           },
-          { t: 'out', regex: r`\bcache\.old$`, flags: 'i', ambito: 'cualquiera' },
+          { nombre: 'Comprobado con dir', t: 'out', regex: r`\bcache\.old$`, flags: 'i', ambito: 'cualquiera' },
         ],
       },
     },
@@ -104,8 +105,8 @@ export const m05: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^dir\s+"?[^"\s]*\*\.jpg"?$`, flags: 'i' },
-          { t: 'out', contiene: 'foto10.jpg', ambito: 'ultimo' },
+          { nombre: 'Pedir solo los .jpg', t: 'ran', patron: r`^dir\s+"?[^"\s]*\*\.jpg"?$`, flags: 'i' },
+          { nombre: 'Fotos en pantalla', t: 'out', contiene: 'foto10.jpg', ambito: 'ultimo' },
         ],
       },
       pista1: 'Con `*` delante de la extensión eliges todos los ficheros de un tipo.',
@@ -178,6 +179,7 @@ export const m05: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: 'Registros movidos a Logs',
             t: 'fs',
             asserts: [
               { existe: 'C:\\Galeria\\Logs\\log01.txt' },
@@ -190,6 +192,7 @@ export const m05: MissionDef = {
             ],
           },
           {
+            nombre: 'Ficheros .tmp borrados',
             t: 'fs',
             asserts: [
               { noExiste: 'C:\\Galeria\\a.tmp' },

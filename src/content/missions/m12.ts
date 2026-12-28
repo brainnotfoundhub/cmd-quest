@@ -79,7 +79,7 @@ export const m12: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^for\s+%([a-z])\s+in\s+\(\s*neo\s+trinity\s+morfeo\s*\)\s+do\s+echo\s+%\1$`, flags: 'i' },
+          { nombre: 'for con los tres nombres', t: 'ran', patron: r`^for\s+%([a-z])\s+in\s+\(\s*neo\s+trinity\s+morfeo\s*\)\s+do\s+echo\s+%\1$`, flags: 'i' },
         ],
       },
       pista1: 'En la consola la variable lleva **un** `%`. La lista va entre paréntesis y separada por espacios.',
@@ -93,8 +93,9 @@ export const m12: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\muestra.bat', regex: r`for\s+%%[a-z]\s+in\s+\([^)]*\*` }] },
+          { nombre: 'Usar for con todos los .txt', t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\muestra.bat', regex: r`for\s+%%[a-z]\s+in\s+\([^)]*\*` }] },
           {
+            nombre: 'Muestra todos los contenidos',
             t: 'script',
             ruta: 'C:\\Scripts\\muestra.bat',
             casos: [
@@ -119,8 +120,9 @@ export const m12: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\carpetas.bat', regex: r`for\s+%%[a-z]\s+in\s+\(.*\)\s+do\s+(md|mkdir)\s` }] },
+          { nombre: 'Un solo for', t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\carpetas.bat', regex: r`for\s+%%[a-z]\s+in\s+\(.*\)\s+do\s+(md|mkdir)\s` }] },
           {
+            nombre: 'Rojo, Verde y Azul creadas',
             t: 'script',
             ruta: 'C:\\Scripts\\carpetas.bat',
             casos: [
@@ -184,6 +186,7 @@ export const m12: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: 'for que llama a ficha.bat',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Scripts\\alta_clase.bat', regex: r`for\s+%%[a-z]\s+in\s+\(` },
@@ -191,6 +194,7 @@ export const m12: MissionDef = {
             ],
           },
           {
+            nombre: 'Fichas de los tres creadas',
             t: 'script',
             ruta: 'C:\\Scripts\\alta_clase.bat',
             casos: [

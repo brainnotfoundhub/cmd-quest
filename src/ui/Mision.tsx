@@ -537,7 +537,7 @@ export function Objetivos({ objetivos }: { objetivos: Objetivo[] }) {
     <ul className="tutor__objetivos" aria-label="Objetivos">
       {objetivos.map((o, i) => (
         <li key={i} className={o.ok ? 'hecho' : ''}>
-          <span aria-hidden="true">{o.ok ? '✓' : '○'}</span> Objetivo {i + 1}
+          <span aria-hidden="true">{o.ok ? '✓' : '○'}</span> {o.nombre ?? `Objetivo ${i + 1}`}
           <span className="visualmente-oculto">{o.ok ? ': cumplido' : ': pendiente'}</span>
         </li>
       ))}

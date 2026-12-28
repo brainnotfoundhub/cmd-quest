@@ -41,6 +41,8 @@ export interface Contexto {
 
 export interface Objetivo {
   ok: boolean;
+  /** Lo que ve el alumno en la lista de objetivos. */
+  nombre?: string;
 }
 
 export interface ResultadoValidacion {
@@ -55,7 +57,7 @@ const RELOJ_SCRIPTS = { ahora: () => new Date(2026, 11, 4, 10, 0, 0) };
 export async function validar(v: Validator, ctx: Contexto): Promise<ResultadoValidacion> {
   const objetivos: Objetivo[] = [];
   if (v.t === 'all') {
-    for (const item of v.items) objetivos.push({ ok: (await momento(item, ctx, 0)) >= 0 });
+    for (const item of v.items) objetivos.push({ ok: (await momento(item, ctx, 0)) >= 0, nombre: item.nombre });
     return { ok: objetivos.every((o) => o.ok), objetivos };
   }
   if (v.t === 'seq') {
@@ -65,7 +67,7 @@ export async function validar(v: Validator, ctx: Contexto): Promise<ResultadoVal
       const m = roto ? -1 : await momento(item, ctx, esEstado(item) ? 0 : desde);
       if (m < 0) roto = true;
       else if (!esEstado(item)) desde = m + 1;
-      objetivos.push({ ok: m >= 0 });
+      objetivos.push({ ok: m >= 0, nombre: item.nombre });
     }
     return { ok: !roto, objetivos };
   }

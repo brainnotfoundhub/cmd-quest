@@ -30,8 +30,8 @@ export const m03: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Prueba' }] },
-          { t: 'out', regex: r`<DIR>\s+Prueba$`, flags: 'i', ambito: 'cualquiera' },
+          { nombre: 'Carpeta Prueba creada', t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Prueba' }] },
+          { nombre: 'Comprobado con dir', t: 'out', regex: r`<DIR>\s+Prueba$`, flags: 'i', ambito: 'cualquiera' },
         ],
       },
     },
@@ -54,8 +54,8 @@ export const m03: MissionDef = {
       validador: {
         t: 'seq',
         items: [
-          { t: 'fs', asserts: [{ noExiste: 'C:\\Taller\\Prueba' }] },
-          { t: 'out', contiene: 'El directorio no está vacío.', ambito: 'ultimo' },
+          { nombre: 'Carpeta Prueba borrada', t: 'fs', asserts: [{ noExiste: 'C:\\Taller\\Prueba' }] },
+          { nombre: 'Intento de borrar a', t: 'out', contiene: 'El directorio no está vacío.', ambito: 'ultimo' },
         ],
       },
     },
@@ -95,8 +95,8 @@ export const m03: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Proyecto\\src\\js' }] },
-          { t: 'ran', patron: r`^(md|mkdir)\s+"?(c:\\taller\\|\.\\)?proyecto\\src\\js\\?"?$`, flags: 'i' },
+          { nombre: 'Carpetas creadas', t: 'fs', asserts: [{ esCarpeta: 'C:\\Taller\\Proyecto\\src\\js' }] },
+          { nombre: 'Con una sola orden', t: 'ran', patron: r`^(md|mkdir)\s+"?(c:\\taller\\|\.\\)?proyecto\\src\\js\\?"?$`, flags: 'i' },
         ],
       },
       pista1: '`md` crea también las carpetas intermedias que falten si le das la ruta completa.',
