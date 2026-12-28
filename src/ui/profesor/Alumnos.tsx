@@ -1,3 +1,5 @@
+// Pestaña «Progreso» del panel del profesor: lo que ha conseguido cada alumno.
+
 import { Fragment, useState } from 'react';
 import { aCsv } from '../../profesor/csv';
 import { cifrasAlumno, detalleAlumno } from '../../profesor/estadisticas';
@@ -27,7 +29,7 @@ export function Alumnos({ datos }: { datos: DatosPanel }) {
   return (
     <section className="profesor__seccion" aria-labelledby="t-alumnos">
       <div className="profesor__fila">
-        <h2 id="t-alumnos">Alumnos ({alumnos.length})</h2>
+        <h2 id="t-alumnos">Progreso de los alumnos ({alumnos.length})</h2>
         <label>
           <input type="checkbox" checked={verInactivos} onChange={(e) => setVerInactivos(e.target.checked)} /> Ver también las cuentas desactivadas
         </label>

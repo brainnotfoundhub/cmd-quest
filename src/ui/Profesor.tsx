@@ -1,4 +1,4 @@
-// Panel del profesor (GDD 15): resumen, misiones y ranking, alerta roja, la Prueba, usuarios, alumnos y estadísticas.
+// Panel del profesor (GDD 15): resumen, misiones y ranking, alerta roja, la Prueba, usuarios, progreso y estadísticas.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -31,7 +31,7 @@ const SECCIONES = [
   ['alerta', 'Alerta roja'],
   ['prueba', 'La Prueba'],
   ['usuarios', 'Usuarios'],
-  ['alumnos', 'Alumnos'],
+  ['alumnos', 'Progreso'],
   ['estadisticas', 'Estadísticas'],
 ] as const;
 type Seccion = (typeof SECCIONES)[number][0];
