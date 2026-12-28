@@ -1,4 +1,4 @@
-// Reto extra de una misión: opcional, sin tutorial ni pistas, con acceso propio desde el mapa.
+// Reto extra de una misión: opcional, sin tutorial, pistas ni explicación de los errores, con acceso propio desde el mapa.
 // Da una estrella extra; al tener las de todas las misiones, el logro «El Elegido».
 
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { EXTRAS } from '../content/missions/extras';
 import type { MissionDef } from '../content/missions/types';
-import { type CodigoError, type Shell, formatearRuta } from '../engine';
+import { type Shell, formatearRuta } from '../engine';
 import { misionAccesible } from '../game/acceso';
 import { Cronometro } from '../game/cronometro';
 import { crearEscenario, escenarioTrasLocalizar, scriptPropio } from '../game/escenario';
@@ -18,7 +18,7 @@ import { RASTREO_MAX, rastreoTrasOrden } from '../game/rastreo';
 import { type EventoOrden, type Objetivo, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
-import { ExplicacionError, Objetivos } from './Mision';
+import { Objetivos } from './Mision';
 import { LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea } from './nave/historia';
 import { FraseTripulacion, IndicadorRastreo } from './Rastreo';
 import { Terminal } from './terminal/Terminal';
@@ -55,12 +55,11 @@ export function PantallaExtra() {
 
 interface Vista {
   objetivos: Objetivo[];
-  error: { codigo: CodigoError; linea: string } | null;
   superado: boolean;
   fallos: number;
 }
 
-const VISTA_INICIAL: Vista = { objetivos: [], error: null, superado: false, fallos: 0 };
+const VISTA_INICIAL: Vista = { objetivos: [], superado: false, fallos: 0 };
 
 function Extra({ m }: { m: MissionDef }) {
   const reto = EXTRAS[m.id];
@@ -118,19 +117,17 @@ function Extra({ m }: { m: MissionDef }) {
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
     });
-    const codigo = o.resultado.codigos[0];
-    const error = codigo ? { codigo, linea: o.linea } : null;
     ganar(
       logrosDeOrden(
         { linea: o.linea, codigos: o.resultado.codigos, hechos: o.resultado.hechos },
         { scriptPropio: (ruta) => scriptPropio(m, reto, s, ruta) },
       ),
     );
-    if (superadoRef.current) return setVista((v) => ({ ...v, error }));
+    if (superadoRef.current) return;
     const r = await validar(reto.validador, { eventos: lista, vfs: s.vfs });
     // Se ha reiniciado el escenario mientras se validaba.
     if (eventos.current !== lista) return;
-    const fallo = error !== null && !r.ok;
+    const fallo = o.resultado.codigos.length > 0 && !r.ok;
     if (fallo) fallos.current++;
     const { nivel, localizado } = rastreoTrasOrden(rastreoRef.current, fallo ? 1 : 0, r.ok);
     setRastreo(nivel);
@@ -151,7 +148,7 @@ function Extra({ m }: { m: MissionDef }) {
       );
       datos.actualizarMision(m.id, (p) => conExtraHecho(p, m.id, dato));
     }
-    setVista({ objetivos: localizado ? [] : r.objetivos, error: r.ok ? null : error, superado: r.ok, fallos: fallos.current });
+    setVista({ objetivos: localizado ? [] : r.objetivos, superado: r.ok, fallos: fallos.current });
   };
 
   const localizada = frase === LINEA_LOCALIZADO;
@@ -225,12 +222,10 @@ function Extra({ m }: { m: MissionDef }) {
                 </Link>
               </div>
             ) : (
-              <>
-                <ExplicacionError error={vista.error} mision={m.numero} />
-                <p className="tutor__nota">
-                  Aquí no hay pistas, pero todo lo que necesitas lo has aprendido ya. Fallos: {vista.fallos} (no te quitan la estrella).
-                </p>
-              </>
+              <p className="tutor__nota">
+                Aquí no hay ayudas: solo los mensajes de CMD. Todo lo que necesitas lo has aprendido ya. Fallos: {vista.fallos} (no te quitan la
+                estrella).
+              </p>
             )}
           </div>
         </aside>

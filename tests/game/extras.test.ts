@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISIONES } from '../../src/content/missions';
 import { EXTRAS } from '../../src/content/missions/extras';
-import { SalidaCapturada, formatearRuta, type Shell } from '../../src/engine';
+import { SalidaCapturada, formatearRuta, rutaAbsoluta, type Shell } from '../../src/engine';
 import { progresoADoc, progresoDesdeDoc } from '../../src/firebase/modelo';
 import { crearEscenario } from '../../src/game/escenario';
 import { conExtraHecho, contarExtras, esExtra, extraActivo, extraHecho, extraVisible, logrosDeExtras } from '../../src/game/extras';
@@ -64,6 +64,18 @@ describe('trampas de los retos extra', () => {
   it('m07: copiar encima sin borrar lo que sobra no basta', async () => {
     const r = await jugar(crearEscenario(m('m07'), EXTRAS.m07), 'm07', ['xcopy C:\\Proyecto E:\\Completa /e /i /y']);
     expect(r.objetivos[0].ok).toBe(false);
+  });
+});
+
+describe('soluciones distintas de la de referencia', () => {
+  it('m13: el enunciado no nombra choice, así que también vale preguntar con set /p', async () => {
+    const m = MISIONES.find((x) => x.id === 'm13')!;
+    const [ruta, bat] = Object.entries(EXTRAS.m13.solucion.ficheros!)[0];
+    const conSet = bat.replace('choice /c sn /m "Cerrar agentes"', 'set /p r=Cerrar agentes ').replace('if errorlevel 2 goto no', 'if /i "%r%"=="n" goto no');
+    expect(conSet).not.toContain('choice');
+    const shell = crearEscenario(m, EXTRAS.m13);
+    shell.vfs.escribirFichero(rutaAbsoluta(ruta), conSet);
+    expect((await jugar(shell, 'm13', ['ver'])).ok).toBe(true);
   });
 });
 
