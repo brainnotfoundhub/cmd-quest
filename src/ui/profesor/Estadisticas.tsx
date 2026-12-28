@@ -50,7 +50,7 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
     );
 
   return (
-    <>
+    <div className="profesor__columnas estad__columnas">
       <section className="profesor__seccion" aria-labelledby="t-est-misiones">
         <h2 id="t-est-misiones">Por misión</h2>
         <p className="acceso__nota">
@@ -182,6 +182,6 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }

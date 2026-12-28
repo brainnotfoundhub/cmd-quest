@@ -175,9 +175,11 @@ label:hover > input[type='checkbox'] {
 }
 
 .pagina {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.2rem var(--margen-pagina) 3rem;
+}
+
+.pagina h1 {
+  margin: 0 0 0.6rem;
 }
 
 .estrellas {

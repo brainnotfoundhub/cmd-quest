@@ -31,7 +31,7 @@ export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
     alias: new Set(datos.usuarios.map((u) => u.alias.toLowerCase())),
   };
   return (
-    <>
+    <div className="profesor__columnas usuarios__columnas">
       {aviso && (
         <p className="profesor__ok" role="status">
           {aviso}
@@ -52,7 +52,7 @@ export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
         setAviso(m);
         void recargar();
       }} />
-    </>
+    </div>
   );
 }
 
@@ -322,7 +322,7 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
   };
 
   return (
-    <section className="profesor__seccion" aria-labelledby="t-usuarios">
+    <section className="profesor__seccion usuarios__cuentas" aria-labelledby="t-usuarios">
       <h2 id="t-usuarios">Cuentas ({usuarios.length})</h2>
       {error && (
         <p className="acceso__error" role="alert">
