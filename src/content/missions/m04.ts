@@ -1,4 +1,4 @@
-import type { MissionDef } from './types';
+import { type MissionDef, r } from './types';
 
 // Misión 4 · Archivos (GDD 11.5)
 export const m04: MissionDef = {
@@ -55,11 +55,16 @@ export const m04: MissionDef = {
       texto:
         '`move` lleva un fichero a otra carpeta, como arrastrarlo en el Explorador. A diferencia de `copy`, el original **desaparece** de donde estaba. Escribe `move nuevo.txt Archivo` y comprueba con `dir` y `dir Archivo`.',
       explicacion:
-        '`Se han movido 1 archivos.` significa que `nuevo.txt` ya está dentro de `Archivo` y **no** en la carpeta actual. Esa es la diferencia con `copy`: después de mover, solo hay un fichero, en su sitio nuevo.',
+        '`Se han movido 1 archivos.` significa que `nuevo.txt` ya está dentro de `Archivo` y **no** en la carpeta actual: `dir` ya no lo enseña y `dir Archivo` sí. Esa es la diferencia con `copy`: después de mover, solo hay un fichero, en su sitio nuevo.',
       comandoSugerido: 'move nuevo.txt Archivo',
+      solucion: { comandos: ['move nuevo.txt Archivo', 'dir', 'dir Archivo'] },
       validador: {
-        t: 'fs',
-        asserts: [{ existe: 'C:\\Trabajo\\Archivo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\nuevo.txt' }],
+        t: 'all',
+        items: [
+          { t: 'fs', asserts: [{ existe: 'C:\\Trabajo\\Archivo\\nuevo.txt' }, { noExiste: 'C:\\Trabajo\\nuevo.txt' }] },
+          { t: 'out', regex: r`Directorio de C:\\Trabajo$`, flags: 'i', noContiene: 'nuevo.txt', ambito: 'cualquiera' },
+          { t: 'out', regex: r`Directorio de C:\\Trabajo\\Archivo$[\s\S]*\snuevo\.txt$`, flags: 'i', ambito: 'cualquiera' },
+        ],
       },
     },
     {

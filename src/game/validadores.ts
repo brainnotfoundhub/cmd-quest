@@ -97,7 +97,7 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
     case 'prompt':
       return buscar((e) => e.prompt === v.igual || e.formatoPrompt.toLowerCase() === v.igual.toLowerCase());
     case 'out': {
-      const re = v.regex ? new RegExp(v.regex, 'm') : null;
+      const re = v.regex ? new RegExp(v.regex, `m${v.flags ?? ''}`) : null;
       const cumple = (e: EventoOrden) =>
         (v.contiene === undefined || e.salida.includes(v.contiene)) &&
         (re === null || re.test(e.salida)) &&

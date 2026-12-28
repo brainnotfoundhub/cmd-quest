@@ -34,6 +34,7 @@ export type Validator =
       t: 'out';
       contiene?: string;
       regex?: string;
+      flags?: string;               // [Ampliación] flags extra de `regex` ('i'); 'm' va siempre
       noContiene?: string;          // [Ampliación] la salida NO contiene el texto
       ambito: 'ultimo' | 'cualquiera';
     }

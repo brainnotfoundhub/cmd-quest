@@ -83,9 +83,16 @@ export const m05: MissionDef = {
       explicacion:
         '`ren` no escribe nada, pero `dir` lo confirma: `a.tmp`, `b.tmp` y `cache.tmp` ahora acaban en `.old`. El `*` del nombre nuevo significa «deja el nombre como estaba»; solo cambia la extensión.',
       comandoSugerido: 'ren *.tmp *.old',
+      solucion: { comandos: ['ren *.tmp *.old', 'dir'] },
       validador: {
-        t: 'fs',
-        asserts: [{ existe: 'C:\\Galeria\\a.old' }, { existe: 'C:\\Galeria\\cache.old' }, { noExiste: 'C:\\Galeria\\a.tmp' }],
+        t: 'all',
+        items: [
+          {
+            t: 'fs',
+            asserts: [{ existe: 'C:\\Galeria\\a.old' }, { existe: 'C:\\Galeria\\cache.old' }, { noExiste: 'C:\\Galeria\\a.tmp' }],
+          },
+          { t: 'out', regex: r`\bcache\.old$`, flags: 'i', ambito: 'cualquiera' },
+        ],
       },
     },
   ],

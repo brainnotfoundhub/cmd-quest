@@ -44,9 +44,16 @@ export const m07: MissionDef = {
       texto:
         'Fíjate: solo ha copiado `leeme.txt`. Sin modificadores, `xcopy` no entra en subcarpetas. `/s` copia las subcarpetas **que tienen algo**; `/e` copia **también las vacías**. `/i` evita la pregunta F/D (da por hecho que es carpeta). Escribe `xcopy C:\\Proyecto E:\\Prueba2 /s /i` y mira con `tree E:\\Prueba2 /f` qué falta.',
       explicacion:
-        'Esta vez salen 4 ficheros: también los de `docs`, `src` y `src\\util`, y no hubo pregunta gracias a `/i`. Pero si miras con `tree`, faltan `vacia` e `img\\iconos`: con `/s`, las carpetas vacías se quedan fuera.',
+        'Esta vez salen 4 ficheros: también los de `docs`, `src` y `src\\util`, y no hubo pregunta gracias a `/i`. Pero en el árbol de `tree` faltan `vacia` e `img\\iconos`: con `/s`, las carpetas vacías se quedan fuera.',
       comandoSugerido: 'xcopy C:\\Proyecto E:\\Prueba2 /s /i',
-      validador: { t: 'fs', asserts: [{ existe: 'E:\\Prueba2\\src\\util\\ayuda.txt' }, { noExiste: 'E:\\Prueba2\\vacia' }] },
+      solucion: { comandos: ['xcopy C:\\Proyecto E:\\Prueba2 /s /i', 'tree E:\\Prueba2 /f'] },
+      validador: {
+        t: 'all',
+        items: [
+          { t: 'fs', asserts: [{ existe: 'E:\\Prueba2\\src\\util\\ayuda.txt' }, { noExiste: 'E:\\Prueba2\\vacia' }] },
+          { t: 'out', regex: r`^Listado de rutas[\s\S]*ayuda\.txt$`, noContiene: 'vacia', ambito: 'cualquiera' },
+        ],
+      },
     },
     {
       id: 'm07-t4',
