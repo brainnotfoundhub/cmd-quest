@@ -1,11 +1,12 @@
 // Estadísticas del panel del profesor: fallos y tiempo por misión (con desglose por paso del
-// tutorial y por reto) y por alumno. Todo sale del progreso que ya se lee; no hay lecturas extra.
+// tutorial y por reto) y por persona, con el mismo desglose. Todo sale del progreso que ya se lee; no hay lecturas extra.
 
 import { Fragment, useMemo, useState } from 'react';
 import { MISIONES, NUM_MISIONES } from '../../content/missions';
 import type { ConfigGlobal } from '../../firebase/modelo';
+import type { Progreso } from '../../game/progreso';
 import { aCsv } from '../../profesor/csv';
-import { celdaAlumnoMision, duracion, estadisticasMisiones } from '../../profesor/estadisticas';
+import { celdaAlumnoMision, desglosePersona, duracion, estadisticasMisiones } from '../../profesor/estadisticas';
 import type { DatosPanel } from '../Profesor';
 import { tituloPaso } from '../tecleo';
 import { descargar } from './comun';
@@ -13,8 +14,82 @@ import { descargar } from './comun';
 const PASOS = new Map(MISIONES.flatMap((m) => m.tutorial.map((p) => [p.id, tituloPaso(p)] as const)));
 const decimal = (x: number | null) => (x === null ? '—' : x.toLocaleString('es-ES', { maximumFractionDigits: 1 }));
 
+/** Misiones de una persona; cada una se abre para ver sus pasos y retos, como en «Por misión». */
+function DetallePersona({ progreso }: { progreso: Progreso | undefined }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const misiones = useMemo(() => desglosePersona(progreso, (id) => PASOS.get(id) ?? id), [progreso]);
+  return (
+    <table className="profesor__tabla profesor__tabla--detalle">
+      <thead>
+        <tr>
+          <th>Misión</th>
+          <th>Estado</th>
+          <th className="num">Fallos</th>
+          <th className="num">Pistas</th>
+          <th className="num">Tiempo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {misiones.map((e) => {
+          const masFallos = Math.max(0, ...e.etapas.map((x) => x.fallos ?? 0));
+          return (
+            <Fragment key={e.id}>
+              <tr className={e.empezada ? '' : 'inactivo'}>
+                <td>
+                  <button type="button" className="profesor__enlace" aria-expanded={abierta === e.id} onClick={() => setAbierta(abierta === e.id ? null : e.id)}>
+                    {abierta === e.id ? '▾' : '▸'} {e.numero} · {e.titulo}
+                  </button>
+                </td>
+                <td>{e.completada ? 'Completada' : e.empezada ? 'Sin terminar' : 'Sin empezar'}</td>
+                <td className="num">{e.empezada ? e.fallos : '—'}</td>
+                <td className="num">{e.empezada ? e.pistas : '—'}</td>
+                <td className="num">{duracion(e.ms)}</td>
+              </tr>
+              {abierta === e.id && (
+                <tr className="profesor__detalle">
+                  <td colSpan={5}>
+                    <table className="profesor__tabla profesor__tabla--detalle">
+                      <thead>
+                        <tr>
+                          <th>Paso o reto</th>
+                          <th>Estado</th>
+                          <th className="num">Fallos</th>
+                          <th className="num">Pistas</th>
+                          <th className="num">Tiempo</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {e.etapas.map((x) => {
+                          const peor = masFallos > 0 && x.fallos === masFallos;
+                          return (
+                            <tr key={x.id} className={peor ? 'estad--dificil' : x.hecho ? '' : 'inactivo'}>
+                              <td>
+                                {x.nombre}
+                                {peor && <span className="profesor__etiqueta"> donde más falla</span>}
+                              </td>
+                              <td>{x.hecho ? 'Hecho' : 'Sin hacer'}</td>
+                              <td className="num">{x.fallos ?? '—'}</td>
+                              <td className="num">{x.tipo === 'reto' ? (x.pistas ?? '—') : ''}</td>
+                              <td className="num">{duracion(x.ms)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 export function Estadisticas({ datos, config }: { datos: DatosPanel; config: ConfigGlobal }) {
   const [abierta, setAbierta] = useState<string | null>(null);
+  const [personaAbierta, setPersonaAbierta] = useState<string | null>(null);
   const [verTesters, setVerTesters] = useState(false);
   // Alumnos activos, después los desactivados y, al final, los testers si se piden. Solo los alumnos
   // activos cuentan en las medias (una cuenta desactivada puede ser la vieja de un progreso migrado).
@@ -138,8 +213,8 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
           </button>
         </div>
         <p className="acceso__nota">
-          Fallos (tutorial y retos) y tiempo de cada alumno en cada misión. En amarillo, los alumnos que fallan bastante más que la media de la clase. Después
-          de los activos salen los alumnos desactivados y, si los muestras, los testers; ninguno de ellos cuenta en las medias.
+          Fallos (tutorial y retos) y tiempo de cada alumno en cada misión. Pulsa un nombre para ver sus misiones y, dentro de cada una,
+          cada paso y reto. En amarillo, los alumnos que fallan bastante más que la media de la clase. Después de los activos salen los alumnos desactivados y, si los muestras, los testers; ninguno de ellos cuenta en las medias.
         </p>
         {!personas.length ? (
           <p>Todavía no hay alumnos.</p>
@@ -158,24 +233,35 @@ export function Estadisticas({ datos, config }: { datos: DatosPanel; config: Con
               </thead>
               <tbody>
                 {personas.map((u) => (
-                  <tr key={u.uid} className={[u.activo ? '' : 'inactivo', u.rol === 'tester' ? 'estad__aparte' : ''].join(' ').trim() || undefined}>
-                    <td>
-                      {u.nombre} {u.apellidos}
-                      {u.rol === 'tester' && <span className="profesor__etiqueta"> tester</span>}
-                      {!u.activo && <span className="profesor__etiqueta"> desactivada</span>}
-                    </td>
-                    {columnas.map((e) => {
-                      const c = celdaAlumnoMision(datos.progresos[u.uid]?.progreso, e.id);
-                      if (!c.empezada) return <td key={e.id} className="num estad__vacia">·</td>;
-                      const alto = u.rol === 'alumno' && u.activo && e.fallosMedios !== null && c.fallos >= 3 && c.fallos > e.fallosMedios * 1.5;
-                      return (
-                        <td key={e.id} className={`num${alto ? ' estad--alto' : ''}`} title={`${e.titulo}: ${c.fallos} fallos, ${c.pistas} pistas, ${duracion(c.ms)}${c.completada ? '' : ' (sin terminar)'}`}>
-                          <span className="estad__fallos">{c.fallos} f</span>
-                          <span className="estad__tiempo">{duracion(c.ms)}</span>
+                  <Fragment key={u.uid}>
+                    <tr className={[u.activo ? '' : 'inactivo', u.rol === 'tester' ? 'estad__aparte' : ''].join(' ').trim() || undefined}>
+                      <td>
+                        <button type="button" className="profesor__enlace" aria-expanded={personaAbierta === u.uid} onClick={() => setPersonaAbierta(personaAbierta === u.uid ? null : u.uid)}>
+                          {personaAbierta === u.uid ? '▾' : '▸'} {u.nombre} {u.apellidos}
+                        </button>
+                        {u.rol === 'tester' && <span className="profesor__etiqueta"> tester</span>}
+                        {!u.activo && <span className="profesor__etiqueta"> desactivada</span>}
+                      </td>
+                      {columnas.map((e) => {
+                        const c = celdaAlumnoMision(datos.progresos[u.uid]?.progreso, e.id);
+                        if (!c.empezada) return <td key={e.id} className="num estad__vacia">·</td>;
+                        const alto = u.rol === 'alumno' && u.activo && e.fallosMedios !== null && c.fallos >= 3 && c.fallos > e.fallosMedios * 1.5;
+                        return (
+                          <td key={e.id} className={`num${alto ? ' estad--alto' : ''}`} title={`${e.titulo}: ${c.fallos} fallos, ${c.pistas} pistas, ${duracion(c.ms)}${c.completada ? '' : ' (sin terminar)'}`}>
+                            <span className="estad__fallos">{c.fallos} f</span>
+                            <span className="estad__tiempo">{duracion(c.ms)}</span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    {personaAbierta === u.uid && (
+                      <tr className={`profesor__detalle${u.rol === 'tester' ? ' estad__aparte' : ''}`}>
+                        <td colSpan={columnas.length + 1}>
+                          <DetallePersona progreso={datos.progresos[u.uid]?.progreso} />
                         </td>
-                      );
-                    })}
-                  </tr>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
