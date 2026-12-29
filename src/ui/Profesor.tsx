@@ -1,4 +1,4 @@
-// Panel del profesor (GDD 15): resumen, misiones y ranking, alerta roja, la Prueba, vigilancia, usuarios, progreso y estadísticas.
+// Panel del profesor (GDD 15): resumen, misiones y ranking, transparencias, alerta roja, la Prueba, vigilancia, usuarios, progreso y estadísticas.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -12,6 +12,7 @@ import { Estadisticas } from './profesor/Estadisticas';
 import { Misiones } from './profesor/Misiones';
 import { PruebaPanel } from './profesor/PruebaPanel';
 import { Resumen } from './profesor/Resumen';
+import { TransparenciasPanel } from './profesor/TransparenciasPanel';
 import { Usuarios } from './profesor/Usuarios';
 import { AvisosSalida, VigilanciaPanel } from './profesor/VigilanciaPanel';
 import { useSalidas } from './profesor/useSalidas';
@@ -30,6 +31,7 @@ export interface DatosPanel {
 const SECCIONES = [
   ['resumen', 'Resumen'],
   ['misiones', 'Misiones y ranking'],
+  ['transparencias', 'Transparencias'],
   ['alerta', 'Alerta roja'],
   ['prueba', 'La Prueba'],
   ['vigilancia', 'Vigilancia'],
@@ -116,6 +118,7 @@ export function Profesor() {
           {seccion === 'alumnos' && <Alumnos datos={datos} />}
           {seccion === 'estadisticas' && <Estadisticas datos={datos} config={config} />}
           {seccion === 'misiones' && <Misiones datos={datos} config={config} servicio={servicio} />}
+          {seccion === 'transparencias' && <TransparenciasPanel config={config} />}
           {seccion === 'alerta' && <AlertaRoja config={config} servicio={servicio} />}
           {seccion === 'prueba' && <PruebaPanel datos={datos} />}
           {seccion === 'vigilancia' && <VigilanciaPanel datos={datos} config={config} servicio={servicio} vigilancia={vigilancia} />}

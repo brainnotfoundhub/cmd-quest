@@ -13,6 +13,7 @@ Fases **F0 a F9** hechas; falta la **F10** (piloto con 2 o 3 alumnos para calibr
 - 13 misiones con tutorial, retos, un reto extra opcional, pistas, XP, estrellas, rangos y 12 logros.
 - La Prueba final: 22 tareas en 5 niveles, nota 0-10 que solo ve el profesor.
 - Panel del profesor: resumen, progreso de los alumnos, desbloqueo, ranking, Prueba, altas (también por CSV) y migración.
+- Transparencias de clase por misión: se manejan desde el panel, con notas, y se proyectan en otra ventana (`src/content/transparencias`).
 - Laboratorio con disco propio en el navegador, Perfil, ranking en tiempo real.
 - Sin las variables de Firebase, la web funciona en **modo local** (sin cuentas, progreso en el navegador).
 

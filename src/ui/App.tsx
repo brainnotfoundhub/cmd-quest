@@ -21,6 +21,7 @@ const PantallaPrueba = lazy(() => import('./Prueba').then((m) => ({ default: m.P
 const ChuletaComandos = lazy(() => import('./ChuletaComandos').then((m) => ({ default: m.ChuletaComandos })));
 const Ranking = lazy(() => import('./Ranking').then((m) => ({ default: m.Ranking })));
 const Proyector = lazy(() => import('./alerta/Proyector').then((m) => ({ default: m.Proyector })));
+const Transparencias = lazy(() => import('./transparencias/Pantalla').then((m) => ({ default: m.Pantalla })));
 const Profesor = lazy(() => import('./Profesor').then((m) => ({ default: m.Profesor })));
 
 export function App() {
@@ -43,6 +44,7 @@ export function App() {
               <Route path="/ranking" element={<Ranking />} />
               <Route path="/prueba" element={<PantallaPrueba />} />
               <Route path="/proyector" element={<Proyector />} />
+              <Route path="/transparencias/:mision" element={<Transparencias />} />
               <Route path="*" element={<Hub />} />
             </Routes>
           </Suspense>
