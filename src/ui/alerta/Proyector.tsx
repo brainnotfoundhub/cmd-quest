@@ -141,7 +141,7 @@ function EnPantalla({ alerta, servicio, sonido }: { alerta: Alerta; servicio: Se
             </>
           ) : (
             <>
-              <h2>XP de retos</h2>
+              <h2>Los que resistieron</h2>
               <p>
                 Quien cumplió la orden se queda sus <strong>{XP_ORDEN} XP</strong>.
               </p>
