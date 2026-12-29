@@ -2,14 +2,16 @@
 // de `baseFs` + `tutorialFs`. Nada depende de lo que se hizo antes.
 
 import type { ChallengeDef, MissionDef } from '../content/missions/types';
-import { type Carpeta, LETRAS, type Letra, type RutaAbs, Shell, Vfs, deserializarVfs, formatearRuta, politicaDeMision, rutaAbsoluta, serializarVfs } from '../engine';
+import { type Carpeta, LETRAS, type Letra, type Reloj, RelojAjustable, type RutaAbs, Shell, Vfs, deserializarVfs, formatearRuta, leerFecha, politicaDeMision, rutaAbsoluta, serializarVfs } from '../engine';
 
 /** Lo que un reto (normal o extra) cambia del escenario de su misión. */
-export type RetoEscenario = Pick<ChallengeDef, 'cwd' | 'setup' | 'promptInicial'>;
+export type RetoEscenario = Pick<ChallengeDef, 'cwd' | 'setup' | 'promptInicial' | 'administrador' | 'reloj'>;
 
 /** `esperar`: los tests pasan una espera instantánea (`ping`, `systeminfo`). */
 export function crearEscenario(m: MissionDef, reto: RetoEscenario | null, esperar?: (ms: number) => Promise<void>): Shell {
-  const vfs = new Vfs(m.baseFs);
+  const reloj = new RelojAjustable();
+  if (reto?.reloj) reloj.ajustar(leerFecha(reto.reloj));
+  const vfs = new Vfs(m.baseFs, { reloj });
   const parche = reto ? reto.setup : m.tutorialFs;
   if (parche) vfs.aplicarSemilla(parche);
   const cwd = reto?.cwd ?? m.cwdInicial;
@@ -17,6 +19,7 @@ export function crearEscenario(m: MissionDef, reto: RetoEscenario | null, espera
   if (!vfs.esCarpeta(rutaAbsoluta(cwd))) vfs.crearCarpeta(rutaAbsoluta(cwd), true);
   const shell = new Shell({ vfs, cwdInicial: cwd, politica: politicaDeMision(m.numero), esperar });
   if (reto?.promptInicial) shell.formatoPrompt = reto.promptInicial;
+  if (reto?.administrador) shell.administrador = true;
   return shell;
 }
 
@@ -56,33 +59,47 @@ function scriptsDe(vfs: Vfs): { ruta: RutaAbs; contenido: string }[] {
 }
 
 /**
- * Foto del estado de un shell (ficheros, carpetas actuales, variables, prompt, eco, ERRORLEVEL y
- * procesos) para volver a él más tarde: al retroceder un paso del tutorial se recupera el escenario
+ * Foto del estado de un shell (ficheros, carpetas actuales, variables, prompt, eco, ERRORLEVEL, reloj,
+ * permisos y procesos) para volver a él más tarde: al retroceder un paso del tutorial se recupera el escenario
  * tal y como estaba al empezar ese paso. Cada llamada a la función devuelta crea un shell nuevo.
  */
 export function instantanea(shell: Shell, esperar?: (ms: number) => Promise<void>): () => Shell {
   const vfs = serializarVfs(shell.vfs);
+  const reloj = copiaReloj(shell.reloj);
   const cwds = LETRAS.map((l) => [l, shell.cwd(l)] as const);
   const unidad = shell.unidadActual;
   const variables = shell.entorno.lista().map((v) => ({ ...v }));
-  const { eco, formatoPrompt, nivelError, politica } = shell;
+  const { eco, formatoPrompt, nivelError, politica, administrador } = shell;
   const procesos = structuredClone(shell.maquina.procesos);
   const apagado = shell.maquina.apagado ? { ...shell.maquina.apagado } : null;
   const cwdInicial = formatearRuta(shell.rutaActual());
   return () => {
-    const nuevo = new Shell({ vfs: deserializarVfs(vfs, { reloj: shell.reloj }), cwdInicial, politica, esperar });
+    const nuevo = new Shell({ vfs: deserializarVfs(vfs, { reloj: copiaReloj(reloj) }), cwdInicial, politica, esperar });
     for (const [l, partes] of cwds) nuevo.ponerCwd(l, partes);
     nuevo.unidadActual = unidad;
     for (const v of variables) nuevo.entorno.poner(v.nombre, v.valor);
     nuevo.eco = eco;
     nuevo.formatoPrompt = formatoPrompt;
     nuevo.nivelError = nivelError;
+    nuevo.administrador = administrador;
     nuevo.maquina.procesos = structuredClone(procesos);
     nuevo.maquina.apagado = apagado ? { ...apagado } : null;
     // El historial (flechas ↑ ↓) se conserva: las órdenes ya tecleadas siguen a mano.
     for (const linea of shell.historial.todas()) nuevo.historial.agregar(linea);
     return nuevo;
   };
+}
+
+/** Cada escenario tiene su reloj: cambiar la hora en uno no afecta a los demás. */
+function copiaReloj(r: Reloj): Reloj {
+  return r instanceof RelojAjustable ? r.copia() : r;
+}
+
+/** El mismo escenario en una consola nueva abierta con «Ejecutar como administrador». */
+export function comoAdministrador(shell: Shell, esperar?: (ms: number) => Promise<void>): Shell {
+  const nuevo = instantanea(shell, esperar)();
+  nuevo.administrador = true;
+  return nuevo;
 }
 
 /**

@@ -14,6 +14,8 @@ import {
   Shell,
   type Vfs,
   deserializarVfs,
+  formatoFecha,
+  formatoHoraCorta,
   formatearRuta,
   rutaAbsoluta,
   rutaPadre,
@@ -32,6 +34,8 @@ export interface EventoOrden {
   prompt: string;
   /** Formato del prompt tras la orden (`$P$G`). */
   formatoPrompt: string;
+  /** Lo que marca el reloj del equipo tras la orden (`dd/mm/aaaa hh:mm`). */
+  reloj?: string;
 }
 
 export interface Contexto {
@@ -92,8 +96,14 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
   switch (v.t) {
     case 'ran': {
       const re = new RegExp(v.patron, v.flags);
-      return buscar((e) => re.test(e.linea.trim()) && (v.en === undefined || mismaRuta(e.cwd, v.en)));
+      const salida = v.salida === undefined ? null : new RegExp(v.salida, 'm');
+      return buscar((e) => re.test(e.linea.trim()) && (v.en === undefined || mismaRuta(e.cwd, v.en)) && (salida === null || salida.test(e.salida)));
     }
+    case 'reloj':
+      return buscar((e) => {
+        const [fecha, hora] = (e.reloj ?? '').split(' ');
+        return (v.fecha === undefined || fecha === v.fecha) && (v.hora === undefined || hora === v.hora);
+      });
     case 'cwd':
       if (v.ambito === 'ultimo') return ahora(ev.length > 0 && mismaRuta(ev[ev.length - 1].cwd, v.ruta));
       return buscar((e) => mismaRuta(e.cwd, v.ruta));
@@ -156,6 +166,12 @@ function esEstado(v: Validator): boolean {
 function mismaRuta(a: string, b: string): boolean {
   const n = (x: string) => x.replace(/\\+$/, '').toLowerCase();
   return n(a) === n(b);
+}
+
+/** Lo que marca el reloj del equipo, para `EventoOrden.reloj`. */
+export function marcaReloj(s: Shell): string {
+  const ahora = s.reloj.ahora();
+  return `${formatoFecha(ahora)} ${formatoHoraCorta(ahora)}`;
 }
 
 // ------------------------------------------------------------------ sistema de ficheros

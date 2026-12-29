@@ -26,7 +26,8 @@ export type FsAssert =
   | { arbolIgual: string; esperado: SeedNode };
 
 export type Validator =
-  | { t: 'ran'; patron: string; flags?: string; en?: string }   // [Ampliación] `en`: carpeta en la que se está tras la orden
+  | { t: 'ran'; patron: string; flags?: string; en?: string; salida?: string }   // [Ampliación] `en`: carpeta en la que se está tras la orden; `salida`: expresión que cumple lo que mostró esa orden
+  | { t: 'reloj'; fecha?: string; hora?: string }   // [Ampliación] el reloj del equipo marca eso tras alguna orden (`dd/mm/aaaa`, `hh:mm`)
   | { t: 'cwd'; ruta: string; ambito?: 'ultimo' }   // [Ampliación] 'ultimo': hay que estar ahí ahora; si no, basta con haber pasado
   | { t: 'prompt'; igual: string }
   | { t: 'fs'; asserts: FsAssert[] }
@@ -73,6 +74,8 @@ export interface TutorialStep {
   titulo?: string;                       // [Ampliación] nombre corto en la lista de pasos (si falta: comandoSugerido)
   texto: string;
   informativo?: boolean;
+  /** [Ampliación] El paso empieza en una consola nueva abierta como administrador (y ya sigue así). */
+  administrador?: boolean;
   /** [Ampliación] Qué acaba de ver el alumno: se muestra al completar el paso, antes del siguiente. */
   explicacion?: string;
   comandoSugerido?: string;
@@ -89,7 +92,9 @@ export interface ChallengeDef {
   explorar?: boolean;
   cwd?: string;
   setup?: VfsSeed;
-  promptInicial?: string;                // [Ampliación] formato del prompt al empezar el reto (m01-r5 empieza en `Neo$G`)
+  promptInicial?: string;                // [Ampliación] formato del prompt al empezar el reto (m02-r8 empieza en `Neo$G`)
+  administrador?: boolean;                // [Ampliación] consola abierta como administrador
+  reloj?: string;                        // [Ampliación] fecha y hora del equipo al empezar (`dd/mm/aaaa hh:mm`); si falta, la real
   validador: Validator;
   pista1: string;
   pista2: string;

@@ -157,8 +157,8 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
   return (
     <div className="terminal">
       <div className="terminal__barra" role="toolbar" aria-label="Herramientas del terminal">
-        <span className="terminal__rotulo" aria-hidden="true">
-          <span className="terminal__led" /> Enlace con la Matrix
+        <span className="terminal__rotulo" aria-hidden={!shell.administrador}>
+          <span className="terminal__led" /> {shell.administrador ? 'Administrador: Símbolo del sistema' : 'Enlace con la Matrix'}
         </span>
         <button type="button" onClick={() => setPrefs((p) => ({ ...p, fuente: Math.max(10, p.fuente - 1) }))} aria-label="Reducir la letra">
           A−

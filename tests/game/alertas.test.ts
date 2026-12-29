@@ -5,7 +5,7 @@ import { ALERTAS, type AlertaDef } from '../../src/content/alertas';
 import { MISIONES } from '../../src/content/missions';
 import { SalidaCapturada, formatearRuta, rutaAbsoluta } from '../../src/engine';
 import { crearEscenario } from '../../src/game/escenario';
-import { type EventoOrden, validar } from '../../src/game/validadores';
+import { type EventoOrden, marcaReloj, validar } from '../../src/game/validadores';
 
 async function jugar(a: AlertaDef, comandos: readonly string[], ficheros: Record<string, string> = {}) {
   const shell = crearEscenario(MISIONES.find((m) => m.id === a.mision)!, a, async () => {});
@@ -15,7 +15,7 @@ async function jugar(a: AlertaDef, comandos: readonly string[], ficheros: Record
     if (/^notepad\b/.test(linea)) continue;
     const salida = new SalidaCapturada();
     const res = await shell.ejecutar(linea, { salida });
-    eventos.push({ linea, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt });
+    eventos.push({ linea, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt, reloj: marcaReloj(shell) });
   }
   return { ...(await validar(a.validador, { eventos, vfs: shell.vfs })), codigos: eventos.flatMap((e) => e.codigos) };
 }

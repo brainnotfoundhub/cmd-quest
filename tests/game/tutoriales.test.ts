@@ -4,13 +4,14 @@
 import { describe, expect, it } from 'vitest';
 import { MISIONES } from '../../src/content/missions';
 import { type Editor, type Entrada, Interrupcion, SalidaCapturada, formatearRuta } from '../../src/engine';
-import { crearEscenario } from '../../src/game/escenario';
-import { type EventoOrden, validar } from '../../src/game/validadores';
+import { comoAdministrador, crearEscenario } from '../../src/game/escenario';
+import { type EventoOrden, marcaReloj, validar } from '../../src/game/validadores';
 
 describe('cada tutorial se completa con sus comandos sugeridos', () => {
   it.each(MISIONES.map((m) => [m.id, m] as const))('%s', async (_id, m) => {
-    const shell = crearEscenario(m, null, async () => {});
+    let shell = crearEscenario(m, null, async () => {});
     for (const paso of m.tutorial) {
+      if (paso.administrador && !shell.administrador) shell = comoAdministrador(shell, async () => {});
       if (!paso.validador) continue;
       const sol = paso.solucion ?? { comandos: [paso.comandoSugerido ?? ''] };
       const ficheros = Object.entries(sol.ficheros ?? {});
@@ -51,7 +52,7 @@ describe('cada tutorial se completa con sus comandos sugeridos', () => {
         const teclado: Entrada = { leerLinea: leer, leerTecla: leer };
         const salida = new SalidaCapturada();
         const res = await shell.ejecutar(c, { salida, teclado, editor, interrupcion });
-        eventos.push({ linea: c, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt });
+        eventos.push({ linea: c, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt, reloj: marcaReloj(shell) });
       }
       const r = await validar(paso.validador, { eventos, vfs: shell.vfs });
       expect(r, `${paso.id}\n${eventos.map((e) => `${e.linea}\n${e.salida}`).join('\n')}`).toMatchObject({ ok: true });
@@ -64,14 +65,15 @@ describe('los pasos que piden una comprobación la esperan', () => {
   const superado = async (id: string, previas: string[], ordenes: string[]) => {
     const m = MISIONES.find((x) => id.startsWith(`${x.id}-`))!;
     const paso = m.tutorial.find((p) => p.id === id)!;
-    const shell = crearEscenario(m, null, async () => {});
+    let shell = crearEscenario(m, null, async () => {});
+    if (paso.administrador) shell = comoAdministrador(shell, async () => {});
     for (const c of previas) await shell.ejecutar(c, { salida: new SalidaCapturada() });
     const eventos: EventoOrden[] = [];
     const oks: boolean[] = [];
     for (const c of ordenes) {
       const salida = new SalidaCapturada();
       const res = await shell.ejecutar(c, { salida });
-      eventos.push({ linea: c, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt });
+      eventos.push({ linea: c, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt, reloj: marcaReloj(shell) });
       oks.push((await validar(paso.validador!, { eventos, vfs: shell.vfs })).ok);
     }
     return oks;
@@ -79,6 +81,8 @@ describe('los pasos que piden una comprobación la esperan', () => {
 
   // Comprobar antes de hacer el cambio no vale: hay que ver el resultado.
   it.each<[string, string[], string[]]>([
+    ['m01-t3d', [], ['date /t', 'date 15-03-2027', 'date /t']],
+    ['m01-t3e', [], ['time 10:30', 'date /t', 'time /t']],
     ['m03-t1', [], ['dir', 'md prueba', 'dir']],
     ['m04-t4', ['copy nota.txt nuevo.txt'], ['dir', 'dir Archivo', 'move nuevo.txt Archivo', 'dir archivo', 'dir']],
     ['m05-t5', [], ['dir', 'ren *.tmp *.old', 'dir *.old']],

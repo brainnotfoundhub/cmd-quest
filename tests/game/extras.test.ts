@@ -7,7 +7,7 @@ import { progresoADoc, progresoDesdeDoc } from '../../src/firebase/modelo';
 import { crearEscenario } from '../../src/game/escenario';
 import { conExtraHecho, contarExtras, esExtra, extraActivo, extraHecho, extraVisible, logrosDeExtras } from '../../src/game/extras';
 import { type Progreso, progresoDe, progresoVacio, xpTotal } from '../../src/game/progreso';
-import { type EventoOrden, validar } from '../../src/game/validadores';
+import { type EventoOrden, marcaReloj, validar } from '../../src/game/validadores';
 import { celdaAlumnoMision, cifrasAlumno, extrasPorMision } from '../../src/profesor/estadisticas';
 
 const ids = MISIONES.map((m) => m.id);
@@ -40,7 +40,7 @@ async function jugar(shell: Shell, id: string, comandos: string[]) {
   for (const linea of comandos) {
     const salida = new SalidaCapturada();
     const res = await shell.ejecutar(linea, { salida });
-    eventos.push({ linea, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt });
+    eventos.push({ linea, salida: salida.texto, codigos: res.codigos, cwd: formatearRuta(shell.rutaActual()), prompt: shell.textoPrompt(), formatoPrompt: shell.formatoPrompt, reloj: marcaReloj(shell) });
   }
   return validar(EXTRAS[id].validador, { eventos, vfs: shell.vfs });
 }

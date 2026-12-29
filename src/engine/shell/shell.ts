@@ -132,6 +132,7 @@ export class Shell implements EstadoShell {
   unidadActual: Letra;
   eco = true;
   formatoPrompt = PROMPT_POR_DEFECTO;
+  administrador = false;
   private cwds: Record<Letra, string[]>;
   private comandos = new Map<string, ComandoInterno>();
   private usuario: string;

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISIONES } from '../../src/content/missions';
 import { SalidaCapturada, formatearRuta, rutaAbsoluta } from '../../src/engine';
-import { crearEscenario, instantanea, pasoAnterior } from '../../src/game/escenario';
+import { comoAdministrador, crearEscenario, instantanea, pasoAnterior } from '../../src/game/escenario';
 
 const m03 = MISIONES.find((m) => m.id === 'm03')!;
 const m10 = MISIONES.find((m) => m.id === 'm10')!;
@@ -45,6 +45,40 @@ describe('instantanea', () => {
     expect(r1.codigos).toEqual([]);
     const r2 = await foto().ejecutar('md Prueba', { salida: new SalidaCapturada() });
     expect(r2.codigos).toEqual([]);
+  });
+});
+
+describe('reloj y administrador', () => {
+  const m01 = MISIONES.find((m) => m.id === 'm01')!;
+  const orden = async (s: ReturnType<typeof crearEscenario>, l: string) => {
+    const salida = new SalidaCapturada();
+    const { codigos } = await s.ejecutar(l, { salida });
+    return { texto: salida.texto.trim(), codigos };
+  };
+
+  it('solo el administrador cambia el reloj, y volver atrás lo deja como estaba', async () => {
+    const normal = crearEscenario(m01, null, sinEspera);
+    expect((await orden(normal, 'date 15-03-2027')).codigos).toEqual(['PRIVILEGIO']);
+    const hoy = (await orden(normal, 'date /t')).texto;
+
+    const admin = comoAdministrador(normal, sinEspera);
+    const foto = instantanea(admin, sinEspera);
+    expect(await orden(admin, 'date 15-03-2027')).toEqual({ texto: '', codigos: [] });
+    expect(await orden(admin, 'time 10:30')).toEqual({ texto: '', codigos: [] });
+    expect((await orden(admin, 'date /t')).texto).toBe('15/03/2027');
+    expect((await orden(admin, 'time /t')).texto).toBe('10:30');
+
+    expect((await orden(normal, 'date /t')).texto).toBe(hoy);
+    const vuelta = foto();
+    expect(vuelta.administrador).toBe(true);
+    expect((await orden(vuelta, 'date /t')).texto).toBe(hoy);
+  });
+
+  it('no acepta fechas ni horas que no existen', async () => {
+    const admin = comoAdministrador(crearEscenario(m01, null, sinEspera), sinEspera);
+    for (const l of ['date 31-02-2027', 'date 15-13-2027', 'date 15-03-1979', 'time 25:00', 'time 10:60']) {
+      expect((await orden(admin, l)).codigos, l).toEqual(['SINTAXIS']);
+    }
   });
 });
 

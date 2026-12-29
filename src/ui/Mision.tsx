@@ -9,7 +9,7 @@ import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { MISIONES } from '../content/missions';
 import type { MissionDef } from '../content/missions/types';
 import { type CodigoError, type Shell, formatearRuta } from '../engine';
-import { crearEscenario, escenarioTrasLocalizar, instantanea, pasoAnterior, scriptPropio } from '../game/escenario';
+import { comoAdministrador, crearEscenario, escenarioTrasLocalizar, instantanea, pasoAnterior, scriptPropio } from '../game/escenario';
 import { misionAccesible } from '../game/acceso';
 import { extraActivo, extraHecho } from '../game/extras';
 import { guardarContadores, leerContadores, logro, logrosDeMision, logrosDeOrden, rachaTrasReto } from '../game/logros';
@@ -20,7 +20,7 @@ import { type Rango, rangoDe } from '../game/rangos';
 import { Cronometro } from '../game/cronometro';
 import { SeguimientoReto, estrellas, xpReto } from '../game/reglas';
 import { explicarError } from '../game/explicacion';
-import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
+import { type EventoOrden, type Objetivo, avance, marcaReloj, validar } from '../game/validadores';
 import { Avatar } from './avatar/Avatar';
 import { Bocadillo } from './Bocadillo';
 import { HISTORIA, LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea } from './nave/historia';
@@ -169,7 +169,10 @@ function Mision({ m }: { m: MissionDef }) {
     if (f.t === 'reto') seguimiento.current = new SeguimientoReto(m.retos[f.i].explorar);
     if (f.t === 'tutorial') setEscuchando(true);
     setExplicando(null);
-    const nuevo = escenario === true ? crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null) : escenario === false ? null : escenario;
+    let nuevo = escenario === true ? crearEscenario(m, f.t === 'reto' ? m.retos[f.i] : null) : escenario === false ? null : escenario;
+    if (f.t === 'tutorial' && m.tutorial[f.paso]?.administrador && !(nuevo ?? shellRef.current).administrador) {
+      nuevo = comoAdministrador(nuevo ?? shellRef.current);
+    }
     if (nuevo) setShell(nuevo);
     if (f.t === 'tutorial' && f.paso < m.tutorial.length) {
       inicioPasos.current[f.paso] = instantanea(nuevo ?? shellRef.current);
@@ -241,6 +244,7 @@ function Mision({ m }: { m: MissionDef }) {
       cwd: formatearRuta(s.rutaActual()),
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
+      reloj: marcaReloj(s),
     });
     const codigo = o.resultado.codigos[0];
     const error = codigo ? { codigo, linea: o.linea } : null;

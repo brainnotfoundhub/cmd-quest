@@ -7,7 +7,7 @@ import { type Shell, formatearRuta } from '../../engine';
 import { type EstadoClase, XP_NAVE, XP_ORDEN } from '../../game/alerta';
 import { crearEscenario, scriptPropio } from '../../game/escenario';
 import { logrosDeOrden } from '../../game/logros';
-import { type EventoOrden, type Objetivo, validar } from '../../game/validadores';
+import { type EventoOrden, type Objetivo, marcaReloj, validar } from '../../game/validadores';
 import { Chuleta } from '../Chuleta';
 import { useDatos } from '../contexto';
 import { Objetivos } from '../Mision';
@@ -67,6 +67,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
       cwd: formatearRuta(s.rutaActual()),
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
+      reloj: marcaReloj(s),
     });
     ganarLogros(
       logrosDeOrden(
