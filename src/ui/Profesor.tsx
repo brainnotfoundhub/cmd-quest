@@ -1,4 +1,4 @@
-// Panel del profesor (GDD 15): resumen, misiones y ranking, alerta roja, la Prueba, usuarios, progreso y estadísticas.
+// Panel del profesor (GDD 15): resumen, misiones y ranking, alerta roja, la Prueba, vigilancia, usuarios, progreso y estadísticas.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -13,6 +13,8 @@ import { Misiones } from './profesor/Misiones';
 import { PruebaPanel } from './profesor/PruebaPanel';
 import { Resumen } from './profesor/Resumen';
 import { Usuarios } from './profesor/Usuarios';
+import { AvisosSalida, VigilanciaPanel } from './profesor/VigilanciaPanel';
+import { useSalidas } from './profesor/useSalidas';
 import './Profesor.css';
 import { useTitulo } from './titulo';
 
@@ -30,6 +32,7 @@ const SECCIONES = [
   ['misiones', 'Misiones y ranking'],
   ['alerta', 'Alerta roja'],
   ['prueba', 'La Prueba'],
+  ['vigilancia', 'Vigilancia'],
   ['usuarios', 'Usuarios'],
   ['alumnos', 'Progreso'],
   ['estadisticas', 'Estadísticas'],
@@ -65,6 +68,9 @@ export function Profesor() {
     setCargando(true);
     return leer();
   }, [leer]);
+
+  const esProfesor = sesion.t === 'dentro' && sesion.usuario.rol === 'profesor';
+  const vigilancia = useSalidas(esProfesor ? servicio : null, config?.vigilancia.activa === true || seccion === 'vigilancia');
 
   if (sesion.t !== 'dentro' || sesion.usuario.rol !== 'profesor' || !servicio || !config) {
     return (
@@ -112,9 +118,11 @@ export function Profesor() {
           {seccion === 'misiones' && <Misiones datos={datos} config={config} servicio={servicio} />}
           {seccion === 'alerta' && <AlertaRoja config={config} servicio={servicio} />}
           {seccion === 'prueba' && <PruebaPanel datos={datos} />}
+          {seccion === 'vigilancia' && <VigilanciaPanel datos={datos} config={config} servicio={servicio} vigilancia={vigilancia} />}
           {seccion === 'usuarios' && <Usuarios datos={datos} servicio={servicio} uidProfesor={sesion.uid} recargar={cargar} />}
         </div>
       )}
+      {datos && config.vigilancia.activa && config.vigilancia.avisar && <AvisosSalida datos={datos} vigilancia={vigilancia} />}
     </main>
   );
 }

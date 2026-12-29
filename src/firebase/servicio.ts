@@ -36,6 +36,7 @@ import { type Progreso, xpTotal } from '../game/progreso';
 import { type EntradaHistorial, type IntentoPrueba, intentoDesdeDoc } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
 import { ServicioAlertas } from './alertas';
+import { ServicioSalidas } from './salidas';
 import { borrarDatosDe, resetearDatosDe } from './borrado';
 import type { ConfigFirebase } from './config';
 import {
@@ -92,6 +93,8 @@ export class ServicioFirebase {
   readonly db: Firestore;
   /** Alerta roja y XP de los retos de clase. */
   readonly alertas: ServicioAlertas;
+  /** Vigilancia: salidas de la ventana del juego. */
+  readonly salidas: ServicioSalidas;
   private config: ConfigFirebase;
 
   constructor(config: ConfigFirebase) {
@@ -100,6 +103,7 @@ export class ServicioFirebase {
     this.auth = getAuth(this.app);
     this.db = getFirestore(this.app);
     this.alertas = new ServicioAlertas(this.db);
+    this.salidas = new ServicioSalidas(this.db);
     if (import.meta.env.VITE_FIREBASE_EMULADORES === '1') {
       connectAuthEmulator(this.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
       connectFirestoreEmulator(this.db, '127.0.0.1', 8080);

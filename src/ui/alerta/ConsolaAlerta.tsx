@@ -14,6 +14,7 @@ import { Objetivos } from '../Mision';
 import { Terminal } from '../terminal/Terminal';
 import type { OrdenEjecutada } from '../terminal/consola';
 import { Texto } from '../Texto';
+import { ChipVigilancia, NotaVigilancia } from '../Vigilancia';
 import { Cuadros } from './Cuadros';
 
 interface Props {
@@ -103,6 +104,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
         <span className="alerta__reloj alerta__reloj--barra" role="timer">
           {tiempo}
         </span>
+        {visible && activa && !hecho && <ChipVigilancia zona="alerta" detalle="Alerta roja" />}
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={reiniciar} disabled={!activa}>
             Reiniciar escenario
@@ -134,6 +136,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
                 {envio === 'enviando' && <p role="status">Orden cumplida. Avisando a Zion…</p>}
                 {envio === 'tarde' && <p role="status">La orden está bien, pero no ha llegado a tiempo.</p>}
                 <p className="tutor__nota">Aquí no hay ayudas, solo los mensajes de CMD. Tampoco hay rastreo: los fallos no quitan nada.</p>
+                <NotaVigilancia zona="alerta" />
               </>
             )}
             <div className="alerta__clase">

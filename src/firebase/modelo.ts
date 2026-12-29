@@ -3,6 +3,7 @@
 
 import { EMAIL_DOMAIN } from '../config';
 import type { Progreso, ProgresoMision, PruebaEnCurso } from '../game/progreso';
+import { type ConfigVigilancia, VIGILANCIA_INICIAL } from '../game/vigilancia';
 
 /** `tester`: juega igual que un alumno, pero no sale en el ranking ni cuenta en las medias. */
 export type Rol = 'alumno' | 'profesor' | 'tester';
@@ -32,6 +33,8 @@ export interface ConfigGlobal {
   rankingTop: number;
   /** Misiones cuyo reto extra no ven los alumnos. Vacío: todos activos. */
   extrasDesactivados: number[];
+  /** Aviso al profesor de quién deja la ventana del juego. */
+  vigilancia: ConfigVigilancia;
 }
 
 /** Puestos del ranking que ven los alumnos si el profesor no lo cambia. */
@@ -39,7 +42,13 @@ export const RANKING_TOP_INICIAL = 10;
 /** Opciones del panel del profesor (0 = todos). Las reglas aceptan de 0 a 100. */
 export const OPCIONES_RANKING_TOP = [3, 5, 10, 15, 20, 30, 0] as const;
 
-export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false, rankingTop: RANKING_TOP_INICIAL, extrasDesactivados: [] };
+export const CONFIG_INICIAL: ConfigGlobal = {
+  desbloqueadoHasta: 1,
+  rankingActivo: false,
+  rankingTop: RANKING_TOP_INICIAL,
+  extrasDesactivados: [],
+  vigilancia: VIGILANCIA_INICIAL,
+};
 
 interface RetoDoc {
   xp: number;

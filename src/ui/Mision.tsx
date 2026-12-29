@@ -29,6 +29,7 @@ import { useDatos } from './contexto';
 import { Estrellas } from './Estrellas';
 import { Insignia } from './Insignia';
 import { FraseTripulacion, IndicadorRastreo } from './Rastreo';
+import { ChipVigilancia, NotaVigilancia } from './Vigilancia';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
@@ -385,6 +386,7 @@ function Mision({ m }: { m: MissionDef }) {
         </h1>
         <span className="mision__progreso">{progresoTexto}</span>
         {fase.t === 'reto' && <IndicadorRastreo nivel={linea === LINEA_LOCALIZADO ? RASTREO_MAX : rastreo} />}
+        <ChipVigilancia zona="mision" detalle={`Misión ${m.numero}`} />
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={reiniciarEscenario} disabled={fase.t === 'resultado'}>
             Reiniciar escenario
@@ -491,6 +493,7 @@ function Mision({ m }: { m: MissionDef }) {
               alRepetir={() => irA({ t: 'intro' }, true)}
             />
           )}
+          {fase.t !== 'resultado' && <NotaVigilancia zona="mision" />}
         </aside>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}
