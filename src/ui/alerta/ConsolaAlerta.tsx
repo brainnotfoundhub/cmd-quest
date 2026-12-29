@@ -197,7 +197,7 @@ function Final({ hecho, clase, antes }: { hecho: boolean; clase: EstadoClase; an
     <>
       <h2>Han entrado en Zion</h2>
       <p role="status">
-        Las máquinas han sido más rápidas. Nadie pierde nada y se puede volver a intentar.
+        Las máquinas han sido más rápidas.
         {hecho && xp > 0 && ` Cumpliste la orden: te quedas tus ${xp} XP.`}
       </p>
     </>
