@@ -3,7 +3,7 @@ import { type Transparencias, consola, dos, nota, piezas, pregunta, r, rotulo, t
 export const t07: Transparencias = {
   mision: 7,
   objetivo: 'Hoy aprendéis a hacer una copia de seguridad de una carpeta entera.',
-  notasPortada: 'Pregunta para empezar: si ahora mismo se rompe vuestro portátil, ¿qué perdéis? Hoy aprenderéis la orden para no perder nada.',
+  notasPortada: 'Pregunta para empezar: si ahora mismo se rompe vuestro portátil, ¿**qué perdéis**? Hoy aprenderéis la orden para no perder nada.',
   diapos: [
     {
       titulo: 'xcopy: el hermano mayor de copy',
@@ -11,7 +11,7 @@ export const t07: Transparencias = {
         piezas(['xcopy', 'orden', 'Comando'], [r`C:\Proyecto`, 'ruta', 'Origen', 'Qué copiáis'], [r`E:\Prueba`, 'ruta', 'Destino', 'Dónde lo dejáis'], ['/e /i', 'opcion', 'Opciones', 'Cómo lo copiáis']),
         tarjetas(['copy', 'Ficheros'], ['xcopy', 'Carpetas enteras', 'Con sus subcarpetas, si se lo pedís.']),
       ],
-      notas: 'Escribidla como `copy`: primero el origen y después el destino.\n\nOjo: `xcopy` copia **el contenido** de la carpeta, no la carpeta en sí. Por eso el destino ya lleva el nombre que queráis.',
+      notas: 'Escribidla como `copy`: **primero el origen** y después el destino.\n\nOjo: `xcopy` copia **el contenido** de la carpeta, no la carpeta en sí. Por eso el destino ya lleva el nombre que queráis.',
     },
     {
       titulo: 'Sin opciones se queda corto',
@@ -19,7 +19,7 @@ export const t07: Transparencias = {
         consola(r`$C:\>xcopy C:\Proyecto E:\Prueba`, r`¿E:\Prueba especifica un archivo`, 'o un directorio como destino', '(F = archivo, D = directorio)? «D»', r`C:\Proyecto\leeme.txt`, '1 archivo(s) copiado(s)'),
         pregunta('Proyecto tiene subcarpetas. ¿Dónde están?', 'No las ha copiado. Sin opciones, `xcopy` **no entra** en las subcarpetas.'),
       ],
-      notas: 'Fijaos en dos cosas: Windows pregunta si el destino es fichero o carpeta (responded D), y solo copia un fichero.\n\nLas dos se arreglan con opciones, que vienen ahora.',
+      notas: 'Fijaos en dos cosas: Windows pregunta si el destino es fichero o carpeta (**responded D**), y **solo copia un fichero**.\n\nLas dos se arreglan con opciones, que vienen ahora.',
     },
     {
       titulo: '¿Con las carpetas vacías o sin ellas?',
@@ -30,7 +30,7 @@ export const t07: Transparencias = {
         ),
         nota('Para una copia de seguridad completa, usad `/e`.'),
       ],
-      notas: 'Pregunta: las dos dicen «4 archivos». ¿Son iguales? Comparad los árboles: a la izquierda faltan `img` y `vacia`, que no tienen ficheros.\n\nTruco: la **e** es de «empty», vacío.',
+      notas: 'Pregunta: las dos dicen «4 archivos». ¿**Son iguales**? **Comparad los árboles**: a la izquierda faltan `img` y `vacia`, que no tienen ficheros.\n\nTruco: la e es de «**empty**», vacío.',
     },
     {
       titulo: 'Las cuatro opciones',
@@ -39,7 +39,7 @@ export const t07: Transparencias = {
         consola(r`$>xcopy C:\Proyecto E:\Prueba3 /e /i /y`, '…', '4 archivo(s) copiado(s)'),
         pregunta('Hago esta copia todos los días. ¿Qué opción me ahorra las preguntas?', '`/y`: sobrescribe la copia de ayer sin preguntar.'),
       ],
-      notas: 'Sin `/y`, cuando el destino ya tiene los ficheros, os pregunta por cada uno (Sí/No/Todo).\n\nCuidado: con `/y` perdéis lo que hubiera cambiado en el destino. (Uno de los retos va de eso: no lo cuentes.)',
+      notas: 'Sin `/y`, cuando el destino ya tiene los ficheros, os **pregunta por cada uno** (Sí/No/Todo).\n\nCuidado: con `/y` **perdéis lo que hubiera cambiado** en el destino. (Uno de los retos va de eso: **no lo cuentes**.)',
     },
   ],
   ordenes: {

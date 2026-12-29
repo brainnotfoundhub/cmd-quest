@@ -4,7 +4,7 @@ export const t02: Transparencias = {
   mision: 2,
   objetivo: 'Hoy aprendéis a moveros por las carpetas y los discos.',
   notasPortada:
-    'Pregunta para empezar: cuando buscáis un trabajo en el PC, ¿cómo llegáis hasta él? Doble clic, doble clic, doble clic. Hoy haréis ese mismo camino escribiendo.\n\nRecordad qué dice el prompt: la carpeta en la que estáis.',
+    'Pregunta para empezar: cuando buscáis un trabajo en el PC, ¿**cómo llegáis hasta él**? Doble clic, doble clic, doble clic. Hoy haréis ese mismo camino **escribiendo**.\n\nRecordad qué dice el prompt: **la carpeta en la que estáis**.',
   diapos: [
     {
       titulo: 'Una ruta es una dirección',
@@ -19,7 +19,7 @@ export const t02: Transparencias = {
         nota('Se lee de izquierda a derecha, y la barra que separa es siempre `\\`.'),
       ],
       notas:
-        'Es como una dirección postal: país, ciudad, calle, número.\n\nEn el teclado español la barra `\\` sale con AltGr y la tecla º. (Enseña dónde está: es lo que más frena hoy.)',
+        'Es como una **dirección postal**: país, ciudad, calle, número.\n\nEn el teclado español **la barra** `\\` sale con **AltGr y la tecla º**. (Enseña dónde está: es lo que más frena hoy.)',
     },
     {
       titulo: 'dir: qué hay aquí',
@@ -38,7 +38,7 @@ export const t02: Transparencias = {
         ),
       ],
       notas:
-        'Es como abrir la carpeta en el Explorador.\n\nPregunta: de estas tres líneas, ¿cuáles son carpetas?\n\nConsejo: si no sabéis qué hacer, escribid `dir` y mirad dónde estáis.',
+        'Es como **abrir la carpeta** en el Explorador.\n\nPregunta: de estas tres líneas, ¿**cuáles son carpetas**?\n\nConsejo: **si no sabéis qué hacer**, escribid `dir` y mirad dónde estáis.',
     },
     {
       titulo: 'cd: entrar y salir de una carpeta',
@@ -52,7 +52,7 @@ export const t02: Transparencias = {
         nota('`chdir` es lo mismo que `cd`, con el nombre largo.'),
       ],
       notas:
-        'Es el doble clic del Explorador. Si `cd` funciona no escribe nada: la única pista es que **cambia el prompt**.\n\nHaz clic despacio y pregunta en cada paso: ¿qué dirá ahora el prompt?\n\n`cd` sin nada detrás dice en qué carpeta estáis.',
+        'Es el **doble clic del Explorador**. Si `cd` funciona no escribe nada: la única pista es que **cambia el prompt**.\n\nHaz clic despacio y pregunta en cada paso: ¿**qué dirá ahora el prompt**?\n\n`cd` sin nada detrás dice en qué carpeta estáis.',
     },
     {
       titulo: 'Dos formas de escribir una ruta',
@@ -68,7 +68,7 @@ export const t02: Transparencias = {
       ],
       antes: [],
       notas:
-        'Ejemplo: «la segunda puerta a la derecha» es relativa; «calle Mayor, 5» es absoluta.\n\nAtajos que valen en cualquier ruta: `.` es esta carpeta y `..` la de arriba. Podéis encadenarlos: `cd ..\\..` sube dos.',
+        'Ejemplo: «la segunda puerta a la derecha» es **relativa**; «calle Mayor, 5» es **absoluta**.\n\n**Atajos** que valen en cualquier ruta: `.` es esta carpeta y `..` la de arriba. Podéis encadenarlos: `cd ..\\..` sube dos.',
     },
     {
       titulo: 'Cambiar de disco',
@@ -77,7 +77,7 @@ export const t02: Transparencias = {
         consola(r`$C:\Users\Alumno>D:`, r`$D:\>E:`, r`$E:\>`),
         nota('Para cambiar de disco basta su letra y dos puntos.'),
       ],
-      notas: 'Cada disco es una unidad con su letra. No uséis `cd` para cambiar de disco: escribid la letra sola, `D:` o `E:`.\n\nCada unidad recuerda en qué carpeta estabais.',
+      notas: 'Cada disco es una unidad con su letra. No uséis `cd` para cambiar de disco: escribid **la letra sola**, `D:` o `E:`.\n\nCada unidad **recuerda en qué carpeta** estabais.',
     },
     {
       titulo: 'La trampa: cd no cambia de disco',
@@ -90,7 +90,7 @@ export const t02: Transparencias = {
       ],
       antes: ['cd \\'],
       notas:
-        'Pregunta antes del primer clic: ¿dónde estaremos después?\n\n`cd D:\\Datos` no da error, por eso engaña. Con `/d` cambiáis de disco y de carpeta a la vez.\n\nLas comillas sirven para cualquier orden: le dicen a CMD que todo lo de dentro es un solo nombre.',
+        'Pregunta antes del primer clic: ¿**dónde estaremos después**?\n\n`cd D:\\Datos` no da error, **por eso engaña**. Con `/d` cambiáis **de disco y de carpeta a la vez**.\n\n**Las comillas** sirven para cualquier orden: le dicen a CMD que todo lo de dentro es un solo nombre.',
     },
   ],
   ordenes: {

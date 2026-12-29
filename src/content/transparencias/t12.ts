@@ -3,7 +3,7 @@ import { type Transparencias, consola, dos, nota, piezas, pregunta, r, rotulo, s
 export const t12: Transparencias = {
   mision: 12,
   objetivo: 'Hoy vuestros scripts aprenden a repetir y a pedir ayuda a otros.',
-  notasPortada: 'Pregunta para empezar: hay que crear una carpeta para cada persona de la clase. ¿Escribimos `md` treinta veces? Hoy lo hará un bucle.',
+  notasPortada: 'Pregunta para empezar: hay que crear **una carpeta para cada persona** de la clase. ¿Escribimos `md` treinta veces? Hoy lo hará **un bucle**.',
   diapos: [
     {
       titulo: 'for: repetir para cada uno',
@@ -11,7 +11,7 @@ export const t12: Transparencias = {
         piezas(['for', 'orden', 'Para cada'], ['%i', 'opcion', 'Variable', 'El de esta vuelta'], ['in (rojo verde)', 'texto', 'Lista', 'Los elementos'], ['do echo %i', 'orden', 'Orden', 'Lo que se repite']),
         consola(r`$C:\Scripts>for %i in (rojo verde) do echo %i`, '', r`C:\Scripts>echo rojo`, 'rojo', '', r`C:\Scripts>echo verde`, 'verde'),
       ],
-      notas: 'Leedlo en español: «para cada i en la lista rojo, verde, haz: escribe i».\n\nPregunta: con cinco colores en la lista, ¿cuántas vueltas da?\n\nLa variable es una sola letra y distingue mayúsculas.',
+      notas: 'Leedlo en español: «**para cada i en la lista** rojo, verde, haz: escribe i».\n\nPregunta: con cinco colores en la lista, ¿**cuántas vueltas da**?\n\nLa variable es **una sola letra** y distingue mayúsculas.',
     },
     {
       titulo: 'En un .bat, el % va doble',
@@ -20,7 +20,7 @@ export const t12: Transparencias = {
         consola(r`$C:\Scripts>colores`, 'Color: rojo', 'Color: verde', 'Color: azul'),
         nota('Si os equivocáis de cantidad de `%`, el bucle **no funciona**.'),
       ],
-      notas: 'Es el error número uno de la misión. Recordad: consola, uno; script, dos. (Repítelo varias veces.)\n\nCon `@echo off` ya no veis las órdenes de cada vuelta.',
+      notas: 'Es el **error número uno** de la misión. Recordad: **consola, uno; script, dos**. (Repítelo varias veces.)\n\nCon `@echo off` ya no veis las órdenes de cada vuelta.',
     },
     {
       titulo: 'Un bucle por los ficheros',
@@ -28,7 +28,7 @@ export const t12: Transparencias = {
         consola(r`$C:\Scripts>for %i in (*.txt) do type %i`, '', r`C:\Scripts>type notas1.txt`, 'Uno', '', r`C:\Scripts>type notas2.txt`, 'Dos'),
         pregunta('Mañana hay veinte .txt en la carpeta. ¿Qué cambio en la orden?', '**Nada.** El comodín los recoge todos.'),
       ],
-      notas: 'La lista puede ser un comodín, como en la misión 5: el bucle da una vuelta por cada fichero que encaja.',
+      notas: 'La lista puede ser **un comodín**, como en la misión 5: el bucle da **una vuelta por cada fichero** que encaja.',
     },
     {
       titulo: 'call: llamar a otro script y volver',
@@ -40,7 +40,7 @@ export const t12: Transparencias = {
         tarjetas(['call otro.bat', 'Va y vuelve', 'Sigue en la línea siguiente.'], ['otro.bat', 'Va y no vuelve', 'Lo de después no se ejecuta.']),
         nota('Lo que pongáis detrás, el otro script lo recibe como `%1`, `%2`…'),
       ],
-      notas: 'Es como una llamada de teléfono: preguntáis, os contestan y seguís con lo vuestro.\n\nPregunta: si quito `call`, ¿qué línea deja de salir? «He vuelto».',
+      notas: 'Es como una **llamada de teléfono**: preguntáis, os contestan y seguís con lo vuestro.\n\nPregunta: si quito `call`, ¿**qué línea deja de salir**? «He vuelto».',
     },
   ],
   ordenes: {

@@ -3,7 +3,7 @@ import { type Transparencias, consola, dos, nota, piezas, pregunta, r, rotulo, t
 export const t08: Transparencias = {
   mision: 8,
   objetivo: 'Hoy aprendéis a guardar, ordenar y filtrar lo que responde Windows.',
-  notasPortada: 'Pregunta para empezar: si una orden escribe 300 líneas y solo os interesa una, ¿qué hacéis? Hoy decidiréis a dónde va la salida: a un fichero, a otra orden o a la basura.',
+  notasPortada: 'Pregunta para empezar: si una orden escribe **300 líneas** y solo os interesa una, ¿qué hacéis? Hoy decidiréis **a dónde va la salida**: a un fichero, a otra orden o a la basura.',
   diapos: [
     {
       titulo: 'echo escribe, > lo guarda',
@@ -14,7 +14,7 @@ export const t08: Transparencias = {
         ),
         nota('Vale con cualquier orden que escriba algo: `dir > listado.txt`'),
       ],
-      notas: '`echo` repite lo que le pongáis detrás. Parece inútil, pero es la base de los scripts.\n\nPregunta tras `echo Hola > saludo.txt`: no ha salido nada, ¿dónde está el Hola?',
+      notas: '`echo` repite lo que le pongáis detrás. Parece inútil, pero es **la base de los scripts**.\n\nPregunta tras `echo Hola > saludo.txt`: no ha salido nada, ¿**dónde está el Hola**?',
     },
     {
       titulo: 'Uno borra, dos añaden',
@@ -22,7 +22,7 @@ export const t08: Transparencias = {
         consola(r`$>echo Uno > lista.txt`, r`$>echo Dos >> lista.txt`, r`$>type lista.txt`, 'Uno', 'Dos', r`$>echo Tres > lista.txt`, r`$>type lista.txt`, 'Tres'),
         tarjetas(['>', 'Empieza de cero', 'Lo que había se pierde.'], ['>>', 'Añade al final', 'Lo que había se queda.']),
       ],
-      notas: 'Antes del último clic, pregunta: ¿qué hay ahora en lista.txt? (Muchos dirán que tres líneas.)\n\nEs el error más caro de la misión: un solo `>` de menos borra el fichero.',
+      notas: 'Antes del último clic, pregunta: ¿**qué hay ahora en lista.txt**? (Muchos dirán que tres líneas.)\n\nEs el error más caro de la misión: un solo `>` de menos **borra el fichero**.',
     },
     {
       titulo: 'Leer de un fichero: <, sort y more',
@@ -33,7 +33,7 @@ export const t08: Transparencias = {
         ),
         tarjetas(['<', 'La orden lee del fichero'], ['sort', 'Ordena de la A a la Z'], ['more', 'Muestra por páginas', 'Espacio: sigue. q: sale.']),
       ],
-      notas: 'La flecha apunta hacia donde va la información: `>` hacia el fichero, `<` hacia la orden.\n\n`sort` no cambia el fichero: solo enseña las líneas ordenadas.',
+      notas: 'La flecha apunta **hacia donde va la información**: `>` hacia el fichero, `<` hacia la orden.\n\n`sort` **no cambia el fichero**: solo enseña las líneas ordenadas.',
     },
     {
       titulo: 'find: buscar un texto',
@@ -42,7 +42,7 @@ export const t08: Transparencias = {
         tarjetas(['"madrid"', 'El texto, entre comillas'], ['/i', 'Da igual mayúscula o minúscula']),
         pregunta('Sin /i, ¿qué línea se pierde?', 'Depende de cómo lo escribáis: con `"Madrid"` se pierde la de Seraph.'),
       ],
-      notas: 'Es el Ctrl+F de la consola: enseña solo las líneas que contienen el texto.\n\nLas comillas son obligatorias en `find`.',
+      notas: 'Es el **Ctrl+F** de la consola: enseña solo las líneas que contienen el texto.\n\n**Las comillas** son obligatorias en `find`.',
     },
     {
       titulo: 'La tubería: |',
@@ -51,7 +51,7 @@ export const t08: Transparencias = {
         consola(r`$C:\Datos>systeminfo | find "Windows"`, 'Nombre del sistema operativo:              Microsoft Windows 11 Pro', r`Directorio de Windows:                     C:\WINDOWS`),
         nota('En el teclado: **AltGr + 1**.'),
       ],
-      notas: 'Una orden genera la información y la otra la filtra. Es como una cadena de montaje.\n\n`systeminfo` es el informe del equipo: sistema, memoria, procesador. En un PC de verdad tarda unos segundos.',
+      notas: 'Una orden genera la información y la otra la filtra. Es como una **cadena de montaje**.\n\n`systeminfo` es el **informe del equipo**: sistema, memoria, procesador. En un PC de verdad tarda unos segundos.',
     },
     {
       titulo: 'nul: la papelera de la consola',
@@ -59,7 +59,7 @@ export const t08: Transparencias = {
         dos(rotulo('Con mensaje', consola(r`$>copy nombres.txt b.txt`, '1 archivo(s) copiado(s).')), rotulo('En silencio', consola(r`$>copy nombres.txt c.txt > nul`, '$>'))),
         nota('La copia se hace igual. Lo que se tira es **el mensaje**.'),
       ],
-      notas: 'Lo usaréis mucho en los scripts, para que no salgan mensajes que nadie necesita.\n\nPregunta: ¿se ha copiado el fichero en el segundo caso?',
+      notas: 'Lo usaréis mucho en los scripts, para que no salgan **mensajes que nadie necesita**.\n\nPregunta: ¿**se ha copiado el fichero** en el segundo caso?',
     },
   ],
   ordenes: {

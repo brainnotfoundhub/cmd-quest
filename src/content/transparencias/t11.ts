@@ -3,7 +3,7 @@ import { type Transparencias, consola, dos, nota, piezas, r, script, tarjetas } 
 export const t11: Transparencias = {
   mision: 11,
   objetivo: 'Hoy vuestros scripts aprenden a decidir.',
-  notasPortada: 'Pregunta para empezar: si llueve, cojo el paraguas; si no, no. ¿Cómo le explicamos eso a un script?\n\nEs la misión con más novedades: ve despacio.\n\nPregunta: ¿qué decisiones así tomáis en vuestro día a día?',
+  notasPortada: 'Pregunta para empezar: si llueve, **cojo el paraguas**; si no, no. ¿Cómo le explicamos eso a un script?\n\nEs la misión con más novedades: **ve despacio**.\n\nPregunta: ¿**qué decisiones así tomáis** en vuestro día a día?',
   diapos: [
     {
       titulo: 'if: solo si se cumple',
@@ -12,7 +12,7 @@ export const t11: Transparencias = {
         consola(r`$C:\Scripts>if exist leeme.txt echo Esta aqui`, 'Esta aqui', r`$C:\Scripts>if exist nada.txt echo Esta aqui`, r`$C:\Scripts>if not exist nada.txt echo No esta`, 'No esta'),
         nota('`not` le da la vuelta: «si **no** existe».'),
       ],
-      notas: 'Leedlo en voz alta en español: «si existe leeme punto txt, escribe Está aquí».\n\nEn la segunda orden no sale nada, ni un error: la condición no se cumple y ya está.',
+      notas: 'Leedlo **en voz alta en español**: «si existe leeme punto txt, escribe Está aquí».\n\nEn la segunda orden **no sale nada, ni un error**: la condición no se cumple y ya está.',
     },
     {
       titulo: 'Comparar textos: ==',
@@ -20,7 +20,7 @@ export const t11: Transparencias = {
         dos(script('vacio.bat', '@echo off', 'if "%1"=="" echo Falta el parametro'), consola(r`$C:\Scripts>vacio`, 'Falta el parametro', r`$C:\Scripts>vacio algo`, r`$C:\Scripts>`)),
         tarjetas(['==', 'Dos iguales', 'Uno solo es para guardar, en `set`.'], ['" "', 'Comillas a los dos lados', 'Así no falla si está vacío.']),
       ],
-      notas: 'Dos reglas que evitan casi todos los errores de hoy: doble igual y comillas a los dos lados.\n\nEste script comprueba que le han dado el dato que necesita. Lo usaréis mucho.',
+      notas: 'Dos reglas que evitan casi todos los errores de hoy: **doble igual** y **comillas a los dos lados**.\n\nEste script comprueba que le han dado el dato que necesita. Lo usaréis mucho.',
     },
     {
       titulo: '¿SI es igual que si?',
@@ -28,7 +28,7 @@ export const t11: Transparencias = {
         consola(r`$C:\Scripts>set r=SI`, r`$C:\Scripts>if "%r%"=="si" echo Coincide`, r`$C:\Scripts>if /i "%r%"=="si" echo Coincide`, 'Coincide'),
         nota('`==` distingue mayúsculas. Con `if /i` **da igual**.'),
       ],
-      notas: 'Pregunta tras la segunda orden: ¿por qué no ha salido nada?\n\nCuando la respuesta la escriba una persona, usad siempre `/i`: nadie sabe si pondrá si, Si o SI.',
+      notas: 'Pregunta tras la segunda orden: ¿**por qué no ha salido nada**?\n\nCuando la respuesta **la escriba una persona**, usad siempre `/i`: nadie sabe si pondrá si, Si o SI.',
     },
     {
       titulo: 'goto: saltar a otra línea',
@@ -36,7 +36,7 @@ export const t11: Transparencias = {
         dos(script('salta.bat', '@echo off', 'echo Antes', 'goto final', 'echo Esto nunca se ve', ':final', 'echo Despues'), consola(r`$C:\Scripts>salta`, 'Antes', 'Despues')),
         tarjetas(['goto final', 'Salta', 'Sin los dos puntos.'], [':final', 'Etiqueta', 'Con los dos puntos. Marca el sitio.']),
       ],
-      notas: 'Antes del clic: seguid el script con el dedo. ¿Qué va a salir?\n\nSi el `goto` vuelve hacia arriba, se crea un bucle que no acaba: Ctrl+C lo para. Sirve para menús.',
+      notas: 'Antes del clic: seguid el script con el dedo. ¿**Qué va a salir**?\n\nSi el `goto` vuelve hacia arriba, se crea **un bucle que no acaba**: Ctrl+C lo para. Sirve para menús.',
     },
     {
       titulo: '%errorlevel%: ¿ha ido bien?',
@@ -45,7 +45,7 @@ export const t11: Transparencias = {
         tarjetas(['0', 'Ha ido bien'], ['1 o más', 'Algo ha fallado']),
         nota('En un script: `if errorlevel 1` significa «si es 1 **o más**».'),
       ],
-      notas: 'Cada orden deja una nota al terminar, y aquí el cero es la buena.\n\n`find` deja un 1 cuando no encuentra el texto.\n\nTenéis que mirarlo justo después: la siguiente orden lo cambia.',
+      notas: 'Cada orden deja una nota al terminar, y aquí **el cero es la buena**.\n\n`find` deja un 1 cuando no encuentra el texto.\n\nTenéis que mirarlo **justo después**: la siguiente orden lo cambia.',
     },
     {
       titulo: 'Decidir en una sola línea',
@@ -53,7 +53,7 @@ export const t11: Transparencias = {
         tarjetas(['&&', 'Si ha ido bien', 'Hace la siguiente.'], ['||', 'Si ha fallado', 'Hace la siguiente.']),
         consola(r`$>find "Hola" leeme.txt > nul && echo Esta || echo No esta`, 'Esta', r`$>find "Adios" leeme.txt > nul && echo Esta || echo No esta`, 'No esta'),
       ],
-      notas: 'Leedlo así: «busca Hola; si va bien, escribe Está; si falla, escribe No está».\n\nNo confundáis `|` (tubería, misión 8) con `||` (si falla).',
+      notas: 'Leedlo así: «busca Hola; **si va bien**, escribe Está; **si falla, escribe** No está».\n\n**No confundáis** `|` (tubería, misión 8) con `||` (si falla).',
     },
   ],
   ordenes: {

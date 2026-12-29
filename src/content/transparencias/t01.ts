@@ -4,7 +4,7 @@ export const t01: Transparencias = {
   mision: 1,
   objetivo: 'Hoy aprendéis a hablar con Windows escribiendo.',
   notasPortada:
-    'Pregunta para empezar: ¿quién ha visto en una película a alguien escribiendo en una pantalla negra? Eso es lo que vais a hacer hoy.\n\nObjetivo: perder el miedo a la consola. Con las órdenes de hoy no podéis romper nada.',
+    'Pregunta para empezar: ¿quién ha visto en una película a alguien escribiendo en una **pantalla negra**? Eso es lo que vais a hacer hoy.\n\nObjetivo: **perder el miedo** a la consola. Con las órdenes de hoy **no podéis romper nada**.',
   diapos: [
     {
       titulo: 'Vosotros escribís, Windows responde',
@@ -18,7 +18,7 @@ export const t01: Transparencias = {
         nota('Para abrirla en un PC: teclas **Win + R**, escribid `cmd` y pulsad **Enter**.'),
       ],
       notas:
-        'Esto es la **consola** o CMD: no hay ratón ni iconos, solo texto.\n\nSi puedes, abre una de verdad con Win + R.\n\nEsto mismo lo tenéis en vuestro PC.\n\nAviso: en Windows 11 el Terminal puede abrir PowerShell. Si os pasa, escribid `cmd` y pulsad Enter.',
+        'Esto es la **consola** o CMD: no hay ratón ni iconos, **solo texto**.\n\nSi puedes, abre una de verdad con **Win + R**.\n\nEsto mismo lo tenéis en vuestro PC.\n\nAviso: en Windows 11 el Terminal puede abrir **PowerShell**. Si os pasa, escribid `cmd` y pulsad Enter.',
     },
     {
       titulo: 'El prompt os dice dónde estáis',
@@ -32,7 +32,7 @@ export const t01: Transparencias = {
         nota('Si el prompt no sale, la orden anterior **todavía está trabajando**.'),
       ],
       notas:
-        'Antes de hacer clic, pregunta: ¿qué creéis que significa cada trozo?\n\nSe lee de izquierda a derecha, de lo más grande a lo más pequeño. La última carpeta es la **carpeta actual**: las órdenes trabajan ahí si no decís otra cosa.\n\nEn la misión 2 os moveréis y veréis cómo cambia el prompt.',
+        'Antes de hacer clic, pregunta: ¿**qué creéis que significa** cada trozo?\n\nSe lee de **izquierda a derecha**, de lo más grande a lo más pequeño. La última carpeta es la **carpeta actual**: las órdenes trabajan ahí si no decís otra cosa.\n\nEn la **misión 2** os moveréis y veréis cómo cambia el prompt.',
     },
     {
       titulo: 'Casi todas las órdenes se escriben igual',
@@ -50,7 +50,7 @@ export const t01: Transparencias = {
         ),
       ],
       notas:
-        'Dicho en una frase: copia, sin preguntar, este fichero, a esta carpeta.\n\n`copy` es solo el ejemplo: hoy no la vais a usar, llega en la misión 4.\n\nLos colores son los mismos en todas las misiones: verde el comando, ámbar la opción, azul la ruta.\n\nEl error más típico es olvidar un espacio.',
+        'Dicho en una frase: **copia, sin preguntar**, este fichero, a esta carpeta.\n\n`copy` es **solo el ejemplo**: hoy no la vais a usar, llega en la misión 4.\n\n**Los colores** son los mismos en todas las misiones: verde el comando, ámbar la opción, azul la ruta.\n\nEl error más típico es **olvidar un espacio**.',
     },
     {
       titulo: 'No hay que memorizar: se pide ayuda',
@@ -62,7 +62,7 @@ export const t01: Transparencias = {
         nota('`help cls` y `cls /?` enseñan exactamente **lo mismo**.'),
       ],
       notas:
-        'Idea clave: un técnico no se sabe todo de memoria, sabe **buscarlo**.\n\n`help` enseña una lista muy larga; aquí solo hay un trozo. `/?` detrás de una orden explica esa orden y sus opciones.\n\nPregunta: ¿cómo pediríais la ayuda de ver? (`ver /?` o `help ver`)\n\nEn los retos os hará falta leer una ayuda. (Insiste aquí.)',
+        'Idea clave: un técnico no se sabe todo de memoria, sabe **buscarlo**.\n\n`help` enseña una **lista muy larga**; aquí solo hay un trozo. `/?` detrás de una orden explica **esa orden y sus opciones**.\n\nPregunta: ¿**cómo pediríais la ayuda** de ver? (`ver /?` o `help ver`)\n\n**En los retos** os hará falta leer una ayuda. (Insiste aquí.)',
     },
     {
       titulo: 'Tres órdenes cortas',
@@ -75,7 +75,7 @@ export const t01: Transparencias = {
         pregunta('Si escribo cls, ¿pierdo mis ficheros?', '**No.** Vuestros ficheros y carpetas siguen en su sitio.'),
       ],
       notas:
-        'Haz la pregunta de abajo y pide manos alzadas antes del clic.\n\nEn `ver`, el número que va después de `10.0.` es la compilación: desde 22000 es Windows 11.\n\nLa primera vez que escribáis `exit` en el tutorial no saldréis de la misión, es solo para practicar. Después sí os saca al mapa, con el avance guardado.',
+        'Haz la pregunta de abajo y pide **manos alzadas** antes del clic.\n\nEn `ver`, el número que va después de `10.0.` es **la compilación**: desde 22000 es Windows 11.\n\nLa primera vez que escribáis `exit` en el tutorial no saldréis de la misión, es **solo para practicar**. Después sí os saca al mapa, con el avance guardado.',
     },
     {
       titulo: 'La fecha: con /t la miráis, sin /t la cambiáis',
@@ -88,7 +88,7 @@ export const t01: Transparencias = {
         nota('Con la hora es igual: `time /t` la muestra y `time` intenta cambiarla.'),
       ],
       notas:
-        'Es la trampa de la misión: el fallo que más fácil os va a salir hoy.\n\nPregunta: ¿qué pasará si quito `/t`?\n\nCambiar la fecha solo lo puede hacer un administrador.\n\nSirve para fijar la idea de **opción**: dos caracteres cambian por completo lo que hace la orden.',
+        'Es **la trampa de la misión**: el fallo que más fácil os va a salir hoy.\n\nPregunta: ¿**qué pasará si quito** `/t`?\n\nCambiar la fecha solo lo puede hacer un **administrador**.\n\nSirve para fijar la idea de **opción**: dos caracteres cambian por completo lo que hace la orden.',
     },
     {
       titulo: 'Cambiar la fecha: solo el administrador',
@@ -99,7 +99,7 @@ export const t01: Transparencias = {
         nota('En los PC del aula **no podréis**: hace falta permiso de administrador.'),
       ],
       notas:
-        'Es como en el instituto: todos entráis en clase, pero solo conserjería tiene las llaves del cuadro de luces.\n\nEn vuestro PC: abrid el menú Inicio, escribid `cmd` y elegid «Ejecutar como administrador». Windows os pide confirmación y el título de la ventana empieza por «Administrador:».\n\nPregunta: ¿por qué no puede cualquiera cambiar la hora? Porque la usan los registros, los certificados y las copias de seguridad.\n\nEn el juego cambiáis el reloj **simulado**, no el del ordenador.',
+        'Es como en el instituto: todos entráis en clase, pero solo **conserjería** tiene las llaves del cuadro de luces.\n\nEn vuestro PC: abrid el menú Inicio, escribid `cmd` y elegid «**Ejecutar como administrador**». Windows os pide confirmación y el título de la ventana empieza por «Administrador:».\n\nPregunta: ¿**por qué no puede cualquiera** cambiar la hora? Porque la usan los registros, los certificados y las copias de seguridad.\n\nEn el juego cambiáis el reloj **simulado**, no el del ordenador.',
     },
     {
       titulo: 'El prompt se puede cambiar',
@@ -112,7 +112,7 @@ export const t01: Transparencias = {
         nota('Al cerrar la consola, el prompt **vuelve a ser el de siempre**.'),
       ],
       notas:
-        'Pregunta antes del primer clic: ¿cómo quedará el prompt?\n\n`Neo` se escribe tal cual; `$G` se convierte en el signo mayor que. Con `Neo>` ya no veis en qué carpeta estáis: por eso conviene volver a `$P$G`.\n\nHay más códigos en `prompt /?`. No digas cuáles: un reto va de buscarlos.',
+        'Pregunta antes del primer clic: ¿**cómo quedará el prompt**?\n\n`Neo` se escribe tal cual; `$G` se convierte en **el signo mayor que**. Con `Neo>` ya no veis en qué carpeta estáis: por eso **conviene volver** a `$P$G`.\n\nHay más códigos en `prompt /?`. **No digas cuáles**: un reto va de buscarlos.',
     },
   ],
   ordenes: {

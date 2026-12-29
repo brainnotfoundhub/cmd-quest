@@ -83,14 +83,6 @@ export function TransparenciasPanel({ config }: { config: ConfigGlobal }) {
           <h3>Después</h3>
           <p>{proxima ? tituloDe(proxima, p) : 'Es la última transparencia.'}</p>
         </section>
-        <section>
-          <h3>Cómo se usa</h3>
-          <p>
-            Pulsa «Proyectar en otra ventana» y lleva esa ventana al proyector, con la pantalla <strong>extendida</strong>, no duplicada. Los alumnos solo ven la
-            transparencia. Avanza desde aquí, con las flechas o con un mando.
-          </p>
-          <p>Lo que se ve atenuado aún no ha salido en el proyector.</p>
-        </section>
       </aside>
     </div>
   );
