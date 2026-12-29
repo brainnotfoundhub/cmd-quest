@@ -15,7 +15,7 @@ import { ambienteDeReto } from '../game/ambiente';
 import { guardarContadores, leerContadores, logro, logrosDeOrden } from '../game/logros';
 import { progresoDe } from '../game/progreso';
 import { RASTREO_MAX, rastreoTrasOrden } from '../game/rastreo';
-import { type EventoOrden, type Objetivo, validar } from '../game/validadores';
+import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Objetivos } from './Mision';
@@ -83,6 +83,8 @@ function Extra({ m }: { m: MissionDef }) {
   const eventos = useRef<EventoOrden[]>([]);
   /** Solo cuentan las órdenes con error: estos retos piden muchas órdenes seguidas sin cerrar un objetivo. */
   const fallos = useRef(0);
+  /** Objetivos cumplidos a la vez, como mucho: cumplir uno nuevo baja el rastreo, porque son retos largos. */
+  const cumplidos = useRef(0);
   const crono = useRef<Cronometro | null>(null);
   const shellRef = useRef(shell);
   const superadoRef = useRef(false);
@@ -129,9 +131,13 @@ function Extra({ m }: { m: MissionDef }) {
     if (eventos.current !== lista) return;
     const fallo = o.resultado.codigos.length > 0 && !r.ok;
     if (fallo) fallos.current++;
-    const { nivel, localizado } = rastreoTrasOrden(rastreoRef.current, fallo ? 1 : 0, r.ok);
+    const ahora = avance(r);
+    const avanza = ahora > cumplidos.current;
+    if (avanza) cumplidos.current = ahora;
+    const { nivel, localizado } = rastreoTrasOrden(rastreoRef.current, fallo ? 1 : 0, avanza);
     setRastreo(nivel);
     if (localizado) {
+      cumplidos.current = 0;
       eventos.current = [];
       setShell(escenarioTrasLocalizar(m, reto, s));
       setFrases([LINEA_LOCALIZADO]);
@@ -223,8 +229,8 @@ function Extra({ m }: { m: MissionDef }) {
               </div>
             ) : (
               <p className="tutor__nota">
-                Aquí no hay ayudas: solo los mensajes de CMD. Todo lo que necesitas lo has aprendido ya. Fallos: {vista.fallos} (no te quitan la
-                estrella).
+                Aquí no hay ayudas: solo los mensajes de CMD. Todo lo que necesitas lo has aprendido ya. Cada objetivo
+                cumplido baja el rastreo. Fallos: {vista.fallos} (no te quitan la estrella).
               </p>
             )}
           </div>

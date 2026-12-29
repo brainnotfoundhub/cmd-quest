@@ -4,7 +4,7 @@
 
 /** Con este nivel, los agentes te localizan. */
 export const RASTREO_MAX = 6;
-/** Lo que baja el rastreo al superar un reto. */
+/** Lo que baja el rastreo al superar un reto o, en los extras, al cumplir un objetivo nuevo. */
 export const RASTREO_BAJA_RETO = 2;
 
 export interface CambioRastreo {
@@ -12,7 +12,7 @@ export interface CambioRastreo {
   localizado: boolean;
 }
 
-/** Rastreo tras una orden. `fallosNuevos`: fallos que ha sumado (ver `SeguimientoReto`). */
+/** Rastreo tras una orden. `fallosNuevos`: fallos que ha sumado (ver `SeguimientoReto`). `superado`: también un objetivo nuevo de un extra. */
 export function rastreoTrasOrden(nivel: number, fallosNuevos: number, superado: boolean): CambioRastreo {
   if (superado) return { nivel: Math.max(0, nivel - RASTREO_BAJA_RETO), localizado: false };
   const nuevo = nivel + fallosNuevos;

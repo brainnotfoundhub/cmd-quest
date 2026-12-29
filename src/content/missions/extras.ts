@@ -2,33 +2,137 @@
 // lo aprendido hasta esa misión, sin tutorial ni pistas. Dan una estrella extra (no dan XP).
 // El enunciado dice qué se pide y qué se comprueba, nunca cómo hacerlo ni con qué orden (salvo que se valide).
 
-import { type ExtraDef, r } from './types';
+import { type ExtraDef, type SeedNode, r } from './types';
+
+/** Bytes de relleno: en estos ficheros importa el tamaño que enseña `dir`, no lo que dicen. */
+const bytes = (n: number) => 'x'.repeat(n);
+
+const llave = (mtime: string) => ({ 'llave.txt': { contenido: 'Llave', mtime } });
+
+/** Expresión para un prompt exacto. Los signos que CMD admite tal cual valen escritos a mano o con su código. */
+function disfraz(formato: string): string {
+  const signos: Record<string, string> = { ' ': r`(\s|\$[Ss])`, $Q: r`(\$[Qq]|=)`, $C: r`(\$[Cc]|\()`, $F: r`(\$[Ff]|\))` };
+  const codigo = (p: string) => r`\$` + (/[A-Z]/.test(p[1]) ? `[${p[1]}${p[1].toLowerCase()}]` : p[1].replace('$', r`\$`));
+  const partes = formato.match(/\$.|[^$]/g) ?? [];
+  return r`^[Pp][Rr][Oo][Mm][Pp][Tt]\s+` + partes.map((p) => signos[p] ?? (p[0] === '$' ? codigo(p) : p.replace(/[[\]]/, r`\$&`))).join('') + '$';
+}
+
+const ayudaDe = (orden: string) => r`^(help\s+${orden}|${orden}\s*/\?)$`;
 
 const DESCARGA = {
-  'cam1_2024.jpg': 'JPG',
-  'cam2_2024.jpg': 'JPG',
-  'cam12_2024.jpg': 'JPG',
-  'cam1_2025.jpg': 'JPG',
-  'cam7_2025.jpg': 'JPG',
-  'cam10_2025.jpg': 'JPG',
-  'cam25_2025.jpg': 'JPG',
+  ...Object.fromEntries(
+    ['1_2024', '2_2024', '12_2024', '3_2023', '14_2023', '1_2025', '7_2025', '10_2025', '25_2025', '101_2025', '330_2025'].map((n) => [`cam${n}.jpg`, 'JPG']),
+  ),
+  'acta_2023.doc': 'Acta de 2023',
   'acta_2024.doc': 'Acta de 2024',
   'acta_2025.doc': 'Acta de 2025',
+  'log_ene01.txt': 'Enero, día 1',
+  'log_ene15.txt': 'Enero, día 15',
+  'log_ene_resumen.txt': 'Resumen de enero',
+  'log_feb02.txt': 'Febrero, día 2',
+  'web_inicio.htm': '<h1>Inicio</h1>',
+  'web_mapa.htm': '<h1>Mapa</h1>',
+  'portada.htm': '<h1>Portada</h1>',
+  't1.tmp': '',
+  't2.tmp': '',
+  't15.tmp': 'No borrar',
+  't_final.tmp': 'No borrar',
   Antiguo: {},
   Puerta: {},
+  Patio: {},
 };
 
-/** Por id de misión. El id del reto es siempre `<misión>-extra`. */
+const FICHAS = [
+  ['Logos', 'Switch', 'activo'],
+  ['Icaro', 'Apoc', 'activo'],
+  ['Logos', 'Dozer', 'baja'],
+  ['Osiris', 'Link', 'activo'],
+  ['Icaro', 'Niobe', 'activo'],
+  ['Osiris', 'Cypher', 'baja'],
+  ['Logos', 'Seraph', 'activo'],
+];
+
+/** Carpetas de m03 que hay que repetir en otro disco, sin sus ficheros. */
+const MODELO = {
+  Puente: { Timon: { 'rumbo.txt': 'Zion' }, Radar: { Antena: {} } },
+  Bodega: { 'Carga pesada': { 'cajas.txt': 'Doce cajas' }, Frio: {}, 'lista.txt': 'Lista' },
+  'Sala de maquinas': { Motor: { Izquierdo: {}, Derecho: { 'averia.txt': 'Revisar' } } },
+};
+
+/** m07: copia de Trinity (versiones antiguas y tres novedades) y cómo queda C:\Proyecto con esas novedades. */
+const RED = { 'conexion.bat': '@echo off\necho Conectando con Zion', 'equipos.txt': 'Logos, Icaro, Osiris' };
+const EQUIPO = {
+  'leeme.txt': 'Proyecto Zion v1. Copia de Trinity.',
+  src: { 'main.bat': '@echo off\necho Version vieja', util: { 'ayuda.txt': 'Ayuda antigua' }, red: RED },
+  docs: { 'manual.txt': 'Manual viejo', 'plano.txt': 'Plano de la nave' },
+  img: { iconos: { 'logo.ico': 'ICO' } },
+};
+const AMPLIADO = { ...EQUIPO, vacia: {} };
+
+const AGENDA = [
+  'Switch - Madrid - 600999000',
+  'Link - Sevilla - 600333444',
+  'Seraph - madrid - 600555666',
+  'Dozer - Valencia - 600777888',
+  'Apoc - MADRID - 600121212',
+  'Tanque - Bilbao - 600343434',
+  'Niobe - Madrid - 600111222',
+  'Cypher - Sevilla - 600565656',
+];
+
+/** m09: borra lo que ya había escrito, no encuentra a todos, no ordena y tiene órdenes mal escritas. */
+const INFORME_ROTO = [
+  'echo off',
+  'rme Informe de la nave',
+  'echo INFORME DE LA NAVE > informe.txt',
+  'date /t > informe.txt',
+  'type tripulacion.txt | find "activo" > informe.txt',
+  'echo Informe guardado > informe.txt',
+  'pausa',
+].join('\n');
+
+const MADRID = ['CONTACTOS DE MADRID', 'Apoc - MADRID - 600121212', 'Niobe - Madrid - 600111222', 'Seraph - madrid - 600555666', 'Switch - Madrid - 600999000', 'FIN'];
+const INTRUSOS = [
+  '02:41 Smith ACCESO DENEGADO',
+  '05:12 smith Acceso denegado',
+  '11:30 Smith Acceso denegado',
+  '19:08 SMITH ACCESO DENEGADO',
+];
+const REGISTRO = [
+  '08:15 Trinity Acceso permitido',
+  INTRUSOS[2],
+  '09:02 Morfeo Acceso denegado',
+  INTRUSOS[0],
+  '10:44 Smith Acceso permitido',
+  '12:00 Niobe Acceso permitido',
+  INTRUSOS[3],
+  '03:33 Brown ACCESO DENEGADO',
+  '07:21 Tanque Acceso permitido',
+  INTRUSOS[1],
+  '16:50 smith Acceso permitido',
+  '21:17 Jones Acceso denegado',
+];
+/** Expresión para esas líneas, una detrás de otra (valen espacios al final de cada una). */
+const enLineas = (ls: readonly string[]) => ls.map((l) => l + r`[ \t]*\r?\n`).join('');
+
+/** Por id de misión. El id del reto es siempre `<misión>-extra`. Están pensados para unos 15 minutos o más. */
 export const EXTRAS: Record<string, ExtraDef> = {
   m01: {
     id: 'm01-extra',
     titulo: 'Identidad encubierta',
     enunciado:
-      'Todo en este orden:\n1. Cambia el prompt para que se vea **exactamente** así, con la carpeta en la que estés:\n\n```\nNeo [C:\\Users\\Alumno]>\n```\n2. Con ese disfraz puesto, muestra la **versión** de Windows, la **fecha** y la **hora**, sin cambiarlas.\n3. No dejes huellas: vuelve al **prompt original** y, por último, **limpia** la pantalla.',
+      'Todo en este orden:\n\n1. Muestra la ayuda **de cada una** de estas tres órdenes, que tendrás que identificar: la que dibuja la **estructura de carpetas** de una unidad, la que **ordena** la salida y la que **suspende** un archivo por lotes.\n\n2. Ponte estos cinco disfraces, uno detrás de otro. El prompt debe quedar **exactamente** así:\n\n```\nNeo [C:\\Users\\Alumno]>\n```\n```\n<Smith> (C)>\n```\n```\nZion | 29/12/2026 | 10:15:30,25>\n```\n```\nSaldo = 100$>\n```\n```\nTrinity & Neo\nC:\\Users\\Alumno>\n```\nLa carpeta, la letra de la unidad, la fecha y la hora tienen que **cambiar solas**.\n\n3. Con el último disfraz puesto, muestra la **versión** de Windows, la **fecha** y la **hora**, sin cambiarlas.\n\n4. No dejes huellas: vuelve al **prompt original** y, por último, **limpia** la pantalla.',
     validador: {
       t: 'seq',
       items: [
-        { nombre: 'Prompt de Neo', t: 'prompt', igual: 'Neo [$P]$G' },
+        { nombre: 'Ayuda: estructura de carpetas', t: 'ran', patron: ayudaDe('tree'), flags: 'i' },
+        { nombre: 'Ayuda: ordenar la salida', t: 'ran', patron: ayudaDe('sort'), flags: 'i' },
+        { nombre: 'Ayuda: suspender un lote', t: 'ran', patron: ayudaDe('pause'), flags: 'i' },
+        { nombre: 'Disfraz de Neo', t: 'ran', patron: disfraz('Neo [$P]$G') },
+        { nombre: 'Disfraz de Smith', t: 'ran', patron: disfraz('$LSmith$G $C$N$F$G') },
+        { nombre: 'Disfraz de Zion', t: 'ran', patron: disfraz('Zion $B $D $B $T$G') },
+        { nombre: 'Disfraz del saldo', t: 'ran', patron: disfraz('Saldo $Q 100$$$G') },
+        { nombre: 'Disfraz de dos líneas', t: 'ran', patron: disfraz('Trinity $A Neo$_$P$G') },
         { nombre: 'Versión de Windows', t: 'ran', patron: r`^ver$`, flags: 'i' },
         { nombre: 'Fecha', t: 'ran', patron: r`^date\s*/t$`, flags: 'i' },
         { nombre: 'Hora', t: 'ran', patron: r`^time\s*/t$`, flags: 'i' },
@@ -36,34 +140,98 @@ export const EXTRAS: Record<string, ExtraDef> = {
         { nombre: 'Pantalla limpia', t: 'ran', patron: r`^cls$`, flags: 'i' },
       ],
     },
-    solucion: { comandos: ['prompt Neo [$P]$G', 'ver', 'date /t', 'time /t', 'prompt', 'cls'] },
+    solucion: {
+      comandos: [
+        'help',
+        'help tree',
+        'help sort',
+        'help pause',
+        'prompt /?',
+        'prompt Neo [$P]$G',
+        'prompt $LSmith$G ($N)$G',
+        'prompt Zion $B $D $B $T$G',
+        'prompt Saldo = 100$$$G',
+        'prompt Trinity $A Neo$_$P$G',
+        'ver',
+        'date /t',
+        'time /t',
+        'prompt',
+        'cls',
+      ],
+    },
   },
 
   m02: {
     id: 'm02-extra',
     titulo: 'Salto sin red',
     enunciado:
-      'Estás en `C:\\Matrix\\Nivel1\\Nivel2\\Tesoro`. En este orden:\n1. Con **una sola orden** y una **ruta relativa**, llega a `C:\\Users\\Alumno\\Documents\\Apuntes de clase`.\n2. Con **una sola orden**, salta a `D:\\Datos\\Fotos`.\n3. Vuelve a los apuntes escribiendo **solo dos caracteres**.\n4. Sin moverte de ahí, lista el contenido de `E:\\Trabajos`.',
+      'Estás en `C:\\Matrix\\Nivel1\\Nivel2\\Tesoro`. En este orden:\n\n1. Con **una sola orden** y una **ruta relativa**, llega aquí:\n\n```\nC:\\Users\\Alumno\\Documents\\Apuntes de clase\n```\n\n2. Con **una sola orden**, salta a `D:\\Datos\\Fotos`.\n\n3. Vuelve a los apuntes escribiendo **solo dos caracteres**.\n\n4. Sin moverte de ahí, lista el contenido de `E:\\Trabajos`.\n\n5. Dentro de `D:\\Rastro` hay seis carpetas con un `clave.txt`. El bueno es el que **más ocupa**. Entra en su carpeta y, estando en ella, muestra la **hora** sin cambiarla.\n\n6. En esa carpeta, el nombre del otro fichero te dice a qué carpeta de `E:\\` tienes que ir. Allí hay tres cofres con una `llave.txt`. La buena es la **más antigua**. Entra en su cofre y, estando en él, muestra la **fecha** sin cambiarla.\n\n7. Desde el cofre, con **una sola orden** y una **ruta relativa**, llega a `E:\\Musica\\Nave vieja`.\n\n8. Vuelve a los apuntes escribiendo **solo dos caracteres** y, con **una sola orden** y una **ruta relativa**, sube a `C:\\Users`.',
     cwd: r`C:\Matrix\Nivel1\Nivel2\Tesoro`,
+    setup: {
+      D: {
+        Rastro: {
+          Rojo: {
+            Norte: { 'clave.txt': bytes(1240), 'sigue_en_Pozos.txt': 'Pista' },
+            Sur: { 'clave.txt': bytes(986), 'sigue_en_Cofres.txt': 'Pista' },
+          },
+          Verde: {
+            Norte: { 'clave.txt': bytes(1024), 'sigue_en_Torres.txt': 'Pista' },
+            Sur: { 'clave.txt': bytes(1402), 'sigue_en_Torres.txt': 'Pista' },
+          },
+          Azul: {
+            Norte: { 'clave.txt': bytes(1420), 'sigue_en_Pozos.txt': 'Pista' },
+            Sur: { 'clave.txt': bytes(142), 'sigue_en_Cofres.txt': 'Pista' },
+          },
+        },
+      },
+      E: {
+        Cofres: { 'Cofre 1': llave('2017-02-11T09:00:00'), 'Cofre 2': llave('2018-05-20T09:00:00'), 'Cofre 3': llave('2016-10-01T09:00:00') },
+        Pozos: { 'Cofre 1': llave('2021-03-02T09:00:00'), 'Cofre 2': llave('2019-11-28T09:00:00'), 'Cofre 3': llave('2019-12-05T09:00:00') },
+        Torres: { 'Cofre 1': llave('2015-01-30T09:00:00'), 'Cofre 2': llave('2022-08-14T09:00:00'), 'Cofre 3': llave('2020-06-09T09:00:00') },
+        Musica: { 'Nave vieja': { 'himno.mp3': 'MP3' }, 'Nave nueva': {} },
+      },
+    },
     validador: {
       t: 'seq',
       items: [
         { nombre: 'Llegar a los apuntes', t: 'ran', patron: r`^(cd|chdir)\s*"?(\.\.\\){4}users\\alumno\\documents\\"?apuntes de clase\\?"?$`, flags: 'i' },
         { nombre: 'Saltar a D:\\Datos\\Fotos', t: 'ran', patron: r`^(cd|chdir)\s+/d\s+"?d:\\datos\\fotos\\?"?$`, flags: 'i' },
-        { nombre: 'Volver con dos caracteres', t: 'ran', patron: r`^c:$`, flags: 'i' },
+        { nombre: 'Volver con dos caracteres', t: 'ran', patron: r`^c:$`, flags: 'i', en: r`C:\Users\Alumno\Documents\Apuntes de clase` },
         {
           nombre: 'Listar E:\\Trabajos sin moverte',
           t: 'all',
           items: [
-            { t: 'cwd', ruta: r`C:\Users\Alumno\Documents\Apuntes de clase` },
-            { t: 'ran', patron: r`^dir\s+"?e:\\trabajos\\?"?$`, flags: 'i' },
-            { t: 'out', contiene: 'practica1.txt', ambito: 'ultimo' },
+            { t: 'ran', patron: r`^dir\s+"?e:\\trabajos\\?"?$`, flags: 'i', en: r`C:\Users\Alumno\Documents\Apuntes de clase` },
+            { t: 'out', contiene: 'practica1.txt', ambito: 'cualquiera' },
           ],
         },
+        { nombre: 'Hora junto a la clave buena', t: 'ran', patron: r`^time\s*/t$`, flags: 'i', en: r`D:\Rastro\Azul\Norte` },
+        { nombre: 'Fecha junto a la llave buena', t: 'ran', patron: r`^date\s*/t$`, flags: 'i', en: r`E:\Pozos\Cofre 2` },
+        { nombre: 'Del cofre a Nave vieja', t: 'ran', patron: r`^(cd|chdir)\s*"?\.\.\\\.\.\\musica\\"?nave vieja\\?"?$`, flags: 'i', en: r`E:\Musica\Nave vieja` },
+        { nombre: 'Otra vez a los apuntes', t: 'ran', patron: r`^c:$`, flags: 'i', en: r`C:\Users\Alumno\Documents\Apuntes de clase` },
+        { nombre: 'Subir a C:\\Users', t: 'ran', patron: r`^(cd|chdir)\s*"?\.\.\\\.\.\\\.\.\\?"?$`, flags: 'i', en: r`C:\Users` },
       ],
     },
     solucion: {
-      comandos: [r`cd "..\..\..\..\Users\Alumno\Documents\Apuntes de clase"`, r`cd /d D:\Datos\Fotos`, 'C:', r`dir E:\Trabajos`],
+      comandos: [
+        r`cd "..\..\..\..\Users\Alumno\Documents\Apuntes de clase"`,
+        r`cd /d D:\Datos\Fotos`,
+        'C:',
+        r`dir E:\Trabajos`,
+        r`dir D:\Rastro`,
+        ...['Rojo', 'Verde', 'Azul'].flatMap((c) => ['Norte', 'Sur'].map((s) => `dir D:\\Rastro\\${c}\\${s}`)),
+        r`cd /d D:\Rastro\Azul\Norte`,
+        'time /t',
+        r`dir E:\Pozos`,
+        r`dir "E:\Pozos\Cofre 1"`,
+        r`dir "E:\Pozos\Cofre 2"`,
+        r`dir "E:\Pozos\Cofre 3"`,
+        r`cd /d "E:\Pozos\Cofre 2"`,
+        'date /t',
+        r`cd "..\..\Musica\Nave vieja"`,
+        'C:',
+        r`cd ..\..\..`,
+      ],
     },
   },
 
@@ -71,7 +239,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm03-extra',
     titulo: 'Plano maestro',
     enunciado:
-      'Estás en `C:\\Users\\Alumno` y no te vas a mover: **no puedes usar** `cd` (ni `chdir`) en todo el reto. Si lo usas, pulsa «Reiniciar escenario».\n\nDeja `C:\\Taller` **exactamente** con este árbol (9 carpetas).\n\n```\nC:\\Taller\n└───Sector 7\n    ├───Muelle\n    │   ├───Norte\n    │   └───Sur\n    ├───Nave\n    │   ├───Cabina\n    │   └───Sala de motores\n    └───Refugio\n        └───Agua\n```',
+      'Estás en `C:\\Users\\Alumno` y no te vas a mover: **no puedes usar** `cd` (ni `chdir`) en todo el reto. Si lo usas, pulsa «Reiniciar escenario».\n\n1. Deja `C:\\Taller` **exactamente** con este árbol (9 carpetas).\n\n```\nC:\\Taller\n└───Sector 7\n    ├───Muelle\n    │   ├───Norte\n    │   └───Sur\n    ├───Nave\n    │   ├───Cabina\n    │   └───Sala de motores\n    └───Refugio\n        └───Agua\n```\n\n2. En `D:\\Almacen`, borra **todas** las carpetas que no guarden ningún fichero, ni directamente ni en sus subcarpetas. Las que sí guardan alguno se quedan, y los ficheros no se tocan.\n\n3. Crea `E:\\Copia` con **las mismas carpetas** que hay dentro de `C:\\Modelo`, con los mismos nombres y en el mismo sitio, pero **sin ficheros**. `C:\\Modelo` no debe cambiar.',
     cwd: r`C:\Users\Alumno`,
     setup: {
       C: {
@@ -79,13 +247,23 @@ export const EXTRAS: Record<string, ExtraDef> = {
           'Sector 5': { Ruinas: { 'restos.txt': 'Restos' } },
           'Sector 7': { Muelle: { Norte: {}, Oeste: { 'grua.txt': 'Fuera de servicio' } }, Nave: {}, Almacen: {} },
         },
+        Modelo: MODELO,
       },
+      D: {
+        Almacen: {
+          Nave1: { Caja: {}, Estante: { Alto: {}, Bajo: { 'tornillos.txt': 'Tornillos' } } },
+          Nave2: { Rincon: { Fondo: {} } },
+          Nave3: { 'inventario.txt': 'Inventario', Zona: { A: {}, B: {} } },
+          Nave4: { Pasillo: { Puerta: { 'llave.txt': 'Llave' }, Ventana: {} } },
+        },
+      },
+      E: {},
     },
     validador: {
       t: 'all',
       items: [
         {
-          nombre: 'Árbol de carpetas',
+          nombre: 'Árbol de C:\\Taller',
           t: 'fs',
           asserts: [
             {
@@ -94,6 +272,35 @@ export const EXTRAS: Record<string, ExtraDef> = {
                 'Sector 7': { Muelle: { Norte: {}, Sur: {} }, Nave: { Cabina: {}, 'Sala de motores': {} }, Refugio: { Agua: {} } },
               },
             },
+          ],
+        },
+        {
+          nombre: 'D:\\Almacen sin carpetas vacías',
+          t: 'fs',
+          asserts: [
+            {
+              arbolIgual: r`D:\Almacen`,
+              esperado: {
+                Nave1: { Estante: { Bajo: { 'tornillos.txt': '' } } },
+                Nave3: { 'inventario.txt': '' },
+                Nave4: { Pasillo: { Puerta: { 'llave.txt': '' } } },
+              },
+            },
+          ],
+        },
+        {
+          nombre: 'Carpetas de C:\\Modelo en E:\\Copia',
+          t: 'fs',
+          asserts: [
+            {
+              arbolIgual: r`E:\Copia`,
+              esperado: {
+                Puente: { Timon: {}, Radar: { Antena: {} } },
+                Bodega: { 'Carga pesada': {}, Frio: {} },
+                'Sala de maquinas': { Motor: { Izquierdo: {}, Derecho: {} } },
+              },
+            },
+            { arbolIgual: r`C:\Modelo`, esperado: MODELO },
           ],
         },
         { nombre: 'Sin usar cd', t: 'nunca', patron: r`^(cd|chdir)\b`, flags: 'i' },
@@ -109,6 +316,20 @@ export const EXTRAS: Record<string, ExtraDef> = {
         r`md "C:\Taller\Sector 7\Nave\Cabina"`,
         r`md "C:\Taller\Sector 7\Nave\Sala de motores"`,
         r`md "C:\Taller\Sector 7\Refugio\Agua"`,
+        r`tree D:\Almacen /f`,
+        r`rd D:\Almacen\Nave1\Caja`,
+        r`rd D:\Almacen\Nave1\Estante\Alto`,
+        r`rd /s /q D:\Almacen\Nave2`,
+        r`rd /s /q D:\Almacen\Nave3\Zona`,
+        r`rd D:\Almacen\Nave4\Pasillo\Ventana`,
+        r`tree C:\Modelo /f`,
+        r`md E:\Copia\Puente\Timon`,
+        r`md E:\Copia\Puente\Radar\Antena`,
+        r`md "E:\Copia\Bodega\Carga pesada"`,
+        r`md E:\Copia\Bodega\Frio`,
+        r`md "E:\Copia\Sala de maquinas\Motor\Izquierdo"`,
+        r`md "E:\Copia\Sala de maquinas\Motor\Derecho"`,
+        r`tree E:\Copia /f`,
       ],
     },
   },
@@ -117,9 +338,20 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm04-extra',
     titulo: 'El cambiazo',
     enunciado:
-      'Alguien ha **intercambiado los nombres** de `norte.txt` y `sur.txt`.\n1. Haz que cada fichero tenga el nombre que le corresponde por su contenido.\n2. Guarda en `Backup` una copia de los dos, ya corregidos, con los nombres `norte_ok.txt` y `sur_ok.txt`.\n3. No dejes en `C:\\Trabajo` ningún fichero de más ni pierdas ninguno de los que había.',
+      'Alguien ha revuelto los ficheros de `C:\\Trabajo`. Los nombres mienten: manda lo que hay escrito dentro.\n\n1. `norte.txt`, `sur.txt` y `este.txt` tienen **los nombres cambiados** entre sí. Haz que cada uno tenga el que le corresponde por su contenido.\n\n2. Guarda en `Backup` una copia de los tres, ya corregidos: `norte_ok.txt`, `sur_ok.txt` y `este_ok.txt`.\n\n3. En `Registro` hay siete fichas de tripulantes. Crea dentro una carpeta **por cada nave** y mueve a ella las fichas de sus tripulantes en **activo**, cada una con el **nombre del tripulante** (por ejemplo, `Registro\\Nabuco\\Tanque.txt`). Borra las fichas de quienes estén de **baja**.\n\n4. Morfeo ha dejado instrucciones en `Archivo\\orden.txt`. Cúmplelas.\n\n5. No dejes en `C:\\Trabajo` ningún fichero ni carpeta de más, ni pierdas nada de lo que había.',
     setup: {
-      C: { Trabajo: { 'norte.txt': 'Informe del sector SUR: dos centinelas.', 'sur.txt': 'Informe del sector NORTE: todo tranquilo.' } },
+      C: {
+        Trabajo: {
+          'norte.txt': 'Informe del sector SUR: dos centinelas.',
+          'sur.txt': 'Informe del sector ESTE: la puerta está abierta.',
+          'este.txt': 'Informe del sector NORTE: todo tranquilo.',
+          Archivo: {
+            'orden.txt':
+              'Orden de Morfeo:\n- Borra basura.txt.\n- viejo.txt debe llamarse historia.txt y estar en Archivo.\n- Deja en Archivo una copia de plano.txt con el nombre plano_2026.txt.\n- No borres esta orden.\n',
+          },
+          Registro: Object.fromEntries(FICHAS.map(([nave, nombre, estado], i) => [`ficha${i + 1}.txt`, `Nave: ${nave}\nTripulante: ${nombre}\nEstado: ${estado}\n`])),
+        },
+      },
     },
     validador: {
       t: 'all',
@@ -127,17 +359,36 @@ export const EXTRAS: Record<string, ExtraDef> = {
         {
           nombre: 'Nombres corregidos',
           t: 'fs',
-          asserts: [
-            { contenido: r`C:\Trabajo\norte.txt`, contiene: 'sector NORTE' },
-            { contenido: r`C:\Trabajo\sur.txt`, contiene: 'sector SUR' },
-          ],
+          asserts: ['norte', 'sur', 'este'].map((n) => ({ contenido: r`C:\Trabajo` + `\\${n}.txt`, contiene: `sector ${n.toUpperCase()}` })),
         },
         {
           nombre: 'Copias en Backup',
           t: 'fs',
+          asserts: ['norte', 'sur', 'este'].map((n) => ({ contenido: r`C:\Trabajo\Backup` + `\\${n}_ok.txt`, contiene: `sector ${n.toUpperCase()}` })),
+        },
+        {
+          nombre: 'Fichas en la carpeta de su nave',
+          t: 'fs',
           asserts: [
-            { contenido: r`C:\Trabajo\Backup\norte_ok.txt`, contiene: 'sector NORTE' },
-            { contenido: r`C:\Trabajo\Backup\sur_ok.txt`, contiene: 'sector SUR' },
+            {
+              arbolIgual: r`C:\Trabajo\Registro`,
+              esperado: { Logos: { 'Switch.txt': '', 'Seraph.txt': '' }, Icaro: { 'Apoc.txt': '', 'Niobe.txt': '' }, Osiris: { 'Link.txt': '' } },
+            },
+            ...FICHAS.filter(([, , estado]) => estado === 'activo').map(([nave, nombre]) => ({
+              contenido: r`C:\Trabajo\Registro` + `\\${nave}\\${nombre}.txt`,
+              contiene: `Tripulante: ${nombre}`,
+            })),
+          ],
+        },
+        {
+          nombre: 'Orden de Morfeo cumplida',
+          t: 'fs',
+          asserts: [
+            { noExiste: r`C:\Trabajo\basura.txt` },
+            { noExiste: r`C:\Trabajo\viejo.txt` },
+            { contenido: r`C:\Trabajo\Archivo\historia.txt`, contiene: 'Documento del año pasado' },
+            { contenido: r`C:\Trabajo\Archivo\plano_2026.txt`, contiene: 'Plano de la nave' },
+            { existe: r`C:\Trabajo\Archivo\orden.txt` },
           ],
         },
         {
@@ -150,14 +401,14 @@ export const EXTRAS: Record<string, ExtraDef> = {
                 'nota.txt': '',
                 'secreto.txt': '',
                 'plano.txt': '',
-                'viejo.txt': '',
                 'informe.txt': '',
-                'basura.txt': '',
                 'borrador.txt': '',
                 'norte.txt': '',
                 'sur.txt': '',
-                Backup: { 'norte_ok.txt': '', 'sur_ok.txt': '' },
-                Archivo: {},
+                'este.txt': '',
+                Backup: { 'norte_ok.txt': '', 'sur_ok.txt': '', 'este_ok.txt': '' },
+                Archivo: { 'orden.txt': '', 'historia.txt': '', 'plano_2026.txt': '' },
+                Registro: { Logos: { 'Switch.txt': '', 'Seraph.txt': '' }, Icaro: { 'Apoc.txt': '', 'Niobe.txt': '' }, Osiris: { 'Link.txt': '' } },
               },
             },
           ],
@@ -168,11 +419,23 @@ export const EXTRAS: Record<string, ExtraDef> = {
       comandos: [
         'type norte.txt',
         'type sur.txt',
+        'type este.txt',
         'ren norte.txt temporal.txt',
-        'ren sur.txt norte.txt',
+        'ren este.txt norte.txt',
+        'ren sur.txt este.txt',
         'ren temporal.txt sur.txt',
         r`copy norte.txt Backup\norte_ok.txt`,
         r`copy sur.txt Backup\sur_ok.txt`,
+        r`copy este.txt Backup\este_ok.txt`,
+        ...FICHAS.map((_, i) => r`type Registro\ficha` + `${i + 1}.txt`),
+        ...['Logos', 'Icaro', 'Osiris'].map((n) => `md Registro\\${n}`),
+        ...FICHAS.map(([nave, nombre, estado], i) =>
+          estado === 'baja' ? `del Registro\\ficha${i + 1}.txt` : `move Registro\\ficha${i + 1}.txt Registro\\${nave}\\${nombre}.txt`,
+        ),
+        r`type Archivo\orden.txt`,
+        'del basura.txt',
+        r`move viejo.txt Archivo\historia.txt`,
+        r`copy plano.txt Archivo\plano_2026.txt`,
       ],
     },
   },
@@ -181,52 +444,126 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm05-extra',
     titulo: 'Filtro de precisión',
     enunciado:
-      'En `C:\\Descarga` hay fotos de cámaras (`cam` + número + `_` + año) y actas. Ordénalas **solo con comodines**: no puedes escribir el nombre completo de ningún fichero (si lo haces, pulsa «Reiniciar escenario»).\n1. Mueve a `Antiguo` **todo** lo de 2024, sea foto o acta.\n2. Mueve a `Puerta` las fotos de 2025 de las cámaras con número de **una sola cifra**.\n3. Borra las demás fotos. `acta_2025.doc` se queda donde está.',
+      'En `C:\\Descarga` hay fotos de cámaras (`cam` + número + `_` + año), actas, registros, páginas y temporales. Ordénalo todo **solo con comodines**: no puedes escribir el nombre de **ningún fichero**, ni siquiera sin su extensión (si lo haces, pulsa «Reiniciar escenario»).\n\n1. Crea dentro de `Antiguo` las carpetas `2023` y `2024` y mueve a cada una **todo** lo de su año, sea foto o acta.\n\n2. De las fotos de 2025, mueve a `Puerta` las de cámaras con número de **una cifra** y a `Patio` las de **dos cifras**. Borra las de **tres cifras**.\n\n3. Crea la carpeta `Enero` y **copia** en ella los registros `log_ene` que acaban en **dos cifras**. Los originales se quedan.\n\n4. Cambia la extensión de las páginas que empiezan por `web_`: de `.htm` a `.html`.\n\n5. Borra los `.tmp` cuyo nombre es una `t` y **una sola cifra**.\n\n6. Todo lo demás se queda como está.',
     cwd: r`C:\Descarga`,
     setup: { C: { Descarga: DESCARGA } },
     validador: {
       t: 'all',
       items: [
         {
-          nombre: 'Lo de 2024 en Antiguo',
+          nombre: 'Años 2023 y 2024 en Antiguo',
           t: 'fs',
           asserts: [
             {
               arbolIgual: r`C:\Descarga\Antiguo`,
-              esperado: { 'cam1_2024.jpg': '', 'cam2_2024.jpg': '', 'cam12_2024.jpg': '', 'acta_2024.doc': '' },
+              esperado: {
+                '2023': { 'cam3_2023.jpg': '', 'cam14_2023.jpg': '', 'acta_2023.doc': '' },
+                '2024': { 'cam1_2024.jpg': '', 'cam2_2024.jpg': '', 'cam12_2024.jpg': '', 'acta_2024.doc': '' },
+              },
             },
           ],
         },
-        { nombre: 'Fotos de 2025 en Puerta', t: 'fs', asserts: [{ arbolIgual: r`C:\Descarga\Puerta`, esperado: { 'cam1_2025.jpg': '', 'cam7_2025.jpg': '' } }] },
         {
-          nombre: 'Demás fotos borradas',
+          nombre: 'Fotos de 2025 repartidas',
+          t: 'fs',
+          asserts: [
+            { arbolIgual: r`C:\Descarga\Puerta`, esperado: { 'cam1_2025.jpg': '', 'cam7_2025.jpg': '' } },
+            { arbolIgual: r`C:\Descarga\Patio`, esperado: { 'cam10_2025.jpg': '', 'cam25_2025.jpg': '' } },
+            { noExiste: r`C:\Descarga\cam101_2025.jpg` },
+            { noExiste: r`C:\Descarga\cam330_2025.jpg` },
+          ],
+        },
+        {
+          nombre: 'Registros copiados en Enero',
+          t: 'fs',
+          asserts: [
+            { arbolIgual: r`C:\Descarga\Enero`, esperado: { 'log_ene01.txt': '', 'log_ene15.txt': '' } },
+            { existe: r`C:\Descarga\log_ene01.txt` },
+            { existe: r`C:\Descarga\log_ene15.txt` },
+          ],
+        },
+        {
+          nombre: 'Páginas web_ con extensión .html',
+          t: 'fs',
+          asserts: [{ existe: r`C:\Descarga\web_inicio.html` }, { existe: r`C:\Descarga\web_mapa.html` }, { existe: r`C:\Descarga\portada.htm` }],
+        },
+        {
+          nombre: 'Temporales de una cifra borrados',
+          t: 'fs',
+          asserts: [
+            { noExiste: r`C:\Descarga\t1.tmp` },
+            { noExiste: r`C:\Descarga\t2.tmp` },
+            { existe: r`C:\Descarga\t15.tmp` },
+            { existe: r`C:\Descarga\t_final.tmp` },
+          ],
+        },
+        {
+          nombre: 'Todo lo demás, como estaba',
           t: 'fs',
           asserts: [
             { existe: r`C:\Descarga\acta_2025.doc` },
-            { noExiste: r`C:\Descarga\cam10_2025.jpg` },
-            { noExiste: r`C:\Descarga\cam25_2025.jpg` },
+            { existe: r`C:\Descarga\log_ene_resumen.txt` },
+            { existe: r`C:\Descarga\log_feb02.txt` },
+            { existe: r`C:\Descarga\portada.htm` },
+            { existe: r`C:\Descarga\t15.tmp` },
+            { existe: r`C:\Descarga\t_final.tmp` },
           ],
         },
-        { nombre: 'Sin escribir nombres completos', t: 'nunca', patron: r`(cam\d+|acta)_\d{4}\.(jpg|doc)`, flags: 'i' },
+        {
+          nombre: 'Sin escribir nombres de ficheros',
+          t: 'nunca',
+          patron: r`(cam\d+|acta)_\d{4}|log_ene(\d\d|_resumen)|log_feb\d\d|web_(inicio|mapa)|portada|\bt(\d+|_final)\b`,
+          flags: 'i',
+        },
       ],
     },
-    solucion: { comandos: ['move *_2024.* Antiguo', 'move cam?_2025.jpg Puerta', 'del *.jpg'] },
+    solucion: {
+      comandos: [
+        'dir',
+        r`md Antiguo\2023`,
+        r`md Antiguo\2024`,
+        r`move *_2023.* Antiguo\2023`,
+        r`move *_2024.* Antiguo\2024`,
+        'move cam?_2025.jpg Puerta',
+        'move cam??_2025.jpg Patio',
+        'del cam???_2025.jpg',
+        'md Enero',
+        'dir log_ene??.txt',
+        'copy log_ene??.txt Enero',
+        'ren web_*.htm *.html',
+        'dir t?.tmp',
+        'del t?.tmp',
+        'dir',
+      ],
+    },
   },
 
   m06: {
     id: 'm06-extra',
     titulo: 'Segunda infección',
     enunciado:
-      'El virus ha vuelto a `E:\\` y se ha extendido a `Fotos`, donde además ha **escondido** las fotos de Trinity.\n1. Elimina **todos** los ficheros del virus: los `.exe` y los `.inf`, en `E:\\` y en `Fotos`.\n2. Deja **visibles** las dos fotos.\n3. Protege el diario: `secreto.txt` debe quedar **oculto y de solo lectura**.\n4. `plano.txt` debe seguir siendo de solo lectura e `informe.txt`, seguir igual.',
+      'El virus ha vuelto al pendrive, y esta vez se disfraza. Hay un `autorun.inf` escondido en `E:\\`, en `Fotos`, en `Musica` y en `Trabajos`. En cada uno, la línea `open=` dice **qué fichero de su carpeta es el virus**, se llame como se llame.\n\n1. Elimina los **cuatro** ficheros del virus.\n\n2. Guarda una prueba: el `autorun.inf` de `Trabajos` debe quedar en `C:\\Pruebas` (créala) con el nombre `prueba.txt`, **oculto y de solo lectura**. Los otros tres, elimínalos. En el pendrive no puede quedar ninguno.\n\n3. El virus ha **escondido** las tres fotos de Trinity. Déjalas **visibles**.\n\n4. Protege el diario: `secreto.txt` debe quedar **oculto y de solo lectura**.\n\n5. Todo lo demás es de Trinity y debe seguir ahí. `plano.txt` e `instalador.exe` tienen que seguir siendo de solo lectura, e `informe.txt`, seguir igual.',
     cwd: r`C:\Users\Alumno`,
     setup: {
       E: {
-        'copia.exe': { contenido: 'MZ...', attrs: 'hs', exe: 'Te he infectado.' },
         Fotos: {
           'vacaciones.jpg': { contenido: 'JPG', attrs: 'hs' },
           'nave.jpg': { contenido: 'JPG', attrs: 'h' },
-          'foto.exe': { contenido: 'MZ...', attrs: 'rhs', exe: 'Te he infectado.' },
-          'autorun.inf': { contenido: '[autorun]\nopen=foto.exe', attrs: 'rh' },
+          'zion.jpg': { contenido: 'JPG', attrs: 'rhs' },
+          'playa.jpg': { contenido: 'MZ...', attrs: 'rh' },
+          'autorun.inf': { contenido: '[autorun]\nopen=playa.jpg\n', attrs: 'rh' },
+        },
+        Musica: {
+          'intro.mp3': 'MP3',
+          'himno.mp3': { contenido: 'MZ...', attrs: 'rhs' },
+          'final.mp3': 'MP3',
+          'autorun.inf': { contenido: '[autorun]\nopen=himno.mp3\n', attrs: 'hs' },
+        },
+        Trabajos: {
+          'practica.txt': 'Práctica de Trinity',
+          'instalador.exe': { contenido: 'MZ', attrs: 'r', exe: 'Instalador del aula.' },
+          'apuntes.txt': { contenido: 'MZ...', attrs: 'r' },
+          'autorun.inf': { contenido: '[autorun]\nopen=apuntes.txt\n', attrs: 'rhs' },
         },
       },
     },
@@ -234,31 +571,49 @@ export const EXTRAS: Record<string, ExtraDef> = {
       t: 'all',
       items: [
         {
-          nombre: 'Virus eliminado',
+          nombre: 'Los cuatro virus, eliminados',
           t: 'fs',
           asserts: [
             { noExiste: r`E:\virus.exe` },
-            { noExiste: r`E:\copia.exe` },
+            { noExiste: r`E:\Fotos\playa.jpg` },
+            { noExiste: r`E:\Musica\himno.mp3` },
+            { noExiste: r`E:\Trabajos\apuntes.txt` },
+          ],
+        },
+        {
+          nombre: 'Pendrive sin autorun.inf',
+          t: 'fs',
+          asserts: [
             { noExiste: r`E:\autorun.inf` },
-            { noExiste: r`E:\Fotos\foto.exe` },
             { noExiste: r`E:\Fotos\autorun.inf` },
+            { noExiste: r`E:\Musica\autorun.inf` },
+            { noExiste: r`E:\Trabajos\autorun.inf` },
+          ],
+        },
+        {
+          nombre: 'Prueba guardada y protegida',
+          t: 'fs',
+          asserts: [
+            { contenido: r`C:\Pruebas\prueba.txt`, contiene: 'open=apuntes.txt' },
+            { attrs: r`C:\Pruebas\prueba.txt`, h: true, r: true },
           ],
         },
         {
           nombre: 'Fotos visibles',
           t: 'fs',
-          asserts: [
-            { attrs: r`E:\Fotos\vacaciones.jpg`, h: false, s: false },
-            { attrs: r`E:\Fotos\nave.jpg`, h: false, s: false },
-          ],
+          asserts: ['vacaciones', 'nave', 'zion'].map((f) => ({ attrs: r`E:\Fotos` + `\\${f}.jpg`, h: false, s: false })),
         },
         { nombre: 'Diario protegido', t: 'fs', asserts: [{ attrs: r`E:\secreto.txt`, h: true, r: true }] },
         {
-          nombre: 'plano.txt e informe.txt, igual',
+          nombre: 'Lo demás de Trinity, en su sitio',
           t: 'fs',
           asserts: [
             { attrs: r`E:\plano.txt`, r: true, h: false },
             { attrs: r`E:\informe.txt`, r: false, h: false },
+            { attrs: r`E:\Trabajos\instalador.exe`, r: true, h: false },
+            { existe: r`E:\Trabajos\practica.txt` },
+            { existe: r`E:\Musica\intro.mp3` },
+            { existe: r`E:\Musica\final.mp3` },
           ],
         },
       ],
@@ -267,15 +622,34 @@ export const EXTRAS: Record<string, ExtraDef> = {
       comandos: [
         'E:',
         'attrib',
-        'attrib -r -h -s *.exe',
-        'attrib -r -h -s *.inf',
-        'del *.exe',
-        'del *.inf',
+        'type autorun.inf',
+        'attrib -r -h -s virus.exe',
+        'attrib -h autorun.inf',
+        'del virus.exe',
+        'del autorun.inf',
         'attrib +h +r secreto.txt',
         'cd Fotos',
+        'attrib',
+        'type autorun.inf',
         'attrib -r -h -s *.*',
-        'del *.exe',
-        'del *.inf',
+        'del playa.jpg',
+        'del autorun.inf',
+        r`cd ..\Musica`,
+        'attrib',
+        'type autorun.inf',
+        'attrib -r -h -s himno.mp3',
+        'attrib -h -s autorun.inf',
+        'del himno.mp3',
+        'del autorun.inf',
+        r`cd ..\Trabajos`,
+        'attrib',
+        'type autorun.inf',
+        'attrib -r apuntes.txt',
+        'del apuntes.txt',
+        'attrib -r -h -s autorun.inf',
+        r`md C:\Pruebas`,
+        r`move autorun.inf C:\Pruebas\prueba.txt`,
+        r`attrib +h +r C:\Pruebas\prueba.txt`,
       ],
     },
   },
@@ -284,29 +658,37 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm07-extra',
     titulo: 'Dos copias, dos criterios',
     enunciado:
-      'Trabaja desde `C:\\Users\\Alumno`, **sin usar** `cd` (si lo usas, pulsa «Reiniciar escenario»). En el pendrive hay una copia vieja en `E:\\Completa`.\n1. `E:\\Completa` debe quedar **idéntica** a `C:\\Proyecto`: mismos ficheros, mismas carpetas y **nada de más**.\n2. En `E:\\Textos`, copia **solo los `.txt`** de `C:\\Proyecto`, cada uno en su subcarpeta y **sin carpetas vacías**.\n3. Marca `E:\\Completa\\leeme.txt` como **solo lectura**.',
+      'Trabaja desde `C:\\Users\\Alumno`, **sin usar** `cd` (si lo usas, pulsa «Reiniciar escenario»).\n\n1. `E:\\Equipo` es la copia de Trinity: sus versiones son **antiguas**, pero tiene ficheros que **no están** en `C:\\Proyecto`. Averigua cuáles son y añádelos a `C:\\Proyecto`, cada uno en su sitio, **sin cambiar** ninguno de los que ya había. `E:\\Equipo` se queda como está.\n\n2. En `E:\\Completa` hay una copia vieja. Guarda su `leeme.txt` como `E:\\Historico\\leeme_v1.txt`.\n\n3. Después, `E:\\Completa` debe quedar **idéntica** a `C:\\Proyecto` ya ampliado: mismos ficheros, mismas carpetas, también las vacías, y **nada de más**.\n\n4. En `E:\\Textos`, copia **solo** los `.txt` de `C:\\Proyecto`, cada uno en su subcarpeta y **sin carpetas vacías**.\n\n5. En `E:\\Programas`, lo mismo, pero **solo** los `.bat`.\n\n6. Marca `E:\\Completa\\leeme.txt` como **solo lectura**.',
     cwd: r`C:\Users\Alumno`,
     setup: {
-      E: { Completa: { 'leeme.txt': 'Proyecto Zion v1. Versión antigua.', 'obsoleto.txt': 'Esto ya no sirve', viejo: { 'plan.txt': 'Plan antiguo' } } },
+      E: {
+        Completa: { 'leeme.txt': 'Proyecto Zion v1. Versión antigua.', 'obsoleto.txt': 'Esto ya no sirve', viejo: { 'plan.txt': 'Plan antiguo' } },
+        Equipo: EQUIPO,
+      },
     },
     validador: {
       t: 'all',
       items: [
         {
+          nombre: 'C:\\Proyecto ampliado',
+          t: 'fs',
+          asserts: [
+            { arbolIgual: r`C:\Proyecto`, esperado: AMPLIADO },
+            { contenido: r`C:\Proyecto\leeme.txt`, contiene: 'Versión nueva' },
+            { contenido: r`C:\Proyecto\docs\manual.txt`, contiene: 'Manual de usuario' },
+            { contenido: r`C:\Proyecto\src\main.bat`, contiene: 'Arrancando Zion' },
+            { contenido: r`C:\Proyecto\src\util\ayuda.txt`, contiene: 'Ayuda del proyecto' },
+            { arbolIgual: r`E:\Equipo`, esperado: EQUIPO },
+          ],
+        },
+        { nombre: 'leeme.txt antiguo en Historico', t: 'fs', asserts: [{ contenido: r`E:\Historico\leeme_v1.txt`, contiene: 'Versión antigua' }] },
+        {
           nombre: 'E:\\Completa idéntica',
           t: 'fs',
           asserts: [
-            {
-              arbolIgual: r`E:\Completa`,
-              esperado: {
-                'leeme.txt': '',
-                src: { 'main.bat': '', util: { 'ayuda.txt': '' } },
-                docs: { 'manual.txt': '' },
-                vacia: {},
-                img: { iconos: {} },
-              },
-            },
+            { arbolIgual: r`E:\Completa`, esperado: AMPLIADO },
             { contenido: r`E:\Completa\leeme.txt`, contiene: 'Versión nueva' },
+            { contenido: r`E:\Completa\docs\manual.txt`, contiene: 'Manual de usuario' },
           ],
         },
         {
@@ -315,20 +697,31 @@ export const EXTRAS: Record<string, ExtraDef> = {
           asserts: [
             {
               arbolIgual: r`E:\Textos`,
-              esperado: { 'leeme.txt': '', src: { util: { 'ayuda.txt': '' } }, docs: { 'manual.txt': '' } },
+              esperado: { 'leeme.txt': '', src: { util: { 'ayuda.txt': '' }, red: { 'equipos.txt': '' } }, docs: { 'manual.txt': '', 'plano.txt': '' } },
             },
           ],
         },
+        { nombre: 'Solo los .bat en E:\\Programas', t: 'fs', asserts: [{ arbolIgual: r`E:\Programas`, esperado: { src: { 'main.bat': '', red: { 'conexion.bat': '' } } } }] },
         { nombre: 'leeme.txt de solo lectura', t: 'fs', asserts: [{ attrs: r`E:\Completa\leeme.txt`, r: true }] },
         { nombre: 'Sin usar cd', t: 'nunca', patron: r`^(cd|chdir)\b`, flags: 'i' },
       ],
     },
     solucion: {
       comandos: [
+        r`tree C:\Proyecto /f`,
+        r`tree E:\Equipo /f`,
+        r`xcopy E:\Equipo\src\red C:\Proyecto\src\red /i`,
+        r`copy E:\Equipo\docs\plano.txt C:\Proyecto\docs`,
+        r`copy E:\Equipo\img\iconos\logo.ico C:\Proyecto\img\iconos`,
+        r`tree C:\Proyecto /f`,
+        r`md E:\Historico`,
+        r`copy E:\Completa\leeme.txt E:\Historico\leeme_v1.txt`,
         r`rd /s /q E:\Completa`,
         r`xcopy C:\Proyecto E:\Completa /e /i`,
         r`xcopy C:\Proyecto\*.txt E:\Textos /s /i`,
+        r`xcopy C:\Proyecto\*.bat E:\Programas /s /i`,
         r`attrib +r E:\Completa\leeme.txt`,
+        r`tree E:\ /f`,
       ],
     },
   },
@@ -337,45 +730,66 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm08-extra',
     titulo: 'La agenda de Madrid',
     enunciado:
-      'Crea `madrid.txt` a partir de `agenda.txt`, sin escribir los contactos a mano:\n1. La primera línea debe ser `CONTACTOS DE MADRID`.\n2. Debajo, **solo** los contactos de Madrid (esté escrito como esté), en **orden alfabético**.\n3. La última línea debe ser `FIN`.\n\nNo puede quedar en `C:\\Datos` ningún otro fichero nuevo.',
+      'Prepara la entrega para Morfeo sin escribir a mano ningún dato de los ficheros. En ningún fichero puede haber líneas vacías.\n\n1. `madrid.txt`: la primera línea es `CONTACTOS DE MADRID`; debajo, **solo** los contactos de Madrid de `agenda.txt` (esté escrito como esté), en **orden alfabético**; la última línea es `FIN`.\n\n2. `intrusos.txt`: las líneas de `registro.log` en las que a **Smith** se le ha **denegado** el acceso (estén escritas como estén), ordenadas **por hora**.\n\n3. `memoria.txt`: **todas** las líneas de la información del sistema que hablan de la memoria.\n\n4. `informe.txt`, en este orden: la línea `INFORME DE ZION`, la **fecha** de hoy, el contenido de `madrid.txt`, el de `intrusos.txt` y, al final, la **versión** de Windows que muestra `ver`.\n\n5. Crea la carpeta `Entrega` y deja en ella los cuatro ficheros. En `C:\\Datos` no puede quedar ningún otro fichero nuevo, y los que había deben seguir igual.',
     validador: {
       t: 'all',
       items: [
+        { nombre: 'Contenido de madrid.txt', t: 'fs', asserts: [{ contenido: r`C:\Datos\Entrega\madrid.txt`, lineas: MADRID }] },
+        { nombre: 'Contenido de intrusos.txt', t: 'fs', asserts: [{ contenido: r`C:\Datos\Entrega\intrusos.txt`, lineas: INTRUSOS }] },
         {
-          nombre: 'Contenido de madrid.txt',
+          nombre: 'Contenido de memoria.txt',
+          t: 'fs',
+          asserts: [{ contenido: r`C:\Datos\Entrega\memoria.txt`, regex: r`^([^\n]*memoria[^\n]*\n){5}$` }],
+        },
+        {
+          nombre: 'Contenido de informe.txt',
           t: 'fs',
           asserts: [
             {
-              contenido: r`C:\Datos\madrid.txt`,
-              lineas: ['CONTACTOS DE MADRID', 'Niobe - Madrid - 600111222', 'Seraph - madrid - 600555666', 'Switch - Madrid - 600999000', 'FIN'],
+              contenido: r`C:\Datos\Entrega\informe.txt`,
+              regex: '^' + enLineas(['INFORME DE ZION', r`\d\d/\d\d/\d{4}`, ...MADRID, ...INTRUSOS]) + r`Microsoft Windows \[[^\]]*\]\s*$`,
             },
           ],
         },
         {
-          nombre: 'Ningún otro fichero nuevo',
+          nombre: 'Solo la entrega como novedad',
           t: 'fs',
           asserts: [
-            { arbolIgual: r`C:\Datos`, esperado: { 'nombres.txt': '', 'agenda.txt': '', 'largo.txt': '', 'madrid.txt': '' } },
+            {
+              arbolIgual: r`C:\Datos`,
+              esperado: {
+                'nombres.txt': '',
+                'agenda.txt': '',
+                'largo.txt': '',
+                'registro.log': '',
+                Entrega: { 'madrid.txt': '', 'intrusos.txt': '', 'memoria.txt': '', 'informe.txt': '' },
+              },
+            },
+            { contenido: r`C:\Datos\agenda.txt`, lineas: AGENDA },
+            { contenido: r`C:\Datos\registro.log`, lineas: REGISTRO },
           ],
         },
-        { nombre: 'Contactos no escritos a mano', t: 'nunca', patron: r`^echo\b.*\b600\d`, flags: 'i' },
+        { nombre: 'Datos no escritos a mano', t: 'nunca', patron: r`^echo\b.*(\b600\d|smith|memoria|microsoft|\d\d/\d\d/\d{4})`, flags: 'i' },
       ],
     },
-    setup: {
-      C: {
-        Datos: {
-          'agenda.txt': [
-            'Switch - Madrid - 600999000',
-            'Link - Sevilla - 600333444',
-            'Seraph - madrid - 600555666',
-            'Dozer - Valencia - 600777888',
-            'Niobe - Madrid - 600111222',
-          ].join('\n'),
-        },
-      },
-    },
+    setup: { C: { Datos: { 'agenda.txt': AGENDA.join('\n') + '\n', 'registro.log': REGISTRO.join('\n') + '\n' } } },
     solucion: {
-      comandos: ['echo CONTACTOS DE MADRID > madrid.txt', 'type agenda.txt | find /i "madrid" | sort >> madrid.txt', 'echo FIN >> madrid.txt'],
+      comandos: [
+        'type agenda.txt',
+        'type registro.log',
+        'md Entrega',
+        r`echo CONTACTOS DE MADRID > Entrega\madrid.txt`,
+        r`type agenda.txt | find /i "madrid" | sort >> Entrega\madrid.txt`,
+        r`echo FIN >> Entrega\madrid.txt`,
+        r`type registro.log | find /i "smith" | find /i "denegado" | sort > Entrega\intrusos.txt`,
+        r`systeminfo | find /i "memoria" > Entrega\memoria.txt`,
+        r`echo INFORME DE ZION > Entrega\informe.txt`,
+        r`date /t >> Entrega\informe.txt`,
+        r`type Entrega\madrid.txt >> Entrega\informe.txt`,
+        r`type Entrega\intrusos.txt >> Entrega\informe.txt`,
+        r`ver | find "Windows" >> Entrega\informe.txt`,
+        r`type Entrega\informe.txt`,
+      ],
     },
   },
 
@@ -383,38 +797,93 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm09-extra',
     titulo: 'Cierre del turno',
     enunciado:
-      'Crea `cierre.bat` en `C:\\Scripts`. La carpeta `Cierre` ya existe. Al ejecutarlo:\n1. Mueve a `Cierre` **todos** los `.log` que haya en ese momento.\n2. Crea `Cierre\\resumen.txt`: en la primera línea, `CIERRE DEL TURNO`; después, la **fecha** y el **listado** de la carpeta `Cierre`.\n3. En pantalla se ve **solo** `Turno cerrado`.\n\nSe probará con ficheros `.log` distintos y ejecutándolo más de una vez.',
-    setup: { C: { Scripts: { Cierre: {}, 'red.log': 'Red estable', 'nave.log': 'Motores en marcha' } } },
+      'Deja listos **tres scripts** en `C:\\Scripts`. Se probarán con otros datos y ejecutándolos más de una vez.\n\n1. `cierre.bat` (créalo). La carpeta `Cierre` ya existe.\n- Mueve a `Cierre` **todos** los `.log` que haya en ese momento.\n- Crea `Cierre\\resumen.txt`: en la primera línea, `CIERRE DEL TURNO`; después, la **fecha** y el **listado** de la carpeta `Cierre`.\n- En pantalla se ve **solo** `Turno cerrado`.\n\n2. `abre.bat` (créalo). La carpeta `Turno` ya existe y puede tener cosas del turno anterior.\n- Deja `Turno` **solo** con dos carpetas, `Entrada` y `Salida`, y una copia de `plantilla.txt` dentro de `Entrada` con el nombre `parte.txt`.\n- **Añade** la fecha al final de `parte.txt`. `plantilla.txt` no cambia.\n- En pantalla se ve **solo** `TURNO ABIERTO`, una línea en blanco y `Buena guardia`.\n\n3. `informe.bat` (ya existe, pero tiene **varios errores**). Repáralo.\n- Crea `informe.txt`: `INFORME DE LA NAVE`, la **fecha** y los tripulantes de `tripulacion.txt` en **activo** (esté escrito como esté), en **orden alfabético**.\n- En pantalla se ve **solo** `Informe guardado` y se queda esperando a que se pulse una tecla.',
+    setup: {
+      C: {
+        Scripts: {
+          Cierre: {},
+          'red.log': 'Red estable',
+          'nave.log': 'Motores en marcha',
+          Turno: { 'viejo.txt': 'Parte de ayer', Entrada: { 'aviso.txt': 'Aviso de ayer' } },
+          'plantilla.txt': 'PARTE DE GUARDIA\nSin novedad\n',
+          'tripulacion.txt': 'Switch - activo\nCypher - baja\nApoc - Activo\nNiobe - ACTIVO\n',
+          'informe.bat': INFORME_ROTO,
+        },
+      },
+    },
     validador: {
-      t: 'script',
-      ruta: r`C:\Scripts\cierre.bat`,
-      casos: [
+      t: 'all',
+      items: [
         {
-          fsAdicional: { C: { Scripts: { 'red.log': 'Red estable', 'nave.log': 'Motores en marcha' } } },
-          salidaEsperada: ['Turno cerrado'],
-          modo: 'igual',
-          efectosFs: [
-            { noExiste: r`C:\Scripts\red.log` },
-            { noExiste: r`C:\Scripts\nave.log` },
-            { existe: r`C:\Scripts\Cierre\red.log` },
-            { contenido: r`C:\Scripts\Cierre\resumen.txt`, regex: r`^CIERRE DEL TURNO\s*\n\s*04/12/2026[\s\S]*nave\.log[\s\S]*red\.log` },
+          nombre: 'cierre.bat',
+          t: 'script',
+          ruta: r`C:\Scripts\cierre.bat`,
+          casos: [
+            {
+              fsAdicional: { C: { Scripts: { 'red.log': 'Red estable', 'nave.log': 'Motores en marcha' } } },
+              salidaEsperada: ['Turno cerrado'],
+              modo: 'igual',
+              efectosFs: [
+                { noExiste: r`C:\Scripts\red.log` },
+                { noExiste: r`C:\Scripts\nave.log` },
+                { existe: r`C:\Scripts\Cierre\red.log` },
+                { contenido: r`C:\Scripts\Cierre\resumen.txt`, regex: r`^CIERRE DEL TURNO\s*\n\s*04/12/2026[\s\S]*nave\.log[\s\S]*red\.log` },
+              ],
+            },
+            {
+              fsAdicional: {
+                C: { Scripts: { 'motor.log': 'Motor 3 averiado', Cierre: { 'resumen.txt': 'RESUMEN DE AYER\n' } } },
+              },
+              salidaEsperada: ['Turno cerrado'],
+              modo: 'igual',
+              efectosFs: [
+                { noExiste: r`C:\Scripts\motor.log` },
+                { contenido: r`C:\Scripts\Cierre\resumen.txt`, regex: r`^CIERRE DEL TURNO\s*\n\s*04/12/2026[\s\S]*motor\.log` },
+              ],
+            },
           ],
         },
         {
-          fsAdicional: {
-            C: { Scripts: { 'motor.log': 'Motor 3 averiado', Cierre: { 'resumen.txt': 'RESUMEN DE AYER\n' } } },
-          },
-          salidaEsperada: ['Turno cerrado'],
-          modo: 'igual',
-          efectosFs: [
-            { noExiste: r`C:\Scripts\motor.log` },
-            { contenido: r`C:\Scripts\Cierre\resumen.txt`, regex: r`^CIERRE DEL TURNO\s*\n\s*04/12/2026[\s\S]*motor\.log` },
-          ],
+          nombre: 'abre.bat',
+          t: 'script',
+          ruta: r`C:\Scripts\abre.bat`,
+          casos: ([
+            { 'plantilla.txt': 'PARTE DE GUARDIA\nSin novedad\n', Turno: { 'viejo.txt': 'Parte de ayer', Entrada: { 'aviso.txt': 'Aviso' } } },
+            { 'plantilla.txt': 'PARTE DE NOCHE\nDos centinelas\n', Turno: { Salida: { 'parte.txt': 'Otro' }, Restos: { Mas: {} } } },
+          ] as { 'plantilla.txt': string; Turno: SeedNode }[]).map((scripts) => ({
+            fsAdicional: { C: { Scripts: scripts } },
+            salidaEsperada: ['TURNO ABIERTO', '', 'Buena guardia'],
+            modo: 'igual' as const,
+            efectosFs: [
+              { arbolIgual: r`C:\Scripts\Turno`, esperado: { Entrada: { 'parte.txt': '' }, Salida: {} } },
+              {
+                contenido: r`C:\Scripts\Turno\Entrada\parte.txt`,
+                lineas: [...scripts['plantilla.txt'].trimEnd().split('\n'), '04/12/2026'],
+              },
+              { contenido: r`C:\Scripts\plantilla.txt`, igual: scripts['plantilla.txt'] },
+            ],
+          })),
+        },
+        {
+          nombre: 'informe.bat reparado',
+          t: 'script',
+          ruta: r`C:\Scripts\informe.bat`,
+          casos: [
+            { datos: 'Switch - activo\nCypher - baja\nApoc - Activo\nNiobe - ACTIVO\n', activos: ['Apoc - Activo', 'Niobe - ACTIVO', 'Switch - activo'] },
+            { datos: 'Seraph - baja\nTanque - ACTIVO\nLink - activo\n', activos: ['Link - activo', 'Tanque - ACTIVO'] },
+          ].map(({ datos, activos }) => ({
+            stdin: [' '],
+            fsAdicional: { C: { Scripts: { 'tripulacion.txt': datos, 'informe.txt': 'INFORME DE AYER\n' } } },
+            salidaEsperada: ['Informe guardado', 'Presione una tecla para continuar . . .'],
+            modo: 'igual' as const,
+            efectosFs: [{ contenido: r`C:\Scripts\informe.txt`, lineas: ['INFORME DE LA NAVE', '04/12/2026', ...activos] }],
+          })),
         },
       ],
     },
     solucion: {
-      comandos: ['notepad cierre.bat', 'cierre'],
+      comandos: ['type informe.bat', 'notepad cierre.bat', 'cierre', 'notepad abre.bat', 'abre', 'notepad informe.bat', 'informe', 'type informe.txt'],
+      respuestas: [' '],
       ficheros: {
         [r`C:\Scripts\cierre.bat`]: [
           '@echo off',
@@ -423,6 +892,26 @@ export const EXTRAS: Record<string, ExtraDef> = {
           r`date /t >> Cierre\resumen.txt`,
           r`dir Cierre >> Cierre\resumen.txt`,
           'echo Turno cerrado',
+        ].join('\n'),
+        [r`C:\Scripts\abre.bat`]: [
+          '@echo off',
+          'rd /s /q Turno',
+          r`md Turno\Entrada`,
+          r`md Turno\Salida`,
+          r`copy plantilla.txt Turno\Entrada\parte.txt > nul`,
+          r`date /t >> Turno\Entrada\parte.txt`,
+          'echo TURNO ABIERTO',
+          'echo.',
+          'echo Buena guardia',
+        ].join('\n'),
+        [r`C:\Scripts\informe.bat`]: [
+          '@echo off',
+          'rem Informe de la nave',
+          'echo INFORME DE LA NAVE > informe.txt',
+          'date /t >> informe.txt',
+          'type tripulacion.txt | find /i "activo" | sort >> informe.txt',
+          'echo Informe guardado',
+          'pause',
         ].join('\n'),
       },
     },

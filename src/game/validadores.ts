@@ -92,7 +92,7 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
   switch (v.t) {
     case 'ran': {
       const re = new RegExp(v.patron, v.flags);
-      return buscar((e) => re.test(e.linea.trim()));
+      return buscar((e) => re.test(e.linea.trim()) && (v.en === undefined || mismaRuta(e.cwd, v.en)));
     }
     case 'cwd':
       if (v.ambito === 'ultimo') return ahora(ev.length > 0 && mismaRuta(ev[ev.length - 1].cwd, v.ruta));
