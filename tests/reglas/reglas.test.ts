@@ -10,6 +10,8 @@ import {
 import { type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { borrarDatosDe, resetearDatosDe } from '../../src/firebase/borrado';
+import { ServicioSalidas } from '../../src/firebase/salidas';
+import { type NuevaSalida, type Salida, TOPE_SALIDAS, VIGILANCIA_INICIAL } from '../../src/game/vigilancia';
 
 let env: RulesTestEnvironment;
 
@@ -381,5 +383,93 @@ describe('borrar cuentas', () => {
     });
     await assertFails(borrar('prof', 'ana'));
     expect(await quedan('ana')).toEqual(rutas('ana'));
+  });
+});
+
+describe('vigilancia', () => {
+  beforeEach(sembrar);
+  const servicio = (uid: string) => new ServicioSalidas(como(uid) as unknown as Firestore);
+  const salida: NuevaSalida = { zona: 'mision', detalle: 'Misión 4', tipo: 'oculta', antes: 3000, ms: null };
+  const leer = (uid: string, desde = 0) =>
+    new Promise<Salida[]>((ok, mal) => {
+      const quitar = servicio(uid).escuchar(desde, (s) => (ok(s), setTimeout(() => quitar())), mal);
+    });
+
+  it('el alumno apunta sus salidas y las cierra una sola vez; solo el profesor las lee', async () => {
+    const ana = servicio('ana');
+    const a = ana.apuntar('ana', salida);
+    await assertSucceeds(a.hecho);
+    await assertSucceeds(ana.apuntar('ana', { ...salida, zona: 'prueba', antes: 9000, ms: 9000 }).hecho);
+    await assertSucceeds(ana.cerrar(a.ref, 12_000));
+    await assertFails(ana.cerrar(a.ref, 1));
+    const l = await leer('prof');
+    expect(l.map((s) => [s.uid, s.zona, s.ms]).sort()).toEqual([
+      ['ana', 'mision', 12_000],
+      ['ana', 'prueba', 9000],
+    ]);
+    // La hora es la del servidor menos lo que ya llevaba fuera.
+    expect(Math.abs(l.find((s) => s.zona === 'mision')!.ini - (Date.now() - 3000))).toBeLessThan(5000);
+    await assertFails(leer('ana'));
+    await assertFails(deleteDoc(doc(como('ana'), 'salidas', a.ref.doc)));
+  });
+
+  it('nadie apunta salidas de otro, ni un profesor, ni una cuenta inactiva; un tester sí', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users/tes'), ficha('tester.uno', 'tester')));
+    await assertFails(servicio('ana').apuntar('prof', salida).hecho);
+    await assertFails(servicio('prof').apuntar('prof', salida).hecho);
+    await assertFails(servicio('luis').apuntar('luis', salida).hecho);
+    await assertSucceeds(servicio('tes').apuntar('tes', salida).hecho);
+  });
+
+  it('no se pueden borrar ni retocar las ya apuntadas, ni inventar la hora', async () => {
+    const { ref, hecho } = servicio('ana').apuntar('ana', salida);
+    await hecho;
+    const d = doc(como('ana'), 'salidas', ref.doc);
+    const base = { ultima: ref.id, actualizado: serverTimestamp() };
+    await assertFails(updateDoc(d, { ...base, s: {} }));
+    await assertFails(updateDoc(d, { ...base, [`s.${ref.id}.z`]: 'extra' }));
+    await assertFails(updateDoc(d, { ...base, [`s.${ref.id}.ms`]: -1 }));
+    const x = { z: 'mision', d: 'Misión 4', t: 'foco', antes: 0, ms: null };
+    await assertFails(updateDoc(d, { ...base, ultima: 'x', 's.x': { ...x, ini: Timestamp.fromMillis(0) } }));
+    await assertFails(updateDoc(d, { ...base, 's.x': { ...x, ini: serverTimestamp() } }));
+    await assertSucceeds(updateDoc(d, { ...base, ultima: 'x', 's.x': { ...x, ini: serverTimestamp() } }));
+  });
+
+  it('hay un tope de salidas al día, pero la última se puede cerrar', async () => {
+    const ana = servicio('ana');
+    const { ref, hecho } = ana.apuntar('ana', salida);
+    await hecho;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const muchas = Object.fromEntries(Array.from({ length: TOPE_SALIDAS - 1 }, (_, i) => [`s.x${i}`, { ms: 1 }]));
+      await updateDoc(doc(ctx.firestore(), 'salidas', ref.doc), muchas);
+    });
+    await assertFails(ana.apuntar('ana', salida).hecho);
+    await assertSucceeds(ana.cerrar(ref, 5000));
+  });
+
+  it('el panel borra solo las de hace más de 30 días', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const hace = (dias: number) => Timestamp.fromMillis(Date.now() - dias * 86_400_000);
+      await setDoc(doc(ctx.firestore(), 'salidas/ana_vieja'), { uid: 'ana', actualizado: hace(31), s: {} });
+      await setDoc(doc(ctx.firestore(), 'salidas/ana_nueva'), { uid: 'ana', actualizado: hace(29), s: {} });
+    });
+    await servicio('prof').borrarAntiguas();
+    expect((await getDocs(collection(como('prof'), 'salidas'))).docs.map((d) => d.id)).toEqual(['ana_nueva']);
+  });
+
+  it('al borrar una cuenta se van sus salidas y no las de otros', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      for (const id of ['ana_1', 'ana_2', 'luis_1']) await setDoc(doc(ctx.firestore(), 'salidas', id), { uid: id.split('_')[0] });
+    });
+    await borrarDatosDe(como('prof') as unknown as Firestore, 'ana');
+    expect((await getDocs(collection(como('prof'), 'salidas'))).docs.map((d) => d.id)).toEqual(['luis_1']);
+  });
+
+  it('solo el profesor cambia los ajustes, y tienen que ser válidos', async () => {
+    const cambiar = (uid: string, vigilancia: unknown) => updateDoc(doc(como(uid), 'config/global'), { vigilancia });
+    await assertSucceeds(cambiar('prof', { ...VIGILANCIA_INICIAL, activa: true, zonas: ['prueba'] }));
+    await assertFails(cambiar('ana', VIGILANCIA_INICIAL));
+    await assertFails(cambiar('prof', { ...VIGILANCIA_INICIAL, zonas: ['otra'] }));
+    await assertFails(cambiar('prof', { ...VIGILANCIA_INICIAL, segundos: 0 }));
   });
 });

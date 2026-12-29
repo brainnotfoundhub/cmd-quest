@@ -21,6 +21,7 @@ import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
 import './Mision.css';
 import './Prueba.css';
+import { ChipVigilancia, NotaVigilancia } from './Vigilancia';
 import { useTitulo } from './titulo';
 import { TextoDescifrado } from './TextoDescifrado';
 
@@ -195,6 +196,7 @@ function Prueba() {
         <span className="mision__progreso">
           {fase === 'tarea' ? `Tarea ${numeroTarea} de ${TAREAS_PRUEBA.length}` : fase === 'final' ? 'Terminada' : 'Introducción'}
         </span>
+        {fase === 'tarea' && <ChipVigilancia zona="prueba" detalle="La Prueba" />}
         <div className="mision__botones">
           {fase === 'tarea' && (
             <button type="button" className="boton boton--secundario" onClick={reiniciar} disabled={superada}>
@@ -276,6 +278,7 @@ function Prueba() {
               </div>
             </div>
           )}
+          {fase !== 'final' && <NotaVigilancia zona="prueba" />}
           {fase === 'final' && intento && <Final intento={intento} />}
         </aside>
       </div>

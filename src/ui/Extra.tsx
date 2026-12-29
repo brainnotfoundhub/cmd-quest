@@ -21,6 +21,7 @@ import { useDatos } from './contexto';
 import { Objetivos } from './Mision';
 import { LINEAS_RASTREO, LINEA_LOCALIZADO, type Linea } from './nave/historia';
 import { FraseTripulacion, IndicadorRastreo } from './Rastreo';
+import { ChipVigilancia, NotaVigilancia } from './Vigilancia';
 import { Terminal } from './terminal/Terminal';
 import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
@@ -170,6 +171,7 @@ function Extra({ m }: { m: MissionDef }) {
         </h1>
         <span className="mision__progreso">{reto.titulo}</span>
         <IndicadorRastreo nivel={nivelVisto} />
+        <ChipVigilancia zona="extra" detalle={`Reto extra ${m.numero}`} />
         <div className="mision__botones">
           <button type="button" className="boton boton--secundario" onClick={reiniciar}>
             Reiniciar escenario
@@ -234,6 +236,7 @@ function Extra({ m }: { m: MissionDef }) {
               </p>
             )}
           </div>
+          {!vista.superado && <NotaVigilancia zona="extra" />}
         </aside>
       </div>
       {chuleta && <Chuleta alCerrar={() => setChuleta(false)} />}

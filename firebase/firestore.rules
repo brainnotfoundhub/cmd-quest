@@ -49,14 +49,22 @@ service cloud.firestore {
     }
 
     function configValida(d) {
-      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo', 'rankingTop', 'extrasDesactivados'])
+      return d.keys().hasOnly(['desbloqueadoHasta', 'rankingActivo', 'rankingTop', 'extrasDesactivados', 'vigilancia'])
         && d.desbloqueadoHasta is int && d.desbloqueadoHasta >= 0 && d.desbloqueadoHasta <= 14
         && d.rankingActivo is bool
         // Puestos del ranking que ven los alumnos (0 = todos). Opcional: las bases ya creadas no lo tienen.
         && (!('rankingTop' in d) || (d.rankingTop is int && d.rankingTop >= 0 && d.rankingTop <= 100))
         // Misiones con el reto extra desactivado. Opcional, como rankingTop.
         && (!('extrasDesactivados' in d) || (d.extrasDesactivados is list && d.extrasDesactivados.size() <= 13
-            && d.extrasDesactivados.hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])));
+            && d.extrasDesactivados.hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])))
+        // Aviso de quién deja la ventana del juego. Opcional, como rankingTop.
+        && (!('vigilancia' in d) || vigilanciaValida(d.vigilancia));
+    }
+    function vigilanciaValida(v) {
+      return v is map && v.keys().hasOnly(['activa', 'zonas', 'segundos', 'avisar'])
+        && v.activa is bool && v.avisar is bool
+        && v.segundos is int && v.segundos >= 1 && v.segundos <= 60
+        && v.zonas is list && v.zonas.size() <= 4 && v.zonas.hasOnly(['mision', 'extra', 'alerta', 'prueba']);
     }
 
     match /config/global {
@@ -155,6 +163,47 @@ service cloud.firestore {
       allow create, update: if retosValido(request.resource.data)
         && (isTeacher() || (isOwner(uid) && request.resource.data.oculto == (me().rol != 'alumno')));
       allow delete: if isTeacher();
+    }
+
+    // Vigilancia: un documento por alumno y día. El alumno solo añade una salida nueva o apunta cuánto
+    // duró una suya sin cerrar (`ultima` dice cuál toca), y no puede leerlas. 100 al día como mucho.
+    function salidasValidas(d) {
+      return d.keys().hasOnly(['uid', 'dia', 'ultima', 'actualizado', 's'])
+        && d.dia is string && d.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.actualizado == request.time
+        && d.ultima is string && d.ultima.size() <= 20
+        && d.s is map && d.s.size() <= 100 && d.ultima in d.s;
+    }
+    function duracionValida(ms) {
+      return ms is int && ms >= 0 && ms <= 86400000;
+    }
+    function salidaNueva(e) {
+      return e.keys().hasOnly(['z', 'd', 't', 'antes', 'ini', 'ms'])
+        && e.z in ['mision', 'extra', 'alerta', 'prueba']
+        && e.d is string && e.d.size() <= 30
+        && e.t in ['oculta', 'foco']
+        && duracionValida(e.antes)
+        && e.ini == request.time
+        && (e.ms == null || duracionValida(e.ms));
+    }
+    function salidaCerrada(e, antes) {
+      return e.diff(antes).affectedKeys().hasOnly(['ms']) && antes.ms == null && duracionValida(e.ms);
+    }
+
+    match /salidas/{id} {
+      allow read, delete: if isTeacher();
+      allow create: if isOwner(request.resource.data.uid) && me().rol in ['alumno', 'tester']
+        && salidasValidas(request.resource.data)
+        && id == request.resource.data.uid + '_' + request.resource.data.dia
+        && request.resource.data.s.size() == 1
+        && salidaNueva(request.resource.data.s[request.resource.data.ultima]);
+      allow update: if isOwner(resource.data.uid) && me().rol in ['alumno', 'tester']
+        && salidasValidas(request.resource.data)
+        && request.resource.data.uid == resource.data.uid && request.resource.data.dia == resource.data.dia
+        && request.resource.data.s.diff(resource.data.s).affectedKeys().hasOnly([request.resource.data.ultima])
+        && (request.resource.data.ultima in resource.data.s
+            ? salidaCerrada(request.resource.data.s[request.resource.data.ultima], resource.data.s[request.resource.data.ultima])
+            : salidaNueva(request.resource.data.s[request.resource.data.ultima]));
     }
 
     // La Prueba (GDD 12). El alumno crea y avanza sus intentos, pero no puede leerlos (no ve su
