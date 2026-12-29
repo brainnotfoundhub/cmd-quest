@@ -42,7 +42,7 @@ export const t08: Transparencias = {
         tarjetas(['"madrid"', 'El texto, entre comillas'], ['/i', 'Da igual mayúscula o minúscula']),
         pregunta('Sin /i, ¿qué línea se pierde?', 'Depende de cómo lo escribáis: con `"Madrid"` se pierde la de Seraph.'),
       ],
-      notas: 'es el **Ctrl+F** de la consola: enseña solo las líneas que contienen el texto.\n\n**Las comillas** son obligatorias en `find`.',
+      notas: 'Es el **Ctrl+F** de la consola: enseña solo las líneas que contienen el texto.\n\n**Las comillas** son obligatorias en `find`.',
     },
     {
       titulo: 'La tubería: |',
