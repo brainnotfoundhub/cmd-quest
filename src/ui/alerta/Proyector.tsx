@@ -116,7 +116,7 @@ function EnPantalla({ alerta, servicio, sonido }: { alerta: Alerta; servicio: Se
               {
                 salvada: 'Las máquinas se retiran. Lo habéis conseguido entre todos.',
                 marcha: def.aviso,
-                perdida: 'Las máquinas han sido más rápidas. Nadie pierde nada y se puede volver a intentar.',
+                perdida: 'Las máquinas han sido más rápidas.',
               }[estado]
             }
           </p>
@@ -141,9 +141,9 @@ function EnPantalla({ alerta, servicio, sonido }: { alerta: Alerta; servicio: Se
             </>
           ) : (
             <>
-              <h2>Nadie pierde nada</h2>
+              <h2>XP de retos</h2>
               <p>
-                Quien cumplió la orden se queda sus <strong>{XP_ORDEN} XP</strong>. El profesor puede lanzarla otra vez.
+                Quien cumplió la orden se queda sus <strong>{XP_ORDEN} XP</strong>.
               </p>
             </>
           )}
