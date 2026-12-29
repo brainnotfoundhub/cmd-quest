@@ -26,7 +26,7 @@ export type FsAssert =
   | { arbolIgual: string; esperado: SeedNode };
 
 export type Validator =
-  | { t: 'ran'; patron: string; flags?: string }
+  | { t: 'ran'; patron: string; flags?: string; en?: string }   // [Ampliación] `en`: carpeta en la que se está tras la orden
   | { t: 'cwd'; ruta: string; ambito?: 'ultimo' }   // [Ampliación] 'ultimo': hay que estar ahí ahora; si no, basta con haber pasado
   | { t: 'prompt'; igual: string }
   | { t: 'fs'; asserts: FsAssert[] }
