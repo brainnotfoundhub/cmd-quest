@@ -131,7 +131,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
                 <h2>{def.titulo}</h2>
                 <Texto md={def.enunciado} />
                 <Objetivos objetivos={objetivos} />
-                {envio === 'enviando' && <p role="status">Orden cumplida. Avisando a la nave…</p>}
+                {envio === 'enviando' && <p role="status">Orden cumplida. Avisando a Zion…</p>}
                 {envio === 'tarde' && <p role="status">La orden está bien, pero no ha llegado a tiempo.</p>}
                 <p className="tutor__nota">Aquí no hay ayudas, solo los mensajes de CMD. Tampoco hay rastreo: los fallos no quitan nada.</p>
               </>
@@ -142,7 +142,7 @@ export function ConsolaAlerta({ def, visible, tiempo, activa, hecho, clase, ante
                 <strong>
                   {clase.superados} de {clase.conectados}
                 </strong>{' '}
-                lo {clase.superados === 1 ? 'ha' : 'han'} conseguido. {clase.salvada ? 'La nave está a salvo.' : `Hacen falta ${clase.objetivo}.`}
+                lo {clase.superados === 1 ? 'ha' : 'han'} conseguido. {clase.salvada ? 'Zion está a salvo.' : `Hacen falta ${clase.objetivo}.`}
               </p>
               <Cuadros hechos={clase.superados} total={clase.conectados} />
             </div>
@@ -159,11 +159,11 @@ function Ganancia({ salvada, antes }: { salvada: boolean; antes: number }) {
   const orden = Math.max(0, XP_ORDEN - antes);
   const nave = Math.max(0, XP_ORDEN + XP_NAVE - Math.max(antes, XP_ORDEN));
   if (!orden && !nave) return <p>Ya tenías toda la XP de este reto, pero la clase te necesitaba.</p>;
-  if (salvada) return <p>{<strong>+{orden + nave} XP de retos.</strong>} La nave se ha salvado.</p>;
-  if (!orden) return <p>Ya tenías los {XP_ORDEN} XP de este reto. Si la nave se salva, otros {nave} para ti.</p>;
+  if (salvada) return <p>{<strong>+{orden + nave} XP de retos.</strong>} Zion ha resistido.</p>;
+  if (!orden) return <p>Ya tenías los {XP_ORDEN} XP de este reto. Si Zion resiste, otros {nave} para ti.</p>;
   return (
     <p>
-      <strong>+{orden} XP de retos.</strong> Si la nave se salva, otros {nave} para ti.
+      <strong>+{orden} XP de retos.</strong> Si Zion resiste, otros {nave} para ti.
     </p>
   );
 }
@@ -186,7 +186,7 @@ function Final({ hecho, clase, antes }: { hecho: boolean; clase: EstadoClase; an
   if (clase.salvada)
     return (
       <>
-        <h2>La nave se salva</h2>
+        <h2>Zion resiste</h2>
         <div className="tutor__exito" role="status">
           {hecho ? <Ganancia salvada antes={antes} /> : <p>Lo habéis conseguido entre todos.</p>}
         </div>
@@ -195,9 +195,9 @@ function Final({ hecho, clase, antes }: { hecho: boolean; clase: EstadoClase; an
   const xp = Math.max(0, XP_ORDEN - antes);
   return (
     <>
-      <h2>Se han acercado</h2>
+      <h2>Han entrado en Zion</h2>
       <p role="status">
-        Esta vez los agentes han llegado antes. La nave sigue entera y se puede volver a intentar.
+        Las máquinas han sido más rápidas. Nadie pierde nada y se puede volver a intentar.
         {hecho && xp > 0 && ` Cumpliste la orden: te quedas tus ${xp} XP.`}
       </p>
     </>

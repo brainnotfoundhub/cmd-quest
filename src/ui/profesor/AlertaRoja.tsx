@@ -238,7 +238,7 @@ function Anteriores({ alertas }: { alertas: Alerta[] }) {
             <th>Cuándo</th>
             <th>Reto</th>
             <th>Lo consiguieron</th>
-            <th>La nave</th>
+            <th>Zion</th>
           </tr>
         </thead>
         <tbody>

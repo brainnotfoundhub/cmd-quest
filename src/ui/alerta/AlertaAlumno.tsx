@@ -235,7 +235,7 @@ function Aviso({
           <p className="alerta__quien">{quien.nombre}</p>
           <p className="alerta__texto">{def.aviso}</p>
           <p className="alerta__nota">
-            Toda la clase tiene la misma orden: la nave se salva si lo {objetivo === 1 ? 'consigue' : 'consiguen'} {objetivo} de {conectados}.
+            Toda la clase tiene la misma orden: Zion resiste si lo {objetivo === 1 ? 'consigue' : 'consiguen'} {objetivo} de {conectados}.
             {enMision && ' Tu misión se queda como está y vuelves a ella al terminar.'}
           </p>
         </div>
