@@ -121,7 +121,7 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm01-extra',
     titulo: 'Identidad encubierta',
     enunciado:
-      'Todo en este orden:\n\n1. Averigua qué orden dibuja la **estructura de carpetas** de una unidad y muestra **su ayuda**.\n\n2. Ponte estos cinco disfraces, uno detrás de otro. El prompt debe quedar **exactamente** así:\n\n```\nNeo [C:\\Users\\Alumno]>\n```\n```\n<Smith> (C)>\n```\n```\nZion | 29/12/2026 | 10:15:30,25>\n```\n```\nSaldo = 100$>\n```\n```\nTrinity & Neo\nC:\\Users\\Alumno>\n```\nLa carpeta, la letra de la unidad, la fecha y la hora tienen que **cambiar solas**.\n\n3. Con el último disfraz puesto, muestra la **versión** de Windows, la **fecha** y la **hora**, sin cambiarlas.\n\n4. No dejes huellas: vuelve al **prompt original** y, por último, **limpia** la pantalla.',
+      'Todo en este orden:\n\n1. Averigua qué orden dibuja la **estructura de carpetas** de una unidad y muestra **su ayuda**.\n\n2. Ponte estos cinco disfraces, uno detrás de otro. El prompt debe quedar **exactamente** así:\n\n```\nNeo [C:\\Users\\Alumno]>\n```\n```\n<Smith> (C)>\n```\nLa `C` de este disfraz es la **unidad en la que te encuentras**: si cambias de unidad, cambia la letra.\n\n```\nZion | 29/12/2026 | 10:15:30,25>\n```\n```\nSaldo = 100$>\n```\n```\nTrinity & Neo\nC:\\Users\\Alumno>\n```\nLa carpeta, la unidad en la que te encuentras, la fecha y la hora tienen que **cambiar solas**: no valen escritas a mano.\n\n3. Con el último disfraz puesto, muestra la **versión** de Windows, la **fecha** y la **hora**, sin cambiarlas.\n\n4. No dejes huellas: vuelve al **prompt original** y, por último, **limpia** la pantalla.',
     validador: {
       t: 'seq',
       items: [
