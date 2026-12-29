@@ -56,7 +56,7 @@ function Proyeccion({ mision }: { mision: number }) {
     return () => document.removeEventListener('fullscreenchange', mirar);
   }, []);
 
-  // «Ahora tú» se queda puesta mientras juegan: que no se apague la pantalla.
+  // «Os toca» se queda puesta mientras juegan: que no se apague la pantalla.
   useEffect(() => {
     let vivo = true;
     let cierre: { release(): Promise<void> } | null = null;

@@ -2,8 +2,8 @@ import { type Transparencias, consola, dos, nota, pregunta, r, rotulo, tarjetas 
 
 export const t03: Transparencias = {
   mision: 3,
-  objetivo: 'Hoy aprendes a crear, borrar y dibujar carpetas.',
-  notasPortada: 'Pregunta para empezar: ¿cómo tenéis ordenadas las carpetas del curso? Hoy crearán en segundos una estructura que con el ratón cuesta un buen rato.',
+  objetivo: 'Hoy aprendéis a crear, borrar y dibujar carpetas.',
+  notasPortada: 'Pregunta para empezar: ¿cómo tenéis ordenadas las carpetas del curso? Hoy crearéis en segundos una estructura que con el ratón cuesta un buen rato.',
   diapos: [
     {
       titulo: 'md: crear una carpeta',
@@ -13,7 +13,7 @@ export const t03: Transparencias = {
         nota('`mkdir` es lo mismo que `md`, con el nombre largo.'),
       ],
       notas:
-        'Es «Nueva carpeta» del Explorador. `md` viene de «make directory».\n\nPregunta después del primer clic: no ha dicho nada, ¿habrá funcionado? Que propongan cómo comprobarlo (`dir`).\n\nSi la carpeta ya existe, avisa y no toca nada.',
+        'Es «Nueva carpeta» del Explorador. `md` viene de «make directory».\n\nPregunta después del primer clic: no ha dicho nada, ¿habrá funcionado? ¿Cómo lo comprobaríais? (`dir`)\n\nSi la carpeta ya existe, os avisa y no toca nada.',
     },
     {
       titulo: 'Tres carpetas de golpe',
@@ -25,7 +25,7 @@ export const t03: Transparencias = {
         ),
         nota('`md` crea **todas las que falten** en la ruta.'),
       ],
-      notas: 'Pregunta antes del clic: ¿cuántas carpetas se crean?\n\nCuidado con los espacios: `md a b c` crea tres carpetas sueltas, una al lado de otra. Para meter una dentro de otra se usa `\\`.',
+      notas: 'Pregunta antes del clic: ¿cuántas carpetas se crean?\n\nCuidado con los espacios: `md a b c` crea tres carpetas sueltas, una al lado de otra. Para meter una dentro de otra, usad `\\`.',
     },
     {
       titulo: 'tree: ver el árbol de carpetas',
@@ -36,7 +36,7 @@ export const t03: Transparencias = {
         ),
         nota('Lo que está más a la derecha está **dentro** de lo que tiene encima.'),
       ],
-      notas: 'Pregunta con el árbol delante: ¿Sevilla está dentro de Madrid o dentro de Clientes?\n\n`tree /f` añade los ficheros. Es la mejor forma de comprobar el trabajo en los retos de hoy.',
+      notas: 'Pregunta con el árbol delante: ¿Sevilla está dentro de Madrid o dentro de Clientes?\n\n`tree /f` añade los ficheros. Es la mejor forma de comprobar vuestro trabajo en los retos de hoy.',
     },
     {
       titulo: 'rd: borrar una carpeta vacía',
@@ -46,7 +46,7 @@ export const t03: Transparencias = {
         nota('`rmdir` es lo mismo que `rd`, con el nombre largo.'),
       ],
       antes: ['md Prueba', r`md a\b\c`],
-      notas: 'Este mensaje no es un fallo del alumno: es Windows evitando un desastre.\n\n`rd` solo borra carpetas, nunca ficheros. Para ficheros está `del`, en la misión 4.',
+      notas: 'Si os sale este mensaje, no habéis hecho nada mal: es Windows evitando un desastre.\n\n`rd` solo borra carpetas, nunca ficheros. Para ficheros está `del`, en la misión 4.',
     },
     {
       titulo: 'Borrar una carpeta con todo dentro',
@@ -56,10 +56,10 @@ export const t03: Transparencias = {
           rotulo('No pregunta', consola(r`$C:\Taller>rd /s /q b`)),
         ),
         tarjetas(['/s', 'Con todo lo de dentro', 'Subcarpetas y ficheros.'], ['/q', 'Sin preguntar', 'Quiet: en silencio.']),
-        nota('No hay papelera. **Lee la ruta** antes de pulsar Enter.'),
+        nota('No hay papelera. **Leed la ruta** antes de pulsar Enter.'),
       ],
       antes: [r`md a\b\c`, 'md b'],
-      notas: 'Es la orden más peligrosa de hoy. Insiste: lo que se borra aquí no se recupera.\n\nRecomiéndales usar siempre `rd /s`, que pregunta, y dejar `rd /s /q` para cuando estén muy seguros.',
+      notas: 'Es la orden más peligrosa de hoy: lo que borréis aquí no se recupera.\n\nUsad siempre `rd /s`, que pregunta, y dejad `rd /s /q` para cuando estéis muy seguros.',
     },
   ],
   ordenes: {
@@ -73,11 +73,11 @@ export const t03: Transparencias = {
     'tree /f': 'El árbol, con los ficheros',
   },
   repaso: [
-    ['Quieres crear la carpeta Fotos', 'md Fotos'],
-    ['Quieres crear Curso y, dentro, Redes', r`md Curso\Redes`],
-    ['Quieres borrar Fotos, que está vacía', 'rd Fotos'],
-    ['Quieres borrar Curso con todo dentro', 'rd /s Curso'],
-    ['Quieres ver el árbol de carpetas', 'tree'],
-    ['Quieres ver también los ficheros', 'tree /f'],
+    ['Queréis crear la carpeta Fotos', 'md Fotos'],
+    ['Queréis crear Curso y, dentro, Redes', r`md Curso\Redes`],
+    ['Queréis borrar Fotos, que está vacía', 'rd Fotos'],
+    ['Queréis borrar Curso con todo dentro', 'rd /s Curso'],
+    ['Queréis ver el árbol de carpetas', 'tree'],
+    ['Queréis ver también los ficheros', 'tree /f'],
   ],
 };
