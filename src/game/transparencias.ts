@@ -38,14 +38,14 @@ export function presentacionDe(numero: number): Presentacion | null {
     vistas: [
       { t: 'portada', notas: datos.notasPortada },
       ...datos.diapos.map((diapo): Vista => ({ t: 'diapo', diapo, notas: diapo.notas })),
-      { t: 'ordenes', notas: 'Copiad este resumen en el cuaderno.\n\nPregunta antes del repaso: ¿hay alguna que no os haya quedado clara?' },
+      { t: 'ordenes', notas: '**Copiad este resumen** en el cuaderno.\n\nPregunta antes del repaso: ¿hay alguna que **no os haya quedado clara**?' },
       {
         t: 'repaso',
-        notas: 'Lee la situación, espera la respuesta de la clase y haz clic.\n\nSi fallan alguna, vuelve a su transparencia antes de empezar la misión.',
+        notas: 'Lee la situación, **espera la respuesta** de la clase y haz clic.\n\nSi fallan alguna, **vuelve a su transparencia** antes de empezar la misión.',
       },
       {
         t: 'final',
-        notas: 'Deja esta transparencia puesta mientras juegan.\n\nSi termináis pronto, podéis hacer el reto extra de la misión.',
+        notas: '**Deja esta transparencia puesta** mientras juegan.\n\nSi termináis pronto, podéis hacer el **reto extra** de la misión.',
       },
     ],
   };

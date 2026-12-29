@@ -476,6 +476,13 @@
 
 .transparencias-panel__notas p {
   margin: 0 0 0.7rem;
+  color: var(--texto-suave);
+}
+
+/* Las palabras clave: de un vistazo, de qué toca hablar. */
+.transparencias-panel__notas strong {
+  font-weight: 700;
+  color: var(--extra);
 }
 
 .transparencias-panel__indice {

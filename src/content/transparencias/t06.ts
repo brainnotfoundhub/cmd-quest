@@ -3,7 +3,7 @@ import { type Transparencias, consola, dos, nota, piezas, pregunta, r, rotulo, t
 export const t06: Transparencias = {
   mision: 6,
   objetivo: 'Hoy aprendéis a encontrar lo que está escondido y a proteger ficheros.',
-  notasPortada: 'Pregunta para empezar: ¿a quién se le ha llenado un pendrive de accesos directos raros? Muchos virus se esconden con un truco muy simple: los atributos. Hoy los vais a cazar.',
+  notasPortada: 'Pregunta para empezar: ¿a quién se le ha llenado **un pendrive** de accesos directos raros? Muchos virus se esconden con un truco muy simple: **los atributos**. Hoy los vais a **cazar**.',
   diapos: [
     {
       titulo: 'Cada fichero tiene cuatro interruptores',
@@ -11,7 +11,7 @@ export const t06: Transparencias = {
         tarjetas(['R', 'Solo lectura', 'No deja borrarlo ni cambiarlo.'], ['H', 'Oculto', '`dir` no lo enseña.'], ['S', 'Sistema', 'Es de Windows, o eso dice.'], ['A', 'Modificado', 'Para las copias de seguridad.']),
         nota('Se llaman **atributos** y cada uno está puesto o quitado.'),
       ],
-      notas: 'Vienen del inglés: Read only, Hidden, System y Archive.\n\nEn el Explorador, dos de ellos salen en Propiedades: «Solo lectura» y «Oculto».',
+      notas: 'Vienen del inglés: **Read only, Hidden, System y Archive**.\n\nEn el Explorador, dos de ellos salen en **Propiedades**: «Solo lectura» y «Oculto».',
     },
     {
       titulo: 'attrib: ver los atributos',
@@ -26,7 +26,7 @@ export const t06: Transparencias = {
         ),
         pregunta('¿Cuál os parece sospechoso?', '`virus.exe`: es un programa, está oculto y se hace pasar por fichero de sistema.'),
       ],
-      notas: 'Las letras de la izquierda son los atributos puestos.\n\nPregunta antes del clic: ¿cuál es el raro?',
+      notas: 'Las letras de la izquierda son los **atributos puestos**.\n\nPregunta antes del clic: ¿**cuál es el raro**?',
     },
     {
       titulo: 'dir no lo cuenta todo',
@@ -37,7 +37,7 @@ export const t06: Transparencias = {
         ),
         tarjetas(['dir /a', 'Todos', 'También ocultos y de sistema.'], ['dir /a:h', 'Solo los ocultos', 'La h es de hidden, oculto.']),
       ],
-      notas: 'Pregunta: si `dir` no enseña el virus, ¿significa que no está?\n\nBuena costumbre con un pendrive ajeno: haced `dir /a`.',
+      notas: 'Pregunta: si `dir` no enseña el virus, ¿**significa que no está**?\n\nBuena costumbre con un **pendrive ajeno**: haced `dir /a`.',
     },
     {
       titulo: 'Con + lo ponéis, con - lo quitáis',
@@ -46,7 +46,7 @@ export const t06: Transparencias = {
         tarjetas(['+r  -r', 'Solo lectura'], ['+h  -h', 'Oculto'], ['+s  -s', 'Sistema'], ['+a  -a', 'Modificado']),
         nota('Podéis poner y quitar varios **en la misma orden**.'),
       ],
-      notas: 'Es como encender y apagar un interruptor.\n\nEl orden de los signos da igual: `attrib +r -h` hace lo mismo que `attrib -h +r`.',
+      notas: 'Es como encender y apagar **un interruptor**.\n\n**El orden de los signos da igual**: `attrib +r -h` hace lo mismo que `attrib -h +r`.',
     },
     {
       titulo: 'Un fichero protegido no se borra',
@@ -54,7 +54,7 @@ export const t06: Transparencias = {
         consola(r`$E:\>attrib +r prueba.txt`, r`$E:\>del prueba.txt`, r`E:\prueba.txt`, 'Acceso denegado.', r`$E:\>attrib -r prueba.txt`, r`$E:\>del prueba.txt`, r`$E:\>`),
         nota('Primero **quitáis la protección** y después borráis.'),
       ],
-      notas: 'Es el método para la misión de hoy. Con el virus será igual, pero tiene tres atributos puestos: ¿cuáles tendréis que quitar?\n\nNo escribas la orden completa del virus: es el reto final.',
+      notas: 'Es **el método** para la misión de hoy. Con el virus será igual, pero tiene tres atributos puestos: ¿**cuáles tendréis que quitar**?\n\n**No escribas la orden completa** del virus: es el reto final.',
     },
   ],
   ordenes: {

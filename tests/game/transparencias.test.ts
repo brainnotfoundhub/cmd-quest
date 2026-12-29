@@ -151,3 +151,13 @@ describe('colores de una orden', () => {
       }
   });
 });
+
+describe('notas del profesor', () => {
+  it.each(MISIONES.map((m) => [m.id, m.numero] as const))('%s: todas llevan palabras resaltadas, y pocas', (_id, n) => {
+    for (const v of presentacionDe(n)!.vistas) {
+      const resaltado = [...v.notas.matchAll(/\*\*([^*]+)\*\*/g)].map((x) => x[1]).join('');
+      expect(resaltado, v.notas).not.toBe('');
+      expect(resaltado.length / v.notas.length, v.notas).toBeLessThan(0.4);
+    }
+  });
+});
