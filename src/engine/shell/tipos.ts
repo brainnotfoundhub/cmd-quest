@@ -105,6 +105,8 @@ export interface EstadoShell {
   rutaActual(): RutaAbs;
   eco: boolean;
   formatoPrompt: string;
+  /** Consola abierta con «Ejecutar como administrador»: `date` y `time` pueden cambiar el reloj. */
+  administrador: boolean;
   /** Pide a la UI limpiar la pantalla. */
   limpiarPantalla(): void;
   /** Pide cerrar el terminal (`exit`). */

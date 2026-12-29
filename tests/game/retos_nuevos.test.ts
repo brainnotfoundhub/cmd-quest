@@ -6,9 +6,9 @@ import { MISIONES } from '../../src/content/missions';
 import { SalidaCapturada, formatearRuta } from '../../src/engine';
 import { crearEscenario } from '../../src/game/escenario';
 import { ORDENES_SIN_AVANCE, ORDENES_SIN_AVANCE_EXPLORAR, SeguimientoReto } from '../../src/game/reglas';
-import { type EventoOrden, validar } from '../../src/game/validadores';
+import { type EventoOrden, marcaReloj, validar } from '../../src/game/validadores';
 
-const NUEVOS = ['m01-r6', 'm01-r7', 'm01-r8', 'm02-r6', 'm02-r7', 'm02-r8', 'm03-r6', 'm03-r7', 'm03-r8', 'm04-r7', 'm04-r8', 'm04-r9',
+const NUEVOS = ['m01-r6', 'm01-r8', 'm01-r9', 'm01-r5', 'm02-r6', 'm02-r7', 'm02-r8', 'm03-r6', 'm03-r7', 'm03-r8', 'm04-r7', 'm04-r8', 'm04-r9',
   'm05-r6', 'm05-r7', 'm05-r8', 'm05-r9', 'm06-r6', 'm06-r7', 'm06-r8', 'm07-r6', 'm07-r7', 'm07-r8', 'm08-r7'];
 
 async function jugar(id: string, comandos: string[], respuestas: string[] = []): Promise<boolean> {
@@ -27,7 +27,7 @@ async function jugar(id: string, comandos: string[], respuestas: string[] = []):
       codigos,
       cwd: formatearRuta(shell.rutaActual()),
       prompt: shell.textoPrompt(),
-      formatoPrompt: shell.formatoPrompt,
+      formatoPrompt: shell.formatoPrompt, reloj: marcaReloj(shell),
     });
   }
   return (await validar(reto.validador, { eventos, vfs: shell.vfs })).ok;
@@ -47,7 +47,12 @@ describe('retos de encargo, avería y repaso', () => {
   });
 
   it.each([
-    ['m01-r7', ['prompt', 'prompt Zion C:\\Users\\Alumno$G'], 'carpeta escrita a mano'],
+    ['m01-r9', ['date /t', 'time /t', 'date 24-04-2027', 'time 18:45'], 'sin comprobar el cambio'],
+    ['m01-r9', ['date 24-04-2027', 'time 6:45', 'date /t', 'time /t'], 'las seis de la mañana'],
+    ['m01-r5', ['prompt', 'date 05-04-2027', 'time 21:15', 'cls', 'date /t', 'time /t', 'ver', 'prompt Zion = C:\\Users\\Alumno$G'], 'carpeta escrita a mano'],
+    ['m01-r5', ['prompt', 'date 04-05-2027', 'time 21:15', 'cls', 'date /t', 'time /t', 'ver', 'prompt Zion $Q $P$G'], 'día y mes al revés'],
+    ['m01-r5', ['prompt', 'date 05-04-2027', 'time 9:15', 'cls', 'date /t', 'time /t', 'ver', 'prompt Zion $Q $P$G'], 'nueve de la mañana'],
+    ['m01-r5', ['cls', 'prompt', 'date 05-04-2027', 'time 21:15', 'date /t', 'time /t', 'ver', 'prompt Zion $Q $P$G'], 'limpia antes de tiempo'],
     ['m01-r8', ['prompt Neo $Q $P$G'], 'sin mirar la ayuda'],
     ['m02-r7', ['dir D:\\Datos\\Mensajes\\Febrero\\Urgente'], 'visto, pero desde fuera'],
     ['m02-r8', ['prompt', 'cd ..', 'cd ..\\Almacen', 'dir', 'time /t'], 'en dos órdenes'],
@@ -67,7 +72,9 @@ describe('retos de encargo, avería y repaso', () => {
   });
 
   it.each([
-    ['m01-r7', ['prompt $P$G', 'prompt Zion $p$g']],
+    ['m01-r9', ['time 18:45', 'time /t', 'date 24/4/27', 'date /t']],
+    ['m01-r5', ['prompt $P$G', 'time 21:15:00', 'date 5-4-27', 'cls', 'date /t', 'time /t', 'ver', 'prompt Zion$S$Q$S$p$g']],
+    ['m01-r5', ['prompt', 'date', 'time', 'cls', 'date /t', 'time /t', 'ver', 'prompt Zion = $P$G'], ['5-4-2027', '21:15']],
     ['m01-r8', ['help prompt', 'prompt Neo$S$Q$S$P$G']],
     ['m02-r6', ['D:', 'cd Datos', 'dir', 'E:', 'cd Trabajos', 'dir', 'C:']],
     ['m02-r7', ['cd /d D:\\Datos\\Mensajes\\Febrero\\Urgente', 'dir']],
@@ -78,8 +85,8 @@ describe('retos de encargo, avería y repaso', () => {
     ['m06-r7', ['cd Fotos', 'attrib', 'attrib -s -h tesis.txt', 'move tesis.txt ..']],
     ['m07-r7', ['md E:\\Backup\\docs', 'copy C:\\Proyecto\\docs\\manual.txt E:\\Backup\\docs', 'md E:\\Backup\\img\\iconos']],
     ['m08-r7', ['echo TRIPULACION>tripulacion.txt', 'sort nombres.txt>>tripulacion.txt', 'date /t>>tripulacion.txt']],
-  ] as [string, string[]][])('%s: también vale %j', async (id, comandos) => {
-    expect(await jugar(id, comandos)).toBe(true);
+  ] as [string, string[], string[]?][])('%s: también vale %j', async (id, comandos, respuestas) => {
+    expect(await jugar(id, comandos, respuestas)).toBe(true);
   });
 
   it('en los retos de investigar, mirar no cuenta enseguida como fallo', () => {

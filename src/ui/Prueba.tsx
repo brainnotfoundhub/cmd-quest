@@ -12,7 +12,7 @@ import { type Shell, formatearRuta } from '../engine';
 import { misionAccesible } from '../game/acceso';
 import { type EntradaHistorial, type IntentoPrueba, MAX_HISTORIAL, completarTarea, escenarioTarea, nuevoIntento } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
-import { type EventoOrden, validar } from '../game/validadores';
+import { type EventoOrden, marcaReloj, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
@@ -147,6 +147,7 @@ function Prueba() {
       cwd: formatearRuta(s.rutaActual()),
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
+      reloj: marcaReloj(s),
     });
     const r = await validar(t.validador, { eventos: eventos.current, vfs: s.vfs });
     if (!r.ok || intentoRef.current !== i) {

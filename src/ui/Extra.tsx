@@ -15,7 +15,7 @@ import { ambienteDeReto } from '../game/ambiente';
 import { guardarContadores, leerContadores, logro, logrosDeOrden } from '../game/logros';
 import { progresoDe } from '../game/progreso';
 import { RASTREO_MAX, rastreoTrasOrden } from '../game/rastreo';
-import { type EventoOrden, type Objetivo, avance, validar } from '../game/validadores';
+import { type EventoOrden, type Objetivo, avance, marcaReloj, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Objetivos } from './Mision';
@@ -119,6 +119,7 @@ function Extra({ m }: { m: MissionDef }) {
       cwd: formatearRuta(s.rutaActual()),
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
+      reloj: marcaReloj(s),
     });
     ganar(
       logrosDeOrden(

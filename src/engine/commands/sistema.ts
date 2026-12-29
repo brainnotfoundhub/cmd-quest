@@ -4,7 +4,7 @@ import { MSG, VERSION_WINDOWS } from '../i18n/es-ES';
 import { formatoFecha, formatoHoraCorta, formatoHoraLarga } from '../shell/entorno';
 import { MISION_DE_COMANDO } from '../shell/politica';
 import { PROMPT_POR_DEFECTO } from '../shell/prompt';
-import type { ComandoInterno } from '../shell/tipos';
+import type { ComandoInterno, ContextoOrden } from '../shell/tipos';
 import { AYUDA, HELP_WINDOWS } from './ayuda';
 
 /** `help`: la lista real de Windows, solo con las órdenes del simulador, y una nota [Aula]. */
@@ -57,19 +57,33 @@ export const prompt: ComandoInterno = {
   },
 };
 
-/** dd-mm-aa, dd/mm/aaaa… con una fecha que exista. */
-function fechaValida(t: string): boolean {
+/** dd-mm-aa, dd/mm/aaaa… El día con esa fecha, si existe, y la hora de `ahora`. Windows admite de 1980 a 2099. */
+function leerFecha(t: string, ahora: Date): Date | null {
   const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/.exec(t.trim());
-  if (!m) return false;
-  const [d, mes, a] = [+m[1], +m[2], m[3].length === 2 ? 2000 + +m[3] : +m[3]];
-  const f = new Date(a, mes - 1, d);
-  return f.getFullYear() === a && f.getMonth() === mes - 1 && f.getDate() === d;
+  if (!m) return null;
+  const [d, mes] = [+m[1], +m[2]];
+  const a = m[3].length === 4 ? +m[3] : +m[3] + (+m[3] >= 80 ? 1900 : 2000);
+  if (a < 1980 || a > 2099) return null;
+  const f = new Date(ahora);
+  f.setFullYear(a, mes - 1, d);
+  return f.getFullYear() === a && f.getMonth() === mes - 1 && f.getDate() === d ? f : null;
 }
 
-function horaValida(t: string): boolean {
+/** hh, hh:mm, hh:mm:ss o hh:mm:ss,cc, en el día de `ahora`. */
+function leerHora(t: string, ahora: Date): Date | null {
   const m = /^(\d{1,2})(?::(\d{1,2}))?(?::(\d{1,2}))?(?:[,.](\d{1,2}))?$/.exec(t.trim());
-  if (!m) return false;
-  return +m[1] < 24 && +(m[2] ?? 0) < 60 && +(m[3] ?? 0) < 60;
+  if (!m) return null;
+  const [h, min, s] = [+m[1], +(m[2] ?? 0), +(m[3] ?? 0)];
+  if (h > 23 || min > 59 || s > 59) return null;
+  const f = new Date(ahora);
+  f.setHours(h, min, s, +(m[4] ?? '0').padEnd(2, '0') * 10);
+  return f;
+}
+
+/** Cambia el reloj simulado. Solo un administrador puede; si va bien, Windows no dice nada. */
+function cambiarReloj(ctx: ContextoOrden, nueva: Date): void {
+  if (!ctx.estado.administrador || !ctx.reloj.ajustar) return ctx.error('PRIVILEGIO', MSG.privilegio);
+  ctx.reloj.ajustar(nueva);
 }
 
 export const date: ComandoInterno = {
@@ -83,14 +97,16 @@ export const date: ComandoInterno = {
     }
     if (arg !== undefined) {
       // [Sin captura] `date 05/12/2026`: misma comprobación que al teclearla.
-      if (fechaValida(ctx.resto.trim())) return ctx.error('PRIVILEGIO', MSG.privilegio);
+      const nueva = leerFecha(ctx.resto, ahora);
+      if (nueva) return cambiarReloj(ctx, nueva);
       return ctx.error('SINTAXIS', MSG.fechaNoValida);
     }
     ctx.stdout.linea(`La fecha actual es: ${formatoFecha(ahora)} `);
     for (;;) {
       const r = await ctx.preguntar('Escriba la nueva fecha: (dd-mm-aa) ');
       if (r === null || r.trim() === '') return;
-      if (fechaValida(r)) return ctx.error('PRIVILEGIO', MSG.privilegio);
+      const nueva = leerFecha(r, ctx.reloj.ahora());
+      if (nueva) return cambiarReloj(ctx, nueva);
       ctx.stderr.linea(MSG.fechaNoValida);
     }
   },
@@ -106,14 +122,16 @@ export const time: ComandoInterno = {
       return;
     }
     if (arg !== undefined) {
-      if (horaValida(ctx.resto.trim())) return ctx.error('PRIVILEGIO', MSG.privilegio);
+      const nueva = leerHora(ctx.resto, ahora);
+      if (nueva) return cambiarReloj(ctx, nueva);
       return ctx.error('SINTAXIS', MSG.horaNoValida);
     }
     ctx.stdout.linea(`La hora actual es: ${formatoHoraLarga(ahora).trim()}`);
     for (;;) {
       const r = await ctx.preguntar('Escriba una nueva hora: ');
       if (r === null || r.trim() === '') return;
-      if (horaValida(r)) return ctx.error('PRIVILEGIO', MSG.privilegio);
+      const nueva = leerHora(r, ctx.reloj.ahora());
+      if (nueva) return cambiarReloj(ctx, nueva);
       ctx.stderr.linea(MSG.horaNoValida);
     }
   },

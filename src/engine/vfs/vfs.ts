@@ -30,9 +30,32 @@ const fallo = <T = never>(error: ErrorVfs): Resultado<T> => ({ ok: false, error 
 
 export interface Reloj {
   ahora(): Date;
+  /** Pone el reloj en hora (`date` y `time` como administrador). Sin él, el reloj no se puede cambiar. */
+  ajustar?(nueva: Date): void;
 }
 
 export const relojSistema: Reloj = { ahora: () => new Date() };
+
+/** El reloj simulado del equipo: sigue corriendo, pero se puede cambiar sin tocar el del PC. */
+export class RelojAjustable implements Reloj {
+  private desfase: number;
+
+  constructor(desfase = 0) {
+    this.desfase = desfase;
+  }
+
+  ahora(): Date {
+    return new Date(Date.now() + this.desfase);
+  }
+
+  ajustar(nueva: Date): void {
+    this.desfase = nueva.getTime() - Date.now();
+  }
+
+  copia(): RelojAjustable {
+    return new RelojAjustable(this.desfase);
+  }
+}
 
 export const VOLUMENES_POR_DEFECTO: Record<Letra, Volumen> = {
   C: { serie: '4A2F-91C3', bytesLibres: 52_428_800_000 },
