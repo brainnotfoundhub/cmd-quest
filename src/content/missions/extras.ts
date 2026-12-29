@@ -121,13 +121,11 @@ export const EXTRAS: Record<string, ExtraDef> = {
     id: 'm01-extra',
     titulo: 'Identidad encubierta',
     enunciado:
-      'Todo en este orden:\n\n1. Muestra la ayuda **de cada una** de estas tres órdenes, que tendrás que identificar: la que dibuja la **estructura de carpetas** de una unidad, la que **ordena** la salida y la que **suspende** un archivo por lotes.\n\n2. Ponte estos cinco disfraces, uno detrás de otro. El prompt debe quedar **exactamente** así:\n\n```\nNeo [C:\\Users\\Alumno]>\n```\n```\n<Smith> (C)>\n```\n```\nZion | 29/12/2026 | 10:15:30,25>\n```\n```\nSaldo = 100$>\n```\n```\nTrinity & Neo\nC:\\Users\\Alumno>\n```\nLa carpeta, la letra de la unidad, la fecha y la hora tienen que **cambiar solas**.\n\n3. Con el último disfraz puesto, muestra la **versión** de Windows, la **fecha** y la **hora**, sin cambiarlas.\n\n4. No dejes huellas: vuelve al **prompt original** y, por último, **limpia** la pantalla.',
+      'Todo en este orden:\n\n1. Averigua qué orden dibuja la **estructura de carpetas** de una unidad y muestra **su ayuda**.\n\n2. Ponte estos cinco disfraces, uno detrás de otro. El prompt debe quedar **exactamente** así:\n\n```\nNeo [C:\\Users\\Alumno]>\n```\n```\n<Smith> (C)>\n```\n```\nZion | 29/12/2026 | 10:15:30,25>\n```\n```\nSaldo = 100$>\n```\n```\nTrinity & Neo\nC:\\Users\\Alumno>\n```\nLa carpeta, la letra de la unidad, la fecha y la hora tienen que **cambiar solas**.\n\n3. Con el último disfraz puesto, muestra la **versión** de Windows, la **fecha** y la **hora**, sin cambiarlas.\n\n4. No dejes huellas: vuelve al **prompt original** y, por último, **limpia** la pantalla.',
     validador: {
       t: 'seq',
       items: [
         { nombre: 'Ayuda: estructura de carpetas', t: 'ran', patron: ayudaDe('tree'), flags: 'i' },
-        { nombre: 'Ayuda: ordenar la salida', t: 'ran', patron: ayudaDe('sort'), flags: 'i' },
-        { nombre: 'Ayuda: suspender un lote', t: 'ran', patron: ayudaDe('pause'), flags: 'i' },
         { nombre: 'Disfraz de Neo', t: 'ran', patron: disfraz('Neo [$P]$G') },
         { nombre: 'Disfraz de Smith', t: 'ran', patron: disfraz('$LSmith$G $C$N$F$G') },
         { nombre: 'Disfraz de Zion', t: 'ran', patron: disfraz('Zion $B $D $B $T$G') },
@@ -144,8 +142,6 @@ export const EXTRAS: Record<string, ExtraDef> = {
       comandos: [
         'help',
         'help tree',
-        'help sort',
-        'help pause',
         'prompt /?',
         'prompt Neo [$P]$G',
         'prompt $LSmith$G ($N)$G',
