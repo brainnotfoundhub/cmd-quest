@@ -2,22 +2,22 @@ import { type Transparencias, consola, nota, pregunta, r, tarjetas } from './tip
 
 export const t13: Transparencias = {
   mision: 13,
-  objetivo: 'Hoy trabajas como un técnico: redes, procesos y copias.',
-  notasPortada: 'Pregunta para empezar: os llaman porque «no va internet». ¿Qué miráis primero? Hoy tienen las órdenes que usa un técnico de verdad.\n\nTodo está **simulado**: no se toca la red ni los programas del aula.\n\nSon diez órdenes: si lo ves largo, explica hasta los procesos, que jueguen, y deja el resto para otro día.',
+  objetivo: 'Hoy trabajáis como técnicos: redes, procesos y copias.',
+  notasPortada: 'Pregunta para empezar: os llaman porque «no va internet». ¿Qué miráis primero? Hoy tenéis las órdenes que usa un técnico de verdad.\n\nTodo está **simulado**: no se toca la red ni los programas del aula.\n\n(Son diez órdenes: si lo ves largo, explica hasta los procesos, deja que jueguen y sigue otro día.)',
   diapos: [
     {
       titulo: '¿Quién soy?',
       cuerpo: [
         consola(r`$C:\Zion>hostname`, 'AULA-PC', r`$C:\Zion>whoami`, r`aula-pc\alumno`),
-        tarjetas(['hostname', 'El nombre del equipo'], ['whoami', r`Equipo\usuario`, 'Con qué cuenta has entrado.']),
+        tarjetas(['hostname', 'El nombre del equipo'], ['whoami', r`Equipo\usuario`, 'Con qué cuenta habéis entrado.']),
       ],
       notas: 'Es lo primero que pregunta un técnico por teléfono: ¿desde qué equipo llama y con qué usuario?',
     },
     {
-      titulo: 'ipconfig: tu sitio en la red',
+      titulo: 'ipconfig: vuestro sitio en la red',
       cuerpo: [
         consola(r`$C:\Zion>ipconfig`, '…', '   Dirección IPv4. . . . . . . . . . . . . . : 192.168.10.25', '   Máscara de subred . . . . . . . . . . . . : 255.255.255.0', '   Puerta de enlace predeterminada . . . . . : 192.168.10.1', '…'),
-        tarjetas(['', 'Dirección IPv4', 'Tu número en la red.'], ['', 'Máscara', 'Qué parte es la red y qué parte eres tú.'], ['', 'Puerta de enlace', 'El router: la salida a internet.']),
+        tarjetas(['', 'Dirección IPv4', 'Vuestro número en la red.'], ['', 'Máscara', 'Qué parte es la red y qué parte es el equipo.'], ['', 'Puerta de enlace', 'El router: la salida a internet.']),
       ],
       notas: 'La IP es como el número de la casa en una calle: con esta máscara, la calle es `192.168.10.` y la casa, el 25.\n\nSi un PC no tiene IPv4 o puerta de enlace, ahí está el problema.\n\n`ipconfig /all` lo enseña todo, también la dirección física (MAC).',
     },
@@ -34,10 +34,10 @@ export const t13: Transparencias = {
           'Tiempo de espera agotado para esta solicitud.',
           '…',
         ),
-        tarjetas(['Respuesta desde…', 'Está encendido y te oye'], ['Tiempo de espera agotado', 'Nadie contesta']),
-        nota('Manda **4 mensajes**. Con `-n` eliges cuántos; con `-t` no para hasta Ctrl+C.'),
+        tarjetas(['Respuesta desde…', 'Está encendido y os oye'], ['Tiempo de espera agotado', 'Nadie contesta']),
+        nota('Manda **4 mensajes**. Con `-n` elegís cuántos; con `-t` no para hasta Ctrl+C.'),
       ],
-      notas: 'Compáralo con llamar a una puerta y contar cuánto tardan en contestar.\n\nQue no responda no siempre significa que esté apagado: puede haber un cortafuegos.',
+      notas: 'Es como llamar a una puerta y contar cuánto tardan en contestar.\n\nQue no responda no siempre significa que esté apagado: puede haber un cortafuegos.',
     },
     {
       titulo: 'tasklist: qué está en marcha',
@@ -68,7 +68,7 @@ export const t13: Transparencias = {
         ),
         tarjetas(['/im', 'Por su nombre', 'Con el .exe.'], ['/pid', 'Por su número'], ['/f', 'A la fuerza', 'Solo si no obedece.']),
       ],
-      notas: 'Primero se pide por las buenas; `/f` solo si no responde, porque el programa no puede guardar nada.\n\nLos procesos de Windows no se tocan.',
+      notas: 'Primero pedidlo por las buenas; `/f` solo si no responde, porque el programa no puede guardar nada.\n\nNo toquéis los procesos de Windows.',
     },
     {
       titulo: 'findstr: buscar varias palabras',
@@ -84,9 +84,9 @@ export const t13: Transparencias = {
       cuerpo: [
         consola(r`$C:\Zion>robocopy Datos C:\Copia /e`, '…', '               Total   Copiado   OmitidoNo coincidencia     ERROR    Extras', '…', ' Archivos:         4         4         0         0         0         0', '…'),
         tarjetas(['/e', 'Con subcarpetas', 'También las vacías.'], ['/mir', 'Copia exacta', 'Borra lo que sobra en el destino.']),
-        nota('Si lo repites, solo copia **lo que ha cambiado**.'),
+        nota('Si lo repetís, solo copia **lo que ha cambiado**.'),
       ],
-      notas: 'Compáralo con `xcopy`: hace lo mismo, pero no pierde tiempo con lo que ya está copiado.\n\nCuidado con `/mir`: si te equivocas de carpeta, borra.',
+      notas: 'Se parece a `xcopy`: hace lo mismo, pero no pierde tiempo con lo que ya está copiado.\n\nCuidado con `/mir`: si os equivocáis de carpeta, borra.',
     },
     {
       titulo: 'choice: preguntar con opciones',
@@ -95,21 +95,21 @@ export const t13: Transparencias = {
         tarjetas(['/c', 'Las teclas que valen'], ['/m', 'El texto de la pregunta']),
         pregunta('¿Por qué sale un 2?', 'Porque la **b** es la segunda opción de la lista.'),
       ],
-      notas: 'Mejor que `set /p` para menús: no deja escribir una opción que no existe y no hace falta pulsar Enter.\n\nLa respuesta queda en `%errorlevel%`, que ya conocen de la misión 11.',
+      notas: 'Mejor que `set /p` para menús: no deja escribir una opción que no existe y no hace falta pulsar Enter.\n\nLa respuesta queda en `%errorlevel%`, que ya conocéis de la misión 11.',
     },
     {
       titulo: 'shutdown: apagar el equipo',
       cuerpo: [
-        tarjetas(['/s', 'Apaga'], ['/r', 'Reinicia'], ['/t 60', 'Espera 60 segundos'], ['/a', 'Anula', 'Tenla siempre a mano.']),
+        tarjetas(['/s', 'Apaga'], ['/r', 'Reinicia'], ['/t 60', 'Espera 60 segundos'], ['/a', 'Anula', 'Tenedla siempre a mano.']),
         consola(r`$C:\Zion>shutdown /s /t 60`, '…', r`$C:\Zion>shutdown /a`, '…'),
         nota('En el juego es **simulado**. En un PC de verdad, no.'),
       ],
-      notas: 'Avísales: en los equipos del aula funciona de verdad. Que lo prueben solo dentro del juego.\n\nUso real: dejar el PC haciendo algo y programar que se apague después.',
+      notas: 'Cuidado: en los equipos del aula funciona de verdad. Probadlo solo dentro del juego.\n\nUso real: dejar el PC haciendo algo y programar que se apague después.',
     },
   ],
   ordenes: {
     hostname: 'El nombre del equipo',
-    whoami: 'Con qué usuario has entrado',
+    whoami: 'Con qué usuario habéis entrado',
     ipconfig: 'La configuración de red',
     ping: 'Comprueba si otro equipo responde',
     tasklist: 'Los programas en marcha',
@@ -120,7 +120,7 @@ export const t13: Transparencias = {
     shutdown: 'Apaga o reinicia el equipo',
   },
   repaso: [
-    ['Saber tu dirección IP', 'ipconfig'],
+    ['Saber vuestra dirección IP', 'ipconfig'],
     ['Saber si el equipo zion responde', 'ping zion'],
     ['Ver los programas en marcha', 'tasklist'],
     ['Cerrar notepad.exe', 'taskkill /im notepad.exe'],

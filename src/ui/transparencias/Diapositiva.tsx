@@ -60,7 +60,7 @@ export function Diapositiva({ p, diapo, paso, fantasma = false, retrato = 720 }:
             </p>
             <h1>{titulo}</h1>
             <p>
-              Entra en {APP_NAME}, elige la <strong>misión {n}</strong> en el mapa y pulsa <strong>Conectar a la Matrix</strong>.
+              Entrad en {APP_NAME}, elegid la <strong>misión {n}</strong> en el mapa y pulsad <strong>Conectar a la Matrix</strong>.
             </p>
             <div className="diapositiva__tarjetas">
               <div>
@@ -75,7 +75,7 @@ export function Diapositiva({ p, diapo, paso, fantasma = false, retrato = 720 }:
               </div>
             </div>
             <p>
-              Si te atascas, prueba primero con <code>help</code> o <code className="tono-opcion">/?</code>
+              Si os atascáis, probad primero con <code>help</code> o <code className="tono-opcion">/?</code>
             </p>
           </div>
         </div>

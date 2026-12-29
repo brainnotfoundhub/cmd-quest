@@ -2,8 +2,8 @@ import { type Transparencias, consola, dos, nota, pregunta, r, rotulo, tarjetas 
 
 export const t05: Transparencias = {
   mision: 5,
-  objetivo: 'Hoy aprendes a trabajar con muchos ficheros a la vez.',
-  notasPortada: 'Pregunta para empezar: tenéis 300 fotos en Descargas y hay que moverlas. ¿Una a una? Hoy lo harán con una sola orden.',
+  objetivo: 'Hoy aprendéis a trabajar con muchos ficheros a la vez.',
+  notasPortada: 'Pregunta para empezar: tenéis 300 fotos en Descargas y hay que moverlas. ¿Una a una? Hoy lo haréis con una sola orden.',
   diapos: [
     {
       titulo: 'Dos comodines',
@@ -11,7 +11,7 @@ export const t05: Transparencias = {
         tarjetas(['*', 'Cualquier cosa', 'Cero, uno o muchos caracteres.'], ['?', 'Un solo carácter', 'Ni más, ni menos.']),
         tarjetas(['*.txt', 'Los que acaban en .txt'], ['foto*', 'Los que empiezan por foto'], ['*.*', 'Todos']),
       ],
-      notas: 'No son órdenes: son símbolos que se ponen **dentro del nombre** del fichero, y valen con casi todas las órdenes que ya conocen.\n\nCompáralo con la carta comodín de una baraja: vale por cualquier otra.',
+      notas: 'No son órdenes: son símbolos que se ponen **dentro del nombre** del fichero, y valen con casi todas las órdenes que ya conocéis.\n\nSon como la carta comodín de una baraja: vale por cualquier otra.',
     },
     {
       titulo: 'El asterisco: *',
@@ -22,7 +22,7 @@ export const t05: Transparencias = {
         ),
         nota('`dir /b` enseña solo los nombres, sin fechas ni tamaños.'),
       ],
-      notas: 'Antes del clic de la derecha, que digan qué ficheros van a salir.\n\nTruco para no equivocarse: primero `dir` con el patrón y, si sale lo que quieres, la orden de verdad.',
+      notas: 'Pregunta antes del clic de la derecha: ¿qué ficheros van a salir?\n\nTruco para no equivocaros: primero `dir` con el patrón y, si sale lo que queréis, la orden de verdad.',
     },
     {
       titulo: 'La interrogación: ?',
@@ -33,7 +33,7 @@ export const t05: Transparencias = {
         ),
         pregunta('¿Por qué no sale foto10.jpg a la izquierda?', 'Porque **10** son dos caracteres y `?` vale por uno.'),
       ],
-      notas: 'Es la pregunta que más falla en los retos: dedícale un momento.\n\nQue la clase diga en voz alta qué ocupa el hueco del `?` en cada fichero.',
+      notas: 'Es lo que más se falla en los retos: dedícale un momento.\n\nPregunta: ¿qué ocupa el hueco del `?` en cada fichero? Decidlo en voz alta.',
     },
     {
       titulo: 'Una orden, muchos ficheros',
@@ -47,9 +47,9 @@ export const t05: Transparencias = {
       titulo: 'Cuidado con del *.*',
       cuerpo: [
         consola(r`$C:\Galeria>del *.*`, r`C:\Galeria\*, ¿Está seguro (S/N)? «N»`),
-        tarjetas(['1', 'Mira', '`dir` con el patrón.'], ['2', 'Comprueba', '¿Salen solo los que quieres?'], ['3', 'Borra', '`del` con el mismo patrón.']),
+        tarjetas(['1', 'Mirad', '`dir` con el patrón.'], ['2', 'Comprobad', '¿Salen solo los que queréis?'], ['3', 'Borrad', '`del` con el mismo patrón.']),
       ],
-      notas: '`*.*` son **todos** los ficheros de la carpeta, y no hay papelera.\n\nSolo pregunta cuando se borra todo; con `del *.txt` borra sin avisar.',
+      notas: '`*.*` son **todos** los ficheros de la carpeta, y no hay papelera.\n\nWindows solo os pregunta cuando vais a borrarlo todo; con `del *.txt` borra sin avisar.',
     },
   ],
   tituloOrdenes: 'Los comodines de esta misión',

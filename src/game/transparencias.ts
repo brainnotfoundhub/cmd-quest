@@ -38,14 +38,14 @@ export function presentacionDe(numero: number): Presentacion | null {
     vistas: [
       { t: 'portada', notas: datos.notasPortada },
       ...datos.diapos.map((diapo): Vista => ({ t: 'diapo', diapo, notas: diapo.notas })),
-      { t: 'ordenes', notas: 'Resumen para copiar en el cuaderno. Pregunta si alguna no ha quedado clara antes del repaso.' },
+      { t: 'ordenes', notas: 'Copiad este resumen en el cuaderno.\n\nPregunta antes del repaso: ¿hay alguna que no os haya quedado clara?' },
       {
         t: 'repaso',
         notas: 'Lee la situación, espera la respuesta de la clase y haz clic.\n\nSi fallan alguna, vuelve a su transparencia antes de empezar la misión.',
       },
       {
         t: 'final',
-        notas: 'Deja esta transparencia puesta mientras juegan.\n\nQuien termine pronto puede hacer el reto extra de la misión.',
+        notas: 'Deja esta transparencia puesta mientras juegan.\n\nSi termináis pronto, podéis hacer el reto extra de la misión.',
       },
     ],
   };
@@ -59,7 +59,7 @@ export const tituloDe = (v: Vista, p: Presentacion): string =>
     diapo: v.t === 'diapo' ? v.diapo.titulo : '',
     ordenes: p.datos.tituloOrdenes ?? 'Las órdenes de esta misión',
     repaso: '¿Qué escribirías?',
-    final: 'Ahora tú',
+    final: 'Os toca',
   })[v.t];
 
 export type LineaConsola = { paso: number } & ({ prompt: string; orden: string } | { salida: string });

@@ -2,7 +2,7 @@ import { type Transparencias, consola, dos, nota, piezas, pregunta, r, rotulo, s
 
 export const t12: Transparencias = {
   mision: 12,
-  objetivo: 'Hoy tus scripts aprenden a repetir y a pedir ayuda a otros.',
+  objetivo: 'Hoy vuestros scripts aprenden a repetir y a pedir ayuda a otros.',
   notasPortada: 'Pregunta para empezar: hay que crear una carpeta para cada persona de la clase. ¿Escribimos `md` treinta veces? Hoy lo hará un bucle.',
   diapos: [
     {
@@ -11,16 +11,16 @@ export const t12: Transparencias = {
         piezas(['for', 'orden', 'Para cada'], ['%i', 'opcion', 'Variable', 'El de esta vuelta'], ['in (rojo verde)', 'texto', 'Lista', 'Los elementos'], ['do echo %i', 'orden', 'Orden', 'Lo que se repite']),
         consola(r`$C:\Scripts>for %i in (rojo verde) do echo %i`, '', r`C:\Scripts>echo rojo`, 'rojo', '', r`C:\Scripts>echo verde`, 'verde'),
       ],
-      notas: 'Léelo en español: «para cada i en la lista rojo, verde, haz: escribe i».\n\nPregunta: con cinco colores en la lista, ¿cuántas vueltas da?\n\nLa variable es una sola letra y distingue mayúsculas.',
+      notas: 'Leedlo en español: «para cada i en la lista rojo, verde, haz: escribe i».\n\nPregunta: con cinco colores en la lista, ¿cuántas vueltas da?\n\nLa variable es una sola letra y distingue mayúsculas.',
     },
     {
       titulo: 'En un .bat, el % va doble',
       cuerpo: [
         dos(rotulo('En la consola: %i', consola(r`$C:\Scripts>for %i in (a b) do echo %i`, '…', 'a', '…', 'b')), rotulo('En un script: %%i', script('colores.bat', '@echo off', 'for %%i in (rojo verde azul) do echo Color: %%i'))),
         consola(r`$C:\Scripts>colores`, 'Color: rojo', 'Color: verde', 'Color: azul'),
-        nota('Si te equivocas de cantidad de `%`, el bucle **no funciona**.'),
+        nota('Si os equivocáis de cantidad de `%`, el bucle **no funciona**.'),
       ],
-      notas: 'Es el error número uno de la misión. Dilo varias veces: consola, uno; script, dos.\n\nCon `@echo off` ya no se ven las órdenes de cada vuelta.',
+      notas: 'Es el error número uno de la misión. Recordad: consola, uno; script, dos. (Repítelo varias veces.)\n\nCon `@echo off` ya no veis las órdenes de cada vuelta.',
     },
     {
       titulo: 'Un bucle por los ficheros',
@@ -38,9 +38,9 @@ export const t12: Transparencias = {
           consola(r`$C:\Scripts>jefe`, 'Empiezo', 'Hola desde otro.bat, he recibido: Zion', 'He vuelto'),
         ),
         tarjetas(['call otro.bat', 'Va y vuelve', 'Sigue en la línea siguiente.'], ['otro.bat', 'Va y no vuelve', 'Lo de después no se ejecuta.']),
-        nota('Lo que pongas detrás, el otro script lo recibe como `%1`, `%2`…'),
+        nota('Lo que pongáis detrás, el otro script lo recibe como `%1`, `%2`…'),
       ],
-      notas: 'Compáralo con una llamada de teléfono: preguntas, te contestan y sigues con lo tuyo.\n\nPregunta: si quito `call`, ¿qué línea deja de salir? «He vuelto».',
+      notas: 'Es como una llamada de teléfono: preguntáis, os contestan y seguís con lo vuestro.\n\nPregunta: si quito `call`, ¿qué línea deja de salir? «He vuelto».',
     },
   ],
   ordenes: {

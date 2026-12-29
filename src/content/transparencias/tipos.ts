@@ -1,6 +1,6 @@
 // Transparencias para explicar cada misión en clase (panel del profesor → Transparencias).
 // Cada misión lleva solo sus transparencias propias: la portada, la lista de órdenes, el repaso y
-// «Ahora tú» los añade `presentacionDe` (src/game/transparencias.ts).
+// «Os toca» los añade `presentacionDe` (src/game/transparencias.ts).
 
 export type ColorPieza = 'orden' | 'opcion' | 'ruta' | 'texto';
 
