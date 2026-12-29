@@ -123,6 +123,8 @@ export const t01: Transparencias = {
     prompt: 'Cambia el texto del prompt',
     'date /t': 'Muestra la fecha',
     'time /t': 'Muestra la hora',
+    'date dd-mm-aaaa': 'Cambia la fecha, como administrador',
+    'time hh:mm': 'Cambia la hora, como administrador',
     exit: 'Cierra la consola',
   },
   repaso: [

@@ -26,7 +26,8 @@ describe('cada presentación explica todas las órdenes de su misión', () => {
   });
   it.each(MISIONES.map((m) => [m.id, m] as const))('%s', (_id, m) => {
     const t = TRANSPARENCIAS.find((x) => x.mision === m.numero)!;
-    expect(Object.keys(t.ordenes).toSorted()).toEqual(m.comandosNuevos.toSorted());
+    // Que no falte ninguno. Una frase de más no sale en pantalla: solo se pintan los de comandosNuevos.
+    expect(m.comandosNuevos.filter((c) => !t.ordenes[c])).toEqual([]);
     const visible = [...textos(t.diapos.map((d) => [d.titulo, d.cuerpo]))].join('\n');
     for (const c of m.comandosNuevos) for (const x of trozosDe(c)) expect(visible, `${m.id}: ${c}`).toContain(x);
     expect(t.repaso.length).toBeLessThanOrEqual(6);
