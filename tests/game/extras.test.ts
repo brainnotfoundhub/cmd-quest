@@ -63,7 +63,7 @@ describe('trampas de los retos extra', () => {
     expect((await conCambios('m01', { 'prompt Neo [$P]$G': 'prompt neo [$P]$G' }))[0]).toBe('Disfraz de Neo');
     expect(
       await conCambios('m01', {
-        'help sort': 'sort /?',
+        'help tree': 'tree /?',
         'prompt $LSmith$G ($N)$G': 'PROMPT $lSmith$g$S$C$n$F$g',
         'prompt Saldo = 100$$$G': 'prompt Saldo$S$Q$S100$$$G',
       }),
