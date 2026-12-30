@@ -11,6 +11,8 @@ export interface MarcoBatch {
   params: string[];
   /** El script (o la subrutina de `call :etiqueta`) ha terminado. */
   fin: boolean;
+  /** Cuántos `goto` ha hecho (un `goto` dentro de un `for` lo corta; los del .bat llamado no cuentan). */
+  saltos?: number;
 }
 
 /** Índice de la línea de la etiqueta `:nombre`, o -1. Sin distinguir mayúsculas. */

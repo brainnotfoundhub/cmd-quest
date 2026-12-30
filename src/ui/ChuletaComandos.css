@@ -197,8 +197,35 @@
 }
 
 .chuleta-cmd__teclado {
-  max-width: 30rem;
   margin-top: 2rem;
+}
+
+/* En panorámicas, el teclado español queda fijo a la derecha de los comandos. */
+@media (min-width: 1200px) {
+  .chuleta-cmd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .chuleta-cmd > * {
+    grid-column: 1;
+  }
+
+  .chuleta-cmd > .chuleta-cmd__teclado {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: 0.5rem;
+    max-height: calc(100vh - 1rem);
+    overflow-y: auto;
+    margin-top: 0;
+  }
+
+  .chuleta-cmd__teclado h2 {
+    margin-top: 0.4rem;
+  }
 }
 
 /* Una orden o una ruta no se parte en dos líneas. */

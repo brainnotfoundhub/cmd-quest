@@ -185,3 +185,41 @@
     animation: none;
   }
 }
+
+/* --- Estilo «La nave»: el Tutor habla por el canal de la tripulación -------------------- */
+
+.bocadillo {
+  left: 1.6rem;
+  right: 1.6rem;
+  border-radius: 3px;
+  background: rgb(6 20 11 / 0.97);
+  border-color: var(--acento);
+  box-shadow:
+    0 10px 34px rgb(0 0 0 / 0.7),
+    0 0 26px rgb(46 230 107 / 0.25);
+}
+
+.bocadillo__avatar {
+  border-radius: 2px;
+  border-color: var(--acento);
+}
+
+.bocadillo__nombre {
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+}
+
+.bocadillo__nombre::before {
+  content: '◉ Transmisión ·';
+  font-family: var(--fuente-hud);
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--texto-suave);
+}
+
+.bocadillo__atajo {
+  margin-right: 0.8rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.78rem;
+}

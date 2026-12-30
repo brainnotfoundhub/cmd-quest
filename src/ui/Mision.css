@@ -296,3 +296,262 @@
   overflow-x: auto;
   font-size: 0.82rem;
 }
+
+/* --- Estilo «La nave»: dentro de la Matrix --------------------------------------------- */
+
+.mision__barra {
+  background: linear-gradient(180deg, #1b2320, var(--panel));
+}
+
+.mision__barra h1 {
+  font-size: 1.45rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+
+.mision__lugar {
+  font-family: var(--fuente-hud);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--acento-vivo);
+}
+
+/* El terminal es la pantalla de un monitor CRT con carcasa metálica. */
+.mision__terminal,
+.laboratorio .mision__terminal {
+  padding: 12px;
+  background: var(--metal);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 2px var(--metal-borde),
+    0 10px 30px rgb(0 0 0 / 0.5);
+}
+
+.mision__terminal .terminal__marco::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 3px);
+}
+
+/* El panel del Tutor es el canal de radio de la tripulación. */
+.tutor {
+  border-radius: 0;
+  border-top: 2px solid var(--acento);
+}
+
+.tutor::before {
+  content: '◉ Canal de la tripulación';
+  display: block;
+  margin-bottom: 0.6rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--acento-vivo);
+}
+
+.tutor h2 {
+  font-size: 1.6rem;
+  color: var(--texto);
+}
+
+.tutor__etiqueta {
+  font-family: var(--fuente-hud);
+}
+
+.extra__aviso {
+  margin: 1rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(111 211 255 / 0.55);
+}
+
+.extra__aviso p {
+  margin-top: 0;
+}
+
+/* --- Ambiente: el color del marco dice cómo va el alumno (src/game/ambiente.ts) ------------
+   Solo cambian colores. El texto del terminal, los botones y el diseño se quedan igual. */
+
+.mision {
+  --ambiente: var(--acento);
+  --ambiente-rotulo: var(--acento-vivo);
+  --ambiente-barra: #1b2320;
+  --ambiente-panel: var(--panel);
+  --ambiente-marco: var(--metal-borde);
+  --ambiente-led: #3dff72;
+}
+
+.mision[data-ambiente='acierto'] {
+  --ambiente-barra: #17402a;
+  --ambiente-panel: #14251b;
+  --ambiente-marco: #2ee66b;
+}
+
+.mision[data-ambiente='racha'] {
+  --ambiente: #ffd76a;
+  --ambiente-rotulo: #ffe08c;
+  --ambiente-barra: #4a3c10;
+  --ambiente-panel: #26210f;
+  --ambiente-marco: #ffd76a;
+  --ambiente-led: #ffd76a;
+}
+
+.mision[data-ambiente='extra'] {
+  --ambiente: var(--extra);
+  --ambiente-rotulo: var(--extra);
+  --ambiente-barra: #143546;
+  --ambiente-panel: #12222b;
+  --ambiente-marco: var(--extra);
+  --ambiente-led: var(--extra);
+}
+
+.mision[data-ambiente='error'] {
+  --ambiente: #ffa05e;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-marco: #b5673a;
+  --ambiente-led: #ffa05e;
+}
+
+.mision[data-ambiente='jefe'] {
+  --ambiente: #ff8a47;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-barra: #3a1c0d;
+  --ambiente-panel: #221710;
+  --ambiente-marco: #b5673a;
+  --ambiente-led: #ff8a47;
+}
+
+/* Alerta roja (src/ui/alerta): rojo, distinto de los naranjas del rastreo. */
+.mision[data-ambiente='alerta'] {
+  --ambiente: #ff5a4d;
+  --ambiente-rotulo: #ff8f84;
+  --ambiente-barra: #5a1710;
+  --ambiente-panel: #251210;
+  --ambiente-marco: #ff5a4d;
+  --ambiente-led: #ff5a4d;
+}
+
+/* Rastreo: de ámbar a naranja intenso según se acercan los agentes. */
+.mision[data-ambiente='rastreo-bajo'] {
+  --ambiente: #e5c05a;
+  --ambiente-rotulo: #ecd07f;
+  --ambiente-barra: #2c2814;
+  --ambiente-marco: #8a7433;
+  --ambiente-led: #e5c05a;
+}
+
+.mision[data-ambiente='rastreo-medio'] {
+  --ambiente: #ffa05e;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-barra: #43220f;
+  --ambiente-panel: #251810;
+  --ambiente-marco: #e07b3c;
+  --ambiente-led: #ffa05e;
+}
+
+.mision[data-ambiente='rastreo-alto'] {
+  --ambiente: #ff7a3d;
+  --ambiente-rotulo: #ffb27f;
+  --ambiente-barra: #7a2e0c;
+  --ambiente-panel: #35190c;
+  --ambiente-marco: #ff7a3d;
+  --ambiente-led: #ff7a3d;
+}
+
+.mision .mision__barra {
+  background: linear-gradient(180deg, var(--ambiente-barra), var(--panel));
+}
+
+.mision .mision__barra::after {
+  background: linear-gradient(90deg, var(--ambiente), transparent 70%);
+}
+
+.mision .mision__lugar,
+.mision .tutor::before {
+  color: var(--ambiente-rotulo);
+}
+
+.mision .mision__terminal {
+  box-shadow:
+    inset 0 0 0 2px var(--ambiente-marco),
+    0 10px 30px rgb(0 0 0 / 0.5);
+  transition: box-shadow 400ms;
+}
+
+.mision .tutor {
+  background: var(--ambiente-panel);
+  border-top-color: var(--ambiente);
+  transition:
+    background-color 400ms,
+    border-color 400ms;
+}
+
+.mision .terminal__led {
+  background: var(--ambiente-led);
+  box-shadow: 0 0 8px var(--ambiente-led);
+}
+
+/* Un error explica, no castiga: naranja en lugar de rojo. */
+.mision .tutor__error {
+  border-left-color: #ffa05e;
+  background: rgb(255 160 94 / 0.08);
+}
+
+.mision .tutor__error-titulo {
+  color: #ffa05e;
+}
+
+/* Indicador de rastreo, junto a «Reto 1 de 5». */
+.rastreo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.95rem;
+  color: var(--ambiente-rotulo);
+}
+
+.rastreo__casillas {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.rastreo__casilla {
+  width: 22px;
+  height: 13px;
+  border: 1px solid var(--ambiente);
+}
+
+.rastreo__casilla--llena {
+  background: var(--ambiente);
+}
+
+/* En portátiles, el texto va encima de las casillas: así la barra sigue en una sola fila. */
+@media (max-width: 1600px) {
+  .rastreo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .rastreo__casillas {
+    gap: 3px;
+  }
+
+  .rastreo__casilla {
+    width: 11px;
+    height: 9px;
+  }
+}
+
+@media (max-width: 1340px) {
+  .mision__barra {
+    column-gap: 0.6rem;
+  }
+}

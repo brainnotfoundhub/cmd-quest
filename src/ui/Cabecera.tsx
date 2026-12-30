@@ -4,6 +4,7 @@
 import { NavLink, useLocation } from 'react-router';
 import { APP_NAME } from '../config';
 import { MISIONES } from '../content/missions';
+import { RETOS_VACIO, xpRetos } from '../game/alerta';
 import { xpTotal } from '../game/progreso';
 import { rangoDe } from '../game/rangos';
 import { useDatos } from './contexto';
@@ -17,7 +18,7 @@ const clase = ({ isActive }: { isActive: boolean }) => (isActive ? 'boton' : 'bo
 
 export function Cabecera() {
   const { pathname } = useLocation();
-  const { sesion, progreso, config, servicio } = useDatos();
+  const { sesion, progreso, config, servicio, retosClase } = useDatos();
   const todas = useTodasAbiertas(sesion.t === 'local');
   if (esPantallaDeTrabajo(pathname)) return null;
 
@@ -31,13 +32,14 @@ export function Cabecera() {
       <h1 className="cabecera__titulo">
         <TextoDescifrado texto={APP_NAME} />
         <span className="cursor" aria-hidden="true" />
+        <span className="cabecera__lugar">Puente de mando · nave de la resistencia</span>
       </h1>
       <div className="usuario" aria-label="Tu sesión">
         <Insignia rango={rango} tamano={40} />
         <div className="usuario__texto">
           <span className="usuario__alias">{usuario?.alias ?? 'Operador'}</span>
           <span className="usuario__detalle">
-            {rango.nombre} · {xpTotal(progreso)} XP
+            {rango.nombre} · {xpTotal(progreso) + xpRetos(retosClase ?? RETOS_VACIO)} XP
           </span>
         </div>
         {servicio && (
@@ -50,22 +52,6 @@ export function Cabecera() {
         <NavLink to="/" end className={clase}>
           Misiones
         </NavLink>
-        <NavLink to="/chuleta" className={clase}>
-          Chuleta
-        </NavLink>
-        {profesor && (
-          <NavLink to="/profesor" className={clase}>
-            Panel del profesor
-          </NavLink>
-        )}
-        {servicio && (profesor || config?.rankingActivo) && (
-          <NavLink to="/ranking" className={clase}>
-            Ranking
-          </NavLink>
-        )}
-        <NavLink to="/perfil" className={clase}>
-          Perfil
-        </NavLink>
         {profesor || todas || progreso.misiones.m01?.completada ? (
           <NavLink to="/laboratorio" className={clase}>
             Laboratorio
@@ -74,6 +60,22 @@ export function Cabecera() {
           <span className="boton boton--secundario cabecera__desactivado" title="Se abre al completar la misión 1">
             <span aria-hidden="true">🔒 </span>Laboratorio
           </span>
+        )}
+        <NavLink to="/chuleta" className={clase}>
+          Chuleta
+        </NavLink>
+        {servicio && (profesor || config?.rankingActivo) && (
+          <NavLink to="/ranking" className={clase}>
+            Ranking
+          </NavLink>
+        )}
+        <NavLink to="/perfil" className={clase}>
+          Perfil
+        </NavLink>
+        {profesor && (
+          <NavLink to="/profesor" className={clase}>
+            Panel del profesor
+          </NavLink>
         )}
       </nav>
     </header>

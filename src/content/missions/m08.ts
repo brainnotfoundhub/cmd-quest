@@ -33,13 +33,15 @@ export const m08: MissionDef = {
       id: 'm08-t1',
       texto:
         'Lo que muestra un comando sale en pantalla y, al cerrar, se pierde. `>` lo **guarda en un fichero** en vez de mostrarlo: sirve para guardar un listado o un informe y mirarlo luego. `echo texto` solo escribe ese texto, así que es perfecto para probar. Escribe `echo Hola > saludo.txt` y luego `type saludo.txt`.',
+      explicacion:
+        'Con `echo Hola > saludo.txt` no salió nada en pantalla: el texto se fue al fichero. `type` lo demostró enseñando `Hola`. Si `saludo.txt` no existía, `>` lo creó; si existía, lo habría **vaciado** antes de escribir.',
       comandoSugerido: 'echo Hola > saludo.txt',
       solucion: { comandos: ["echo Hola > saludo.txt", "type saludo.txt"] },
       validador: {
         t: 'seq',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola'] }] },
-          { t: 'out', contiene: 'Hola', ambito: 'ultimo' },
+          { nombre: 'Hola guardado en saludo.txt', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola'] }] },
+          { nombre: 'Comprobado con type', t: 'out', contiene: 'Hola', ambito: 'ultimo' },
         ],
       },
     },
@@ -47,12 +49,23 @@ export const m08: MissionDef = {
       id: 'm08-t2',
       texto:
         '`>` **sobrescribe** el fichero: lo que había se pierde. `>>` **añade** al final. Escribe `echo Adiós >> saludo.txt` y mira el resultado con `type saludo.txt`.',
+      explicacion:
+        'Ahora `saludo.txt` tiene dos líneas: `Hola` y, debajo, la nueva. `>>` añadió sin borrar lo que había. Si hubieras usado `>`, solo quedaría la última línea.',
       comandoSugerido: 'echo Adiós >> saludo.txt',
-      validador: { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola', 'Adiós'] }] },
+      solucion: { comandos: ['echo Adiós >> saludo.txt', 'type saludo.txt'] },
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'Adiós añadido al final', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\saludo.txt', lineas: ['Hola', 'Adiós'] }] },
+          { nombre: 'Comprobado con type', t: 'out', regex: r`^Hola\s*\nAdiós\s*$`, ambito: 'cualquiera' },
+        ],
+      },
     },
     {
       id: 'm08-t3',
       texto: 'Funciona con cualquier comando que escriba en pantalla. Guarda el listado de la carpeta: `dir > listado.txt`.',
+      explicacion:
+        'No ha salido ningún listado: todo lo que `dir` habría mostrado está dentro de `listado.txt`. Puedes comprobarlo con `type listado.txt`. Así se guardan informes para mirarlos más tarde o enviarlos a alguien.',
       comandoSugerido: 'dir > listado.txt',
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\listado.txt', contiene: 'Directorio de C:\\Datos' }] },
     },
@@ -60,13 +73,15 @@ export const m08: MissionDef = {
       id: 'm08-t4',
       texto:
         '`<` hace lo contrario: el comando **lee** de un fichero. `sort` ordena líneas alfabéticamente, por ejemplo una lista de nombres: `sort < nombres.txt` los muestra ordenados. Y para leer un fichero largo sin que se te escape nada por arriba usa `more largo.txt` (Espacio avanza una página, Enter una línea, `q` sale). Prueba los dos.',
+      explicacion:
+        '`sort` leyó `nombres.txt` y mostró los nombres de la A a la Z, sin cambiar el fichero. `more` mostró el registro por partes y se paró en `-- Más --` para que no se te escape nada; con Espacio pasas página y con `q` sales.',
       comandoSugerido: 'sort < nombres.txt',
       solucion: { comandos: ["sort < nombres.txt", "more largo.txt"], respuestas: ["q"] },
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^sort\s*(<\s*)?nombres\.txt$`, flags: 'i' },
-          { t: 'ran', patron: r`^(more\s*<?\s*largo\.txt|type\s+largo\.txt\s*\|\s*more)$`, flags: 'i' },
+          { nombre: 'Nombres ordenados con sort', t: 'ran', patron: r`^sort\s*(<\s*)?nombres\.txt$`, flags: 'i' },
+          { nombre: 'largo.txt leído con more', t: 'ran', patron: r`^(more\s*<?\s*largo\.txt|type\s+largo\.txt\s*\|\s*more)$`, flags: 'i' },
         ],
       },
     },
@@ -74,13 +89,15 @@ export const m08: MissionDef = {
       id: 'm08-t5',
       texto:
         '`find` es como Ctrl+F: `find "texto" fichero` muestra solo las líneas que contienen ese texto (distingue mayúsculas; con `/i` no). La tubería `|` pasa la salida de un comando a otro: `systeminfo` (un informe del equipo: Windows, memoria, procesador…) es muy largo, y con `systeminfo | find "Windows"` ves solo lo que te interesa. Y `> nul` tira la salida a la basura. Prueba `find /i "madrid" agenda.txt` y `systeminfo | find "Windows"`.',
+      explicacion:
+        '`find` mostró primero el nombre del fichero (`---------- AGENDA.TXT`) y luego solo las líneas con «madrid», escrito de cualquier forma gracias a `/i`. Con la tubería, de todo el informe de `systeminfo` solo quedaron las líneas con «Windows»: una orden genera la información y la otra la filtra.',
       comandoSugerido: 'systeminfo | find "Windows"',
       solucion: { comandos: ["find /i \"madrid\" agenda.txt", "systeminfo | find \"Windows\""] },
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^find\s+(/i\s+)?"madrid"\s+agenda\.txt$`, flags: 'i' },
-          { t: 'ran', patron: r`^systeminfo\s*\|\s*find\s`, flags: 'i' },
+          { nombre: 'Buscar madrid en la agenda', t: 'ran', patron: r`^find\s+(/i\s+)?"madrid"\s+agenda\.txt$`, flags: 'i' },
+          { nombre: 'Filtrar systeminfo con find', t: 'ran', patron: r`^systeminfo\s*\|\s*find\s`, flags: 'i' },
         ],
       },
     },
@@ -130,14 +147,41 @@ export const m08: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Datos\\agenda_copia.txt', contiene: 'Niobe - Madrid' }] },
-          { t: 'ran', patron: r`^copy\s.*>\s*nul$`, flags: 'i' },
-          { t: 'out', noContiene: 'copiado', ambito: 'ultimo' },
+          { nombre: 'agenda_copia.txt creado', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\agenda_copia.txt', contiene: 'Niobe - Madrid' }] },
+          { nombre: 'Mensaje de copy silenciado', t: 'ran', patron: r`^copy\s.*>\s*nul$`, flags: 'i' },
+          { nombre: 'Pantalla sin el mensaje', t: 'out', noContiene: 'copiado', ambito: 'ultimo' },
         ],
       },
       pista1: 'Hay un "dispositivo" especial que se traga todo lo que le mandas.',
       pista2: 'Escribe `copy agenda.txt agenda_copia.txt > nul`.',
       solucion: { comandos: ['copy agenda.txt agenda_copia.txt > nul'] },
+    },
+    {
+      id: 'm08-r7',
+      titulo: 'Lista de tripulación',
+      enunciado:
+        'Morfeo quiere un fichero `tripulacion.txt` con esto, en este orden:\n1. En la primera línea, `TRIPULACION`.\n2. Debajo, los nombres de `nombres.txt` en **orden alfabético**, sin escribirlos a mano.\n3. En la última línea, la **fecha** de hoy, sacada con una orden.',
+      validador: {
+        t: 'all',
+        items: [
+          { nombre: 'TRIPULACION en la primera línea', t: 'fs', asserts: [{ contenido: 'C:\\Datos\\tripulacion.txt', regex: r`^TRIPULACION[ \t]*\r?\n` }] },
+          {
+            nombre: 'Nombres ordenados debajo',
+            t: 'fs',
+            asserts: [{ contenido: 'C:\\Datos\\tripulacion.txt', regex: `^TRIPULACION[ \\t]*\\r?\\n${ORDENADOS.join('\\r?\\n')}\\r?\\n` }],
+          },
+          {
+            nombre: 'Fecha en la última línea',
+            t: 'fs',
+            asserts: [
+              { contenido: 'C:\\Datos\\tripulacion.txt', regex: `^TRIPULACION[ \\t]*\\r?\\n${ORDENADOS.join('\\r?\\n')}\\r?\\n\\d\\d/\\d\\d/\\d{4}\\s*$` },
+            ],
+          },
+        ],
+      },
+      pista1: 'Son tres órdenes que escriben en el mismo fichero. La primera lo crea con `>`; las otras dos añaden con `>>`.',
+      pista2: '`echo TRIPULACION > tripulacion.txt`, `sort < nombres.txt >> tripulacion.txt` y `date /t >> tripulacion.txt`.',
+      solucion: { comandos: ['echo TRIPULACION > tripulacion.txt', 'sort < nombres.txt >> tripulacion.txt', 'date /t >> tripulacion.txt'] },
     },
     {
       id: 'm08-r6',

@@ -1,13 +1,10 @@
 // Constantes globales (GDD 16.2). Cambiar aquí el nombre de la app o del Tutor.
 
 export const APP_NAME = 'CMD Quest';
-export const TUTOR_NAME = 'Tutor';
+export const TUTOR_NAME = 'Tanque';
 
-/** Avatar del Tutor (src/ui/avatar/variantes.ts): 'pelo-corto', 'barba', 'melena' o 'mono'. */
-export const AVATAR_TUTOR = 'barba' as const;
-
-/** Compilación de la rama `dev` (publicada en /cmd-quest/dev/): muestra un aviso y marca la pestaña. */
-export const ES_DESARROLLO = import.meta.env.VITE_CANAL === 'dev';
+/** Avatar del Tutor (src/ui/avatar/personajes.ts): el operador Tanque. */
+export const AVATAR_TUTOR = 'tanque' as const;
 
 /** Dominio interno para los emails de Firebase Auth: usuario@EMAIL_DOMAIN (GDD 16.5). */
 export const EMAIL_DOMAIN = 'cmdquest.local';

@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Editor, Shell } from '../../engine';
 import { Consola, type OrdenEjecutada } from './consola';
 import { type DatosNotepad, Notepad } from './Notepad';
+import { bloquearPortapapeles, bloquearSeleccion } from './sinPortapapeles';
 import './Terminal.css';
 
 const CLAVE_PREFS = 'cmdq:local:terminal';
@@ -25,11 +26,11 @@ function leerPrefs(): Preferencias {
 }
 
 // El terminal siempre es verde (decisión del profesor, 05/12/2026).
+// Estilo «La nave»: fondo transparente para que se vea la pantalla del monitor CRT (Terminal.css).
 const COLORES = {
-  background: '#0c0c0c',
-  foreground: '#5fdc84',
-  cursor: '#5fdc84',
-  selectionBackground: '#3a5a46',
+  background: '#00000000',
+  foreground: '#3dff72',
+  cursor: '#3dff72',
   yellow: '#d9b44a',
 };
 
@@ -86,23 +87,16 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
       cursorStyle: 'underline',
       scrollback: 3000,
       theme: COLORES,
+      allowTransparency: true,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(contenedor.current!);
     fit.fit();
-    // Ctrl+C con texto seleccionado copia; Ctrl+V pega con el navegador (GDD 7.2).
-    term.attachCustomKeyEventHandler((e) => {
-      if (e.type !== 'keydown' || !e.ctrlKey) return true;
-      const k = e.key.toLowerCase();
-      if (k === 'c' && term.hasSelection()) {
-        void navigator.clipboard?.writeText(term.getSelection());
-        term.clearSelection();
-        return false;
-      }
-      if (k === 'v') return false;
-      return true;
-    });
+    // Sin copiar ni pegar. Ctrl+C siempre interrumpe; Ctrl+V no llega a la consola.
+    const permitirPortapapeles = bloquearPortapapeles(contenedor.current!);
+    const permitirSeleccion = bloquearSeleccion(contenedor.current!, () => term.focus());
+    term.attachCustomKeyEventHandler((e) => !(e.ctrlKey && e.key.toLowerCase() === 'v'));
     const c = new Consola(term, shell, {
       editor: editor.current,
       alEjecutar: (o) => callback.current?.(o),
@@ -125,6 +119,8 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
     observador.observe(contenedor.current!);
     return () => {
       observador.disconnect();
+      permitirPortapapeles();
+      permitirSeleccion();
       term.dispose();
       consola.current = null;
     };
@@ -161,6 +157,9 @@ export function Terminal({ shell, alEjecutar, alSalir, bloqueado = false }: Prop
   return (
     <div className="terminal">
       <div className="terminal__barra" role="toolbar" aria-label="Herramientas del terminal">
+        <span className="terminal__rotulo" aria-hidden={!shell.administrador}>
+          <span className="terminal__led" /> {shell.administrador ? 'Administrador: Símbolo del sistema' : 'Enlace con la Matrix'}
+        </span>
         <button type="button" onClick={() => setPrefs((p) => ({ ...p, fuente: Math.max(10, p.fuente - 1) }))} aria-label="Reducir la letra">
           A−
         </button>

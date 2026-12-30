@@ -1,3 +1,5 @@
+// Pestaña «Progreso» del panel del profesor: lo que ha conseguido cada alumno.
+
 import { Fragment, useState } from 'react';
 import { aCsv } from '../../profesor/csv';
 import { cifrasAlumno, detalleAlumno } from '../../profesor/estadisticas';
@@ -19,15 +21,15 @@ export function Alumnos({ datos }: { datos: DatosPanel }) {
     descargar(
       'alumnos_cmdquest.csv',
       aCsv(
-        ['usuario', 'nombre', 'apellidos', 'alias', 'rango', 'xp', 'misiones', 'estrellas', 'errores', 'pistas', 'ultima_actividad', 'nota_prueba'],
-        filas.map(({ u, c, ultima, nota }) => [u.usuario, u.nombre, u.apellidos, u.alias, c.rango, c.xp, c.completadas, c.estrellas, c.errores, c.pistas, ultima ? new Date(ultima).toISOString() : '', nota ?? '']),
+        ['usuario', 'nombre', 'apellidos', 'alias', 'rango', 'xp', 'misiones', 'estrellas', 'errores', 'pistas', 'ultima_actividad', 'nota_prueba', 'estrellas_extra'],
+        filas.map(({ u, c, ultima, nota }) => [u.usuario, u.nombre, u.apellidos, u.alias, c.rango, c.xp, c.completadas, c.estrellas, c.errores, c.pistas, ultima ? new Date(ultima).toISOString() : '', nota ?? '', c.extras]),
       ),
     );
 
   return (
     <section className="profesor__seccion" aria-labelledby="t-alumnos">
       <div className="profesor__fila">
-        <h2 id="t-alumnos">Alumnos ({alumnos.length})</h2>
+        <h2 id="t-alumnos">Progreso de los alumnos ({alumnos.length})</h2>
         <label>
           <input type="checkbox" checked={verInactivos} onChange={(e) => setVerInactivos(e.target.checked)} /> Ver también las cuentas desactivadas
         </label>
@@ -49,6 +51,7 @@ export function Alumnos({ datos }: { datos: DatosPanel }) {
                 <th className="num">XP</th>
                 <th className="num">Misiones</th>
                 <th className="num">Estrellas</th>
+                <th className="num">Extra</th>
                 <th className="num">Errores</th>
                 <th className="num">Pistas</th>
                 <th>Última actividad</th>
@@ -78,6 +81,7 @@ export function Alumnos({ datos }: { datos: DatosPanel }) {
                     <td className="num">{c.xp}</td>
                     <td className="num">{c.completadas}</td>
                     <td className="num">{c.estrellas}</td>
+                    <td className="num">{c.extras}</td>
                     <td className="num">{c.errores}</td>
                     <td className="num">{c.pistas}</td>
                     <td>{fechaHora(ultima)}</td>
@@ -85,7 +89,7 @@ export function Alumnos({ datos }: { datos: DatosPanel }) {
                   </tr>
                   {abierto === u.uid && (
                     <tr className="profesor__detalle">
-                      <td colSpan={11}>
+                      <td colSpan={12}>
                         <Detalle progreso={datos.progresos[u.uid]?.progreso} />
                       </td>
                     </tr>
@@ -125,7 +129,15 @@ function Detalle({ progreso }: { progreso: Parameters<typeof detalleAlumno>[0] }
               {d.retosHechos}/{d.retos}
             </td>
             <td className="num">{d.xp}</td>
-            <td className="num">{d.completada ? '★'.repeat(d.estrellas) : '—'}</td>
+            <td className="num">
+              {d.completada ? '★'.repeat(d.estrellas) : '—'}
+              {d.extra && (
+                <span className="extra-color" title="Reto extra superado">
+                  {' '}
+                  ★<span className="visualmente-oculto"> y la extra</span>
+                </span>
+              )}
+            </td>
             <td className="num">{d.errores}</td>
             <td className="num">{d.pistas}</td>
           </tr>

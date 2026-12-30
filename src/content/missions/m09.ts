@@ -26,6 +26,8 @@ export const m09: MissionDef = {
       id: 'm09-t1',
       texto:
         'Un fichero `.bat` (un **script**) es una lista de órdenes guardada en un fichero: al ejecutarlo, CMD las hace todas seguidas. Sirve para automatizar tareas que repites a menudo: las escribes una vez y las lanzas cuando quieras. Hay varias formas de crearlo: con el Bloc de notas (`notepad`), con `copy con` o con redirecciones (`echo ... >> fichero`, misión 8). Empieza por la más rápida, `copy con`, que copia lo que tecleas (*con* es la consola) a un fichero: escribe `copy con hola.bat`, pulsa Enter, escribe la línea `echo Hola Matrix` y Enter, y termina con **Ctrl+Z** y **Enter**. Verás `1 archivo(s) copiado(s).`',
+      explicacion:
+        'Mientras escribías no pasaba nada: `copy con` iba guardando cada línea. **Ctrl+Z** marcó el final, y el mensaje `1 archivo(s) copiado(s).` confirma que `hola.bat` existe. Es un fichero de texto normal: podrías verlo con `type hola.bat`.',
       comandoSugerido: 'copy con hola.bat',
       solucion: { comandos: ["copy con hola.bat"], ficheros: { "C:\\Scripts\\hola.bat": "echo Hola Matrix\n" } },
       validador: { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`(^|\n)\s*echo\s+Hola Matrix\s*(\n|$)` }] },
@@ -34,12 +36,14 @@ export const m09: MissionDef = {
       id: 'm09-t2',
       texto:
         'Ejecútalo escribiendo su nombre: `hola` (o `hola.bat`). Verás primero la orden con el prompt y luego su resultado: CMD te enseña cada comando antes de ejecutarlo.',
+      explicacion:
+        'Primero salió `C:\\Scripts>echo Hola Matrix`, la orden con su prompt, y debajo el resultado, `Hola Matrix`. Es el **eco**: por defecto, un script enseña cada orden antes de ejecutarla. Útil para buscar errores, pero queda feo para quien lo usa.',
       comandoSugerido: 'hola',
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
-          { t: 'out', contiene: 'Hola Matrix', ambito: 'ultimo' },
+          { nombre: 'Ejecutar hola', t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
+          { nombre: 'Hola Matrix en pantalla', t: 'out', contiene: 'Hola Matrix', ambito: 'ultimo' },
         ],
       },
     },
@@ -47,13 +51,16 @@ export const m09: MissionDef = {
       id: 'm09-t3',
       texto:
         'Con `copy con` no puedes volver a una línea ya escrita, así que para corregir o para scripts largos se usa un editor: `notepad hola.bat` abre el Bloc de notas del aula. Para que no se vean los comandos, añade **al principio** la línea `@echo off` (`echo off` apaga el eco; la `@` oculta esa misma línea). Guarda con **Ctrl+S**, cierra con **Esc** y vuelve a ejecutar `hola`.',
+      explicacion:
+        'Ahora solo sale `Hola Matrix`: `@echo off` apagó el eco y ya no se ven las órdenes. Por eso casi todos los scripts empiezan con esa línea. Y con `notepad` puedes volver a abrir el fichero y cambiar lo que quieras.',
       comandoSugerido: 'notepad hola.bat',
       solucion: { comandos: ["notepad hola.bat", "hola"], ficheros: { "C:\\Scripts\\hola.bat": "@echo off\necho Hola Matrix\n" } },
       validador: {
         t: 'seq',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`^\s*@echo off` }] },
-          { t: 'ran', patron: r`^hola(\.bat)?$`, flags: 'i' },
+          { nombre: '@echo off al principio', t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\hola.bat', regex: r`^\s*@echo off` }] },
+          // La última salida, no `ran`: ejecutarlo antes de editarlo no cuenta.
+          { nombre: 'Ejecutado sin ver los comandos', t: 'out', regex: r`^Hola Matrix`, flags: 'i', ambito: 'ultimo' },
         ],
       },
     },
@@ -68,6 +75,8 @@ export const m09: MissionDef = {
       id: 'm09-t5',
       texto:
         'Si un script se queda esperando o no acaba, **Ctrl+C** lo interrumpe y CMD pregunta `¿Desea terminar el trabajo por lotes (S/N)?`. Ejecuta `pausa`, pulsa Ctrl+C cuando se pare y responde `S`.',
+      explicacion:
+        'El script se paró en `pause` esperando una tecla. Al pulsar Ctrl+C, CMD preguntó `¿Desea terminar el trabajo por lotes (S/N)?`; con `S` el script terminó sin hacer el resto. Si un script se te queda colgado, ya sabes cómo pararlo.',
       comandoSugerido: 'pausa',
       solucion: { comandos: ["pausa"], respuestas: ["^C", "S"] },
       validador: { t: 'out', contiene: '¿Desea terminar el trabajo por lotes (S/N)?', ambito: 'cualquiera' },
@@ -76,6 +85,8 @@ export const m09: MissionDef = {
       id: 'm09-t6',
       texto:
         'En esta carpeta hay `programa.exe` y `programa.bat`. Si escribes solo `programa`, Windows busca en este orden: `.COM`, `.EXE`, `.BAT`, `.CMD` (variable `PATHEXT`), así que **gana el `.exe`**. Compruébalo escribiendo `programa`. (Para ejecutar el `.bat` tendrías que escribir `programa.bat`.) Recuerda que `exit` escrito en la consola cierra la misión; dentro de un `.bat`, en Windows cerraría la ventana entera (aquí solo termina el script), por eso para acabar un script se usa `exit /b`.',
+      explicacion:
+        'Respondió `programa.exe`, no el `.bat`: con el mismo nombre, el `.exe` va antes en el orden de `PATHEXT`. Por eso conviene no llamar a tus scripts igual que un programa que ya exista.',
       comandoSugerido: 'programa',
       validador: { t: 'out', contiene: 'Soy programa.exe', ambito: 'ultimo' },
     },
@@ -88,8 +99,8 @@ export const m09: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'ran', patron: r`^copy\s+con\s+"?saludo\.bat"?$`, flags: 'i' },
-          { t: 'script', ruta: 'C:\\Scripts\\saludo.bat', casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }] },
+          { nombre: 'Creado con copy con', t: 'ran', patron: r`^copy\s+con\s+"?saludo\.bat"?$`, flags: 'i' },
+          { nombre: 'Muestra Hola Matrix', t: 'script', ruta: 'C:\\Scripts\\saludo.bat', casos: [{ salidaEsperada: ['Hola Matrix'], modo: 'contiene' }] },
         ],
       },
       pista1: '`copy con` copia lo que escribes en la consola (CON) a un fichero. Para terminar, Ctrl+Z y Enter.',
@@ -105,6 +116,7 @@ export const m09: MissionDef = {
         t: 'all',
         items: [
           {
+            nombre: '@echo off, comentario y echo.',
             t: 'fs',
             asserts: [
               { contenido: 'C:\\Scripts\\limpio.bat', regex: r`^\s*@echo off` },
@@ -112,7 +124,7 @@ export const m09: MissionDef = {
               { contenido: 'C:\\Scripts\\limpio.bat', regex: r`(^|\n)\s*echo\.\s*(\n|$)` },
             ],
           },
-          { t: 'script', ruta: 'C:\\Scripts\\limpio.bat', casos: [{ salidaEsperada: ['', 'Sistema limpio'], modo: 'igual' }] },
+          { nombre: 'Muestra solo lo pedido', t: 'script', ruta: 'C:\\Scripts\\limpio.bat', casos: [{ salidaEsperada: ['', 'Sistema limpio'], modo: 'igual' }] },
         ],
       },
       pista1: 'Cuatro líneas: la que apaga el eco, la del comentario, la de la línea en blanco y la del mensaje.',
@@ -178,8 +190,9 @@ export const m09: MissionDef = {
       validador: {
         t: 'all',
         items: [
-          { t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\info.bat', regex: r`^\s*@echo off` }] },
+          { nombre: 'Sin mostrar los comandos', t: 'fs', asserts: [{ contenido: 'C:\\Scripts\\info.bat', regex: r`^\s*@echo off` }] },
           {
+            nombre: 'Informe completo y pausa final',
             t: 'script',
             ruta: 'C:\\Scripts\\info.bat',
             casos: [

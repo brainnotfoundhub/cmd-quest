@@ -64,3 +64,18 @@ Después ya no se puede repetir, y tu cuenta no se puede desactivar ni perder el
 
 En la web: **Panel del profesor → Alta de una cuenta** (usuario, nombre, apellidos, contraseña). En el
 mismo panel desbloqueas misiones y activas o desactivas cuentas. Una cuenta desactivada sale al momento.
+
+### Resetear una cuenta
+
+**Panel del profesor → Usuarios → Resetear** deja la cuenta como recién creada, sin vuelta atrás: borra misiones,
+estrellas, logros, XP, rankings y notas de La Prueba, y conserva usuario, contraseña, nombre, alias y rol. Si el alumno
+tiene la web abierta, se le recarga sola.
+
+### Borrar una cuenta
+
+**Panel del profesor → Usuarios → Borrar** elimina la cuenta y todos sus datos, sin vuelta atrás. Tu propia
+cuenta y la del profesor inicial no se pueden borrar.
+
+El usuario y la contraseña siguen guardados en Firebase, aunque ya no sirven para entrar en el juego. Solo hace
+falta quitarlos si quieres volver a usar ese nombre: Firebase → **Authentication → Usuarios** → busca
+`usuario@cmdquest.local` → menú **⋮** de la fila → **Borrar cuenta**.

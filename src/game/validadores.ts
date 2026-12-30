@@ -14,6 +14,8 @@ import {
   Shell,
   type Vfs,
   deserializarVfs,
+  formatoFecha,
+  formatoHoraCorta,
   formatearRuta,
   rutaAbsoluta,
   rutaPadre,
@@ -32,6 +34,8 @@ export interface EventoOrden {
   prompt: string;
   /** Formato del prompt tras la orden (`$P$G`). */
   formatoPrompt: string;
+  /** Lo que marca el reloj del equipo tras la orden (`dd/mm/aaaa hh:mm`). */
+  reloj?: string;
 }
 
 export interface Contexto {
@@ -41,6 +45,8 @@ export interface Contexto {
 
 export interface Objetivo {
   ok: boolean;
+  /** Lo que ve el alumno en la lista de objetivos. */
+  nombre?: string;
 }
 
 export interface ResultadoValidacion {
@@ -55,7 +61,7 @@ const RELOJ_SCRIPTS = { ahora: () => new Date(2026, 11, 4, 10, 0, 0) };
 export async function validar(v: Validator, ctx: Contexto): Promise<ResultadoValidacion> {
   const objetivos: Objetivo[] = [];
   if (v.t === 'all') {
-    for (const item of v.items) objetivos.push({ ok: (await momento(item, ctx, 0)) >= 0 });
+    for (const item of v.items) objetivos.push({ ok: (await momento(item, ctx, 0)) >= 0, nombre: item.nombre });
     return { ok: objetivos.every((o) => o.ok), objetivos };
   }
   if (v.t === 'seq') {
@@ -65,7 +71,7 @@ export async function validar(v: Validator, ctx: Contexto): Promise<ResultadoVal
       const m = roto ? -1 : await momento(item, ctx, esEstado(item) ? 0 : desde);
       if (m < 0) roto = true;
       else if (!esEstado(item)) desde = m + 1;
-      objetivos.push({ ok: m >= 0 });
+      objetivos.push({ ok: m >= 0, nombre: item.nombre });
     }
     return { ok: !roto, objetivos };
   }
@@ -90,14 +96,21 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
   switch (v.t) {
     case 'ran': {
       const re = new RegExp(v.patron, v.flags);
-      return buscar((e) => re.test(e.linea.trim()));
+      const salida = v.salida === undefined ? null : new RegExp(v.salida, 'm');
+      return buscar((e) => re.test(e.linea.trim()) && (v.en === undefined || mismaRuta(e.cwd, v.en)) && (salida === null || salida.test(e.salida)));
     }
+    case 'reloj':
+      return buscar((e) => {
+        const [fecha, hora] = (e.reloj ?? '').split(' ');
+        return (v.fecha === undefined || fecha === v.fecha) && (v.hora === undefined || hora === v.hora);
+      });
     case 'cwd':
+      if (v.ambito === 'ultimo') return ahora(ev.length > 0 && mismaRuta(ev[ev.length - 1].cwd, v.ruta));
       return buscar((e) => mismaRuta(e.cwd, v.ruta));
     case 'prompt':
       return buscar((e) => e.prompt === v.igual || e.formatoPrompt.toLowerCase() === v.igual.toLowerCase());
     case 'out': {
-      const re = v.regex ? new RegExp(v.regex, 'm') : null;
+      const re = v.regex ? new RegExp(v.regex, `m${v.flags ?? ''}`) : null;
       const cumple = (e: EventoOrden) =>
         (v.contiene === undefined || e.salida.includes(v.contiene)) &&
         (re === null || re.test(e.salida)) &&
@@ -107,6 +120,10 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
         return i >= desde && cumple(ev[i]) ? i : -1;
       }
       return buscar(cumple);
+    }
+    case 'nunca': {
+      const re = new RegExp(v.patron, v.flags);
+      return ahora(!ev.some((e) => re.test(e.linea.trim())));
     }
     case 'fs':
       return ahora(v.asserts.every((a) => comprobarFs(ctx.vfs, a) === null));
@@ -139,16 +156,22 @@ async function momento(v: Validator, ctx: Contexto, desde: number): Promise<numb
 }
 
 /**
- * Validadores de estado (`fs`, `script`): miran cómo está el disco ahora, no el historial.
+ * Validadores de estado (`fs`, `script`) y `nunca` (todo el historial): se miran ahora, no en un momento.
  * En un `seq` no ocupan posición: si no, un `out` posterior nunca podría ir "después".
  */
 function esEstado(v: Validator): boolean {
-  return v.t === 'fs' || v.t === 'script';
+  return v.t === 'fs' || v.t === 'script' || v.t === 'nunca';
 }
 
 function mismaRuta(a: string, b: string): boolean {
   const n = (x: string) => x.replace(/\\+$/, '').toLowerCase();
   return n(a) === n(b);
+}
+
+/** Lo que marca el reloj del equipo, para `EventoOrden.reloj`. */
+export function marcaReloj(s: Shell): string {
+  const ahora = s.reloj.ahora();
+  return `${formatoFecha(ahora)} ${formatoHoraCorta(ahora)}`;
 }
 
 // ------------------------------------------------------------------ sistema de ficheros

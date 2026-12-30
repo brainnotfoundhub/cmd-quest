@@ -1,13 +1,15 @@
-// Cada reto de las 12 misiones se supera ejecutando su solución de referencia en su escenario
+// Cada reto (y cada reto extra) se supera ejecutando su solución de referencia en su escenario
 // (GDD 10 y NOTAS_misiones), con el mismo motor de validadores que usa la pantalla de misión.
 
 import { describe, expect, it } from 'vitest';
 import { MISIONES } from '../../src/content/missions';
+import { EXTRAS } from '../../src/content/missions/extras';
+import type { ExtraDef, MissionDef } from '../../src/content/missions/types';
 import { type Editor, type Entrada, SalidaCapturada, formatearRuta } from '../../src/engine';
 import { crearEscenario } from '../../src/game/escenario';
-import { type EventoOrden, validar } from '../../src/game/validadores';
+import { type EventoOrden, marcaReloj, validar } from '../../src/game/validadores';
 
-const retos = MISIONES.flatMap((m) => m.retos.map((r) => [r.id, m, r] as const));
+const retos: [string, MissionDef, ExtraDef][] = MISIONES.flatMap((m) => [...m.retos, EXTRAS[m.id]].map((r): [string, MissionDef, ExtraDef] => [r.id, m, r]));
 
 describe('cada reto se supera con su solución de referencia', () => {
   it.each(retos)('%s', async (_id, m, r) => {
@@ -44,7 +46,7 @@ describe('cada reto se supera con su solución de referencia', () => {
         codigos: res.codigos,
         cwd: formatearRuta(shell.rutaActual()),
         prompt: shell.textoPrompt(),
-        formatoPrompt: shell.formatoPrompt,
+        formatoPrompt: shell.formatoPrompt, reloj: marcaReloj(shell),
       });
     }
     const resultado = await validar(r.validador, { eventos, vfs: shell.vfs });

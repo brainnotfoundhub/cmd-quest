@@ -10,9 +10,10 @@ Web: https://brainnotfoundhub.github.io/cmd-quest/
 
 Fases **F0 a F9** hechas; falta la **F10** (piloto con 2 o 3 alumnos para calibrar la Prueba).
 
-- 12 misiones con tutorial, retos, pistas, XP, estrellas, rangos y 10 logros.
+- 13 misiones con tutorial, retos, un reto extra opcional, pistas, XP, estrellas, rangos y 12 logros.
 - La Prueba final: 22 tareas en 5 niveles, nota 0-10 que solo ve el profesor.
-- Panel del profesor: resumen, alumnos, desbloqueo, ranking, Prueba, altas (también por CSV) y migración.
+- Panel del profesor: resumen, progreso de los alumnos, desbloqueo, ranking, Prueba, altas (también por CSV) y migración.
+- Transparencias de clase por misión: se manejan desde el panel, con notas, y se proyectan en otra ventana (`src/content/transparencias`).
 - Laboratorio con disco propio en el navegador, Perfil, ranking en tiempo real.
 - Sin las variables de Firebase, la web funciona en **modo local** (sin cuentas, progreso en el navegador).
 
@@ -61,4 +62,4 @@ tests/         pruebas Vitest (tests/reglas: con el emulador)
 
 ## Despliegue
 
-Cada push a `main` publica la web con `.github/workflows/deploy.yml`. Requiere, una sola vez, en **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Cada push a `main` publica la web con `.github/workflows/deploy.yml`. Es la única versión publicada: la antigua `/cmd-quest/dev/` redirige a ella (`public/dev/index.html`). Requiere, una sola vez, en **Settings → Pages → Build and deployment → Source: GitHub Actions**.

@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './nave.css';
 
 *,
 *::before,
@@ -18,7 +19,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--fuente-mono);
+  font-family: var(--fuente-titulo);
   color: var(--acento);
   font-weight: 600;
 }
@@ -70,6 +71,9 @@ pre {
   border-radius: var(--radio);
   padding: 0.4rem 0.9rem;
   text-decoration: none;
+  font-family: var(--fuente-hud);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     filter var(--transicion),
@@ -103,10 +107,85 @@ pre {
   color: var(--acento-vivo);
 }
 
+.boton--peligro {
+  color: #1c0707;
+  background: var(--error);
+  border-color: var(--error);
+}
+
+/* Todos los checkbox se ven como un interruptor del puente de mando. */
+label:has(> input[type='checkbox']) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.3rem;
+  height: 1.2rem;
+  margin: 0;
+  background: #021406;
+  border: 1px solid #4e6b57;
+  border-radius: var(--radio);
+  cursor: pointer;
+  transition:
+    background-color var(--transicion),
+    border-color var(--transicion),
+    box-shadow var(--transicion);
+}
+
+input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: 0.95rem;
+  background: #5d7267;
+  border-radius: 1px;
+  transition:
+    transform var(--transicion),
+    background-color var(--transicion);
+}
+
+input[type='checkbox']:checked {
+  background: rgb(46 230 107 / 0.18);
+  border-color: var(--acento);
+}
+
+input[type='checkbox']:checked::before {
+  background: var(--acento);
+  transform: translateX(1.03rem);
+}
+
+label:hover > input[type='checkbox'] {
+  border-color: var(--acento);
+  box-shadow: var(--halo);
+}
+
+/* Con contraste alto el sistema quita los fondos: se deja la casilla normal. */
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+    width: 1.2rem;
+  }
+
+  input[type='checkbox']::before {
+    display: none;
+  }
+}
+
 .pagina {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.2rem var(--margen-pagina) 3rem;
+}
+
+.pagina h1 {
+  margin: 0 0 0.6rem;
 }
 
 .estrellas {
@@ -236,4 +315,37 @@ pre {
   .codigo__trozo:not(:last-child)::after {
     content: '\200B';
   }
+}
+
+/* Retos extra: azul, para no confundir su estrella con las tres de la misión. */
+.extra-color,
+.tutor__etiqueta.extra-color {
+  color: var(--extra);
+}
+
+.estrella--extra {
+  margin-left: 0.35rem;
+}
+
+.boton.boton--extra {
+  background: var(--extra);
+  border-color: var(--extra);
+  color: #04141c;
+}
+
+.boton.boton--extra-secundario {
+  background: transparent;
+  border-color: rgb(111 211 255 / 0.55);
+  color: var(--extra);
+}
+
+/* En el juego no se puede seleccionar texto para copiarlo (SinCopiar.tsx). Los campos, sí. */
+.sin-copiar body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sin-copiar :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
 }

@@ -3,8 +3,11 @@
 
 import { EMAIL_DOMAIN } from '../config';
 import type { Progreso, ProgresoMision, PruebaEnCurso } from '../game/progreso';
+import { type ConfigVigilancia, VIGILANCIA_INICIAL } from '../game/vigilancia';
 
-export type Rol = 'alumno' | 'profesor';
+/** `tester`: juega igual que un alumno, pero no sale en el ranking ni cuenta en las medias. */
+export type Rol = 'alumno' | 'profesor' | 'tester';
+export const ROLES: readonly Rol[] = ['alumno', 'tester', 'profesor'];
 
 export interface UsuarioDoc {
   usuario: string;
@@ -14,14 +17,38 @@ export interface UsuarioDoc {
   rol: Rol;
   activo: boolean;
   esInicial?: boolean;
+  /** Timestamp de Firestore. Cambia al resetear la cuenta: ver `creacionDe`. */
+  creadoEn?: unknown;
+}
+
+/** Fecha de creación (ms) de una cuenta, que identifica a qué «vida» pertenece un progreso. 0: no consta. */
+export function creacionDe(u: Pick<UsuarioDoc, 'creadoEn'> | undefined): number {
+  return fecha(u?.creadoEn);
 }
 
 export interface ConfigGlobal {
   desbloqueadoHasta: number;
   rankingActivo: boolean;
+  /** Cuántos puestos del ranking ven los alumnos; 0 = todos. Los profesores lo ven entero. */
+  rankingTop: number;
+  /** Misiones cuyo reto extra no ven los alumnos. Vacío: todos activos. */
+  extrasDesactivados: number[];
+  /** Aviso al profesor de quién deja la ventana del juego. */
+  vigilancia: ConfigVigilancia;
 }
 
-export const CONFIG_INICIAL: ConfigGlobal = { desbloqueadoHasta: 1, rankingActivo: false };
+/** Puestos del ranking que ven los alumnos si el profesor no lo cambia. */
+export const RANKING_TOP_INICIAL = 10;
+/** Opciones del panel del profesor (0 = todos). Las reglas aceptan de 0 a 100. */
+export const OPCIONES_RANKING_TOP = [3, 5, 10, 15, 20, 30, 0] as const;
+
+export const CONFIG_INICIAL: ConfigGlobal = {
+  desbloqueadoHasta: 1,
+  rankingActivo: false,
+  rankingTop: RANKING_TOP_INICIAL,
+  extrasDesactivados: [],
+  vigilancia: VIGILANCIA_INICIAL,
+};
 
 interface RetoDoc {
   xp: number;

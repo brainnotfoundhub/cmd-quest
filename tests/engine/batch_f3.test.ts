@@ -231,6 +231,30 @@ describe('for', () => {
     expect((await ejecutar('f')).texto).toBe('fuera\n');
   });
 
+  it('un goto dentro del .bat llamado con call no corta el for', async () => {
+    const { ejecutar } = montar({
+      'f.bat': '@echo off\nfor %%i in (1 2 3) do call g.bat %%i\necho fin\n',
+      'g.bat': '@echo off\nif "%1"=="1" goto uno\necho otro %1\ngoto salir\n:uno\necho uno\n:salir\n',
+    });
+    expect((await ejecutar('f')).texto).toBe('uno\notro 2\notro 3\nfin\n');
+  });
+
+  it('las redirecciones y tuberías tras do son de la orden del for, en cada vuelta', async () => {
+    const { ejecutar } = montar({
+      'f.bat': '@echo off\nfor %%i in (a b) do echo %%i > ultimo.txt\nfor %%i in (a b) do echo %%i >> todos.txt\nfor %%i in (a b) do find "a" nada%%i.txt > nul && echo si %%i || echo no %%i\nfor %%i in (a b) do echo %%i | find "b"\n',
+      'nadaa.txt': 'a',
+      'nadab.txt': 'b',
+    });
+    expect((await ejecutar('f')).texto).toBe('si a \nno b\nb \n');
+    expect((await ejecutar('type ultimo.txt')).texto).toMatch(/^b\s*$/);
+    expect((await ejecutar('type todos.txt')).texto).toMatch(/^a\s+b\s*$/);
+  });
+
+  it('un if que no se cumple no crea el fichero de su redirección', async () => {
+    const { ejecutar } = montar({ 'f.bat': '@echo off\nif "a"=="b" echo x > nuevo.txt\nif exist nuevo.txt echo mal\necho fin ^> aqui\nif "a"=="a" echo b ^> c\n' });
+    expect((await ejecutar('f')).texto).toBe('fin > aqui\nb > c\n');
+  });
+
   it('for /f y compañía quedan fuera; %%i en la consola da error', async () => {
     const { ejecutar } = montar();
     expect((await ejecutar('for /f %i in (a) do echo %i')).codigos).toEqual(['FUERA_DE_AULA']);

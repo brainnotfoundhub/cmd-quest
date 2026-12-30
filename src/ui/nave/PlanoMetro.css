@@ -1,0 +1,435 @@
+/* Plano de metro del mapa de misiones. Dentro de .plano__mapa, 1cqw es el 1 % del ancho del plano:
+   estaciones y nombres crecen y encogen con él. */
+
+.plano {
+  position: relative;
+  height: clamp(20rem, calc(100vh - var(--resto, 23.5rem)), 56rem);
+  overflow: hidden;
+  background: #03100b;
+}
+
+.plano__zoom,
+.plano__ciudad,
+.plano__caja {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plano__caja {
+  container-type: size;
+}
+
+/* Funde la ciudad con la barra de estado de arriba. */
+.plano__zoom::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 6rem;
+  background: linear-gradient(rgb(2 13 7 / 0.95), transparent);
+  pointer-events: none;
+}
+
+/* Deja sitio a la barra de estado. */
+.plano__caja {
+  z-index: 2;
+  top: 1.8rem;
+  height: calc(100% - 1.8rem);
+  /* Ancho del plano: el que quepa sin deformarlo. */
+  --ancho-plano: min(100cqw, 100cqh * 1508 / 680);
+}
+
+.plano__mapa {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--ancho-plano);
+  aspect-ratio: 1508 / 680;
+  container-type: inline-size;
+}
+
+.plano__vias {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.via {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.via--sombra {
+  stroke: rgb(0 8 3 / 0.55);
+  stroke-width: 20;
+}
+
+.via--funda {
+  stroke: #03130a;
+  stroke-width: 22;
+}
+
+.via__color {
+  stroke-width: 12;
+}
+
+.via__brillo {
+  stroke-width: 26;
+  opacity: 0.22;
+}
+
+.via--abierta .via__centro {
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 2.4;
+}
+
+.via--cerrada .via__color {
+  opacity: 0.45;
+}
+
+.via--cerrada .via__centro {
+  stroke: #03130a;
+  stroke-width: 7;
+}
+
+.via__ramal {
+  fill: none;
+  stroke: var(--extra);
+  stroke-width: 4;
+}
+
+.tren__halo {
+  fill: rgb(255 255 255 / 0.3);
+}
+
+.tren__vagon {
+  fill: #f4fff8;
+}
+
+.tren__ventana {
+  fill: #0d5a2e;
+}
+
+.plano__estaciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.estacion__boton,
+.estacion__extra {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.estacion__boton {
+  width: max(2.3rem, 3.6cqw);
+  height: max(2.3rem, 3.6cqw);
+  color: var(--linea);
+}
+
+.estacion__marca {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 3cqw;
+  min-width: 1.6rem;
+  aspect-ratio: 1;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: max(0.8rem, 1.5cqw);
+  line-height: 1;
+  color: #04200f;
+  background: var(--linea);
+  border: max(2px, 0.24cqw) solid #eafff1;
+  border-radius: 50%;
+  box-shadow:
+    0 0.45cqw 0 0.1cqw #021008,
+    0 0 1.2cqw var(--linea);
+  transition: transform var(--transicion);
+}
+
+.estacion--disponible .estacion__marca,
+.estacion--en-curso .estacion__marca {
+  background: #ffffff;
+}
+
+.estacion--en-curso .estacion__marca {
+  border-color: var(--aviso);
+}
+
+.estacion--bloqueada .estacion__marca {
+  color: #8fc0a0;
+  background: #0a2415;
+  border-color: #5c8a69;
+  box-shadow: 0 0.45cqw 0 0.1cqw #021008;
+}
+
+.estacion--prueba .estacion__marca {
+  width: 3.8cqw;
+  font-size: max(0.9rem, 1.75cqw);
+}
+
+.estacion--prueba.estacion--bloqueada .estacion__marca {
+  color: #ffb0ac;
+  background: #3a0d10;
+  border-color: var(--linea);
+}
+
+/* La elegida lleva un aro; la siguiente misión, además, hace ondas. */
+.estacion__marca::before,
+.estacion--llama .estacion__marca::after {
+  content: '';
+  position: absolute;
+  inset: -0.85cqw;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.estacion--elegida .estacion__marca::before {
+  border-color: #ffffff;
+  box-shadow: 0 0 0.9cqw #ffffff;
+}
+
+.estacion--llama .estacion__marca::after {
+  border-color: #e2ffec;
+  animation: estacion-llama 2.4s ease-out infinite;
+}
+
+@keyframes estacion-llama {
+  from {
+    transform: scale(0.75);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.estacion__boton:hover .estacion__marca,
+.estacion__extra:hover {
+  transform: scale(1.12);
+}
+
+.estacion__extra:hover {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.estacion__nombre {
+  position: absolute;
+  width: max-content;
+  max-width: max(5.5rem, 10.6cqw);
+  padding: 0.1em 0.35em;
+  font-family: var(--fuente-hud);
+  font-size: clamp(0.76rem, 1.15cqw, 1.3rem);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--acento-vivo);
+  background: rgb(2 14 7 / 0.84);
+  border: 1px solid transparent;
+}
+
+.estacion--abajo .estacion__nombre {
+  top: calc(100% + 0.25cqw);
+}
+
+.estacion--arriba .estacion__nombre {
+  bottom: calc(100% + 0.25cqw);
+}
+
+.estacion--derecha .estacion__nombre {
+  left: calc(100% + 0.35cqw);
+  text-align: left;
+}
+
+.estacion--disponible .estacion__nombre,
+.estacion--en-curso .estacion__nombre {
+  color: #ffffff;
+}
+
+.estacion--bloqueada .estacion__nombre {
+  color: #8db59a;
+}
+
+.estacion--prueba .estacion__nombre {
+  color: #ff9a9a;
+}
+
+.estacion--elegida .estacion__nombre {
+  color: #ffffff;
+  border-color: var(--acento-vivo);
+}
+
+.estacion__extra {
+  /* Por encima de los nombres de las estaciones vecinas. */
+  z-index: 1;
+  width: max(1.45rem, 1.9cqw);
+  height: max(1.45rem, 1.9cqw);
+  font-size: max(0.85rem, 1.15cqw);
+  line-height: 1;
+  color: var(--extra);
+  background: #04200f;
+  border: 2px solid var(--extra);
+  border-radius: 50%;
+  transition:
+    transform var(--transicion),
+    box-shadow var(--transicion);
+}
+
+.estacion__extra--hecho {
+  color: #04200f;
+  background: var(--extra);
+}
+
+.estacion__extra--elegido {
+  border-color: #ffffff;
+  box-shadow: 0 0 14px var(--extra);
+}
+
+/* En la esquina del monitor, aunque el plano no llegue hasta ella, con el mismo margen a la derecha que abajo.
+   Su tamaño sigue al del plano. */
+.lineas {
+  --u: calc(var(--ancho-plano) / 100);
+  --margen: 3.5cqh;
+  position: absolute;
+  right: var(--margen);
+  bottom: var(--margen);
+  width: calc(26 * var(--u));
+  box-sizing: border-box;
+  padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.9 * var(--u));
+  font-family: var(--fuente-hud);
+  font-size: clamp(0.72rem, calc(1.25 * var(--u)), 1.35rem);
+  color: #d8ffe5;
+  background: rgb(2 14 7 / 0.93);
+  border: 1px solid #1cb058;
+}
+
+.lineas__titulo {
+  margin: 0 0 0.35em;
+  font-family: var(--fuente-titulo);
+  font-size: 1.3em;
+  line-height: 1.2;
+  color: #eafff1;
+}
+
+.lineas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45em;
+}
+
+.lineas li {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.lineas__numero {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  color: #04200f;
+  background: var(--linea);
+  border-radius: 0.25em;
+}
+
+.lineas__nombre {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* Cuatro huecos siempre, para que los puntos de todas las líneas queden alineados. */
+.lineas__paradas {
+  display: flex;
+  gap: 0.5em;
+  width: 4.7em;
+}
+
+.lineas__parada {
+  box-sizing: border-box;
+  width: 0.8em;
+  height: 0.8em;
+  border: 2px solid var(--linea);
+  border-radius: 50%;
+}
+
+.lineas__parada--hecha {
+  background: var(--linea);
+}
+
+/* Al conectar, el plano se acerca a la estación y se oscurece. */
+.plano__zoom {
+  transition:
+    transform 800ms cubic-bezier(0.6, 0, 0.9, 0.5),
+    opacity 800ms ease-in;
+}
+
+.plano--entrando .plano__zoom {
+  transform: scale(4.5);
+  opacity: 0.12;
+}
+
+.plano__conexion {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0.8rem 1.6rem;
+  font-family: var(--fuente-hud);
+  font-size: 1.3rem;
+  white-space: nowrap;
+  color: #eafff1;
+  background: rgb(2 14 7 / 0.92);
+  border: 2px solid var(--acento-vivo);
+}
+
+/* En pantallas estrechas el plano no se encoge: se desplaza a los lados. */
+@media (max-width: 760px) {
+  .plano {
+    height: 30rem;
+  }
+
+  .plano__caja {
+    top: 5.5rem;
+    height: calc(100% - 5.5rem);
+    overflow-x: auto;
+    --ancho-plano: 56rem;
+  }
+
+  .plano__mapa {
+    margin: auto 0;
+  }
+
+  /* Va con el plano al desplazarlo, en su extremo derecho. */
+  .lineas {
+    right: auto;
+    left: calc(74 * var(--u) - var(--margen));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estacion--llama .estacion__marca::after {
+    animation: none;
+  }
+}

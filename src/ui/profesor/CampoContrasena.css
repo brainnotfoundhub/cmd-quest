@@ -1,0 +1,49 @@
+.contrasena {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.contrasena__caja {
+  position: relative;
+}
+
+.contrasena__caja .campo {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 2.6rem;
+}
+
+/* Edge pinta su propio ojo: con el nuestro basta. */
+.contrasena__caja .campo::-ms-reveal {
+  display: none;
+}
+
+.contrasena__ojo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.contrasena__ojo:hover,
+.contrasena__ojo:focus-visible {
+  color: var(--acento);
+}
+
+.contrasena__ojo svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -55,7 +55,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
   {
     id: '1.4',
     nivel: 1,
-    enunciado: 'Estás en `Documents`. Ve a la carpeta `Pictures`, que está al lado (dentro de `C:\\Users\\Alumno`).',
+    enunciado: 'Estás en `Documents`. Ve a la carpeta `C:\\Users\\Alumno\\Pictures`.',
     cwd: r`C:\Users\Alumno\Documents`,
     validador: { t: 'cwd', ruta: r`C:\Users\Alumno\Pictures` },
     solucion: { comandos: [r`cd ..\Pictures`] },
@@ -63,7 +63,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
   {
     id: '1.5',
     nivel: 1,
-    enunciado: 'Hay un proceso intruso, `agente_smith.exe`, que no obedece si se le pide que se cierre. Ciérralo.',
+    enunciado: 'Hay un proceso intruso, `agente_smith.exe`. Ciérralo.',
     cwd: r`C:\Users\Alumno`,
     validador: { t: 'out', regex: r`^Correcto: se terminó el proceso ("agente_smith\.exe" )?con PID 6660\.`, ambito: 'cualquiera' },
     solucion: { comandos: ['taskkill /im agente_smith.exe /f'] },
@@ -80,7 +80,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
   {
     id: '2.2',
     nivel: 2,
-    enunciado: 'Con `echo`, crea el fichero `notas.txt` dentro de `docs` con el texto `Hola Neo`.',
+    enunciado: 'Crea el fichero `notas.txt` dentro de `docs` con el texto `Hola Neo`.',
     cwd: r`C:\Trabajo\Proyecto`,
     setup: { C: { Trabajo: { Proyecto: { src: {}, docs: {} } } } },
     validador: { t: 'fs', asserts: [{ contenido: r`C:\Trabajo\Proyecto\docs\notas.txt`, lineas: ['Hola Neo'] }] },
@@ -157,7 +157,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
     id: '3.3',
     nivel: 3,
     enunciado:
-      'Con `xcopy`, copia la carpeta `C:\\Fotos` entera (subcarpetas, también las vacías) a `D:\\Copia\\Fotos`.',
+      'Copia la carpeta `C:\\Fotos` entera, con todas sus subcarpetas, a `D:\\Copia\\Fotos`.',
     cwd: 'C:\\',
     setup: { C: { Fotos: FOTOS } },
     validador: { t: 'fs', asserts: [{ arbolIgual: r`D:\Copia\Fotos`, esperado: FOTOS }] },
@@ -176,7 +176,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
     id: '3.5',
     nivel: 3,
     enunciado:
-      'Deja `D:\\Espejo` **idéntica** a `C:\\Trabajo\\Web`, subcarpetas incluidas: lo que falte se copia y lo que sobre en `D:\\Espejo` se borra. Usa `robocopy`.',
+      'Deja `D:\\Espejo` **idéntica** a `C:\\Trabajo\\Web`, subcarpetas incluidas: no puede faltar ni sobrar nada.',
     cwd: r`C:\Trabajo`,
     setup: {
       C: { Trabajo: { Web: { 'index.html': '<h1>Zion</h1>', css: { 'estilo.css': 'body{}' }, img: {} } } },
@@ -197,7 +197,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
   {
     id: '4.1',
     nivel: 4,
-    enunciado: 'Crea `registro.txt` con dos líneas: `inicio` y después `fin`. Usa `>` para la primera y `>>` para la segunda.',
+    enunciado: 'Crea `registro.txt` con dos líneas: `inicio` y después `fin`. Escribe cada línea con una orden distinta: la segunda se **añade** al fichero con una redirección.',
     cwd: r`C:\Trabajo`,
     validador: {
       t: 'all',
@@ -265,7 +265,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
   {
     id: '5.1',
     nivel: 5,
-    enunciado: 'Crea `hola.bat` que muestre `Hola Mundo` **sin** que se vean los comandos.',
+    enunciado: 'Crea `hola.bat`. Al ejecutarlo, en pantalla se ve **solo** `Hola Mundo`.',
     cwd: r`C:\Scripts`,
     validador: { t: 'script', ruta: r`C:\Scripts\hola.bat`, casos: [{ salidaEsperada: ['Hola Mundo'], modo: 'igual' }] },
     solucion: { comandos: ['notepad hola.bat'], ficheros: { [r`C:\Scripts\hola.bat`]: '@echo off\necho Hola Mundo\n' } },
@@ -288,7 +288,7 @@ export const TAREAS_PRUEBA: readonly TareaPrueba[] = [
   {
     id: '5.3',
     nivel: 5,
-    enunciado: 'Crea `pregunta.bat`: pide el nombre con `set /p` y después lo muestra.',
+    enunciado: 'Crea `pregunta.bat`: pide un nombre por teclado y después lo muestra.',
     cwd: r`C:\Scripts`,
     validador: {
       t: 'script',

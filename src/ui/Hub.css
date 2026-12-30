@@ -142,23 +142,6 @@
   color: var(--acento);
 }
 
-.hub__barra {
-  margin: 0.6rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.hub__barra-llena {
-  color: var(--acento);
-}
-
-.hub__barra-vacia {
-  color: var(--texto-suave);
-  opacity: 0.35;
-}
-
 .hub__marcas {
   display: flex;
   align-items: center;
@@ -209,3 +192,182 @@
   }
 }
 
+
+/* --- Estilo «La nave»: monitor con el plano y el informe -------------------------------- */
+
+.nave {
+  position: relative;
+  z-index: 1;
+  padding: 0.5rem var(--margen-pagina) 2rem;
+}
+
+.nave__monitor {
+  margin: 1.8rem 16px 1.8rem;
+}
+
+/* Barra de estado, encima de la ciudad. */
+.nave__estado {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.9rem 1.6rem 0;
+  font-family: var(--fuente-hud);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.nave__estado .tecleado {
+  flex: 1;
+}
+
+.nave__estado p {
+  margin: 0;
+  color: var(--acento-vivo);
+}
+
+.nave__progreso {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.nave__barra {
+  width: 12rem;
+  height: 0.75rem;
+  border: 1px solid var(--acento);
+}
+
+.nave__barra > span {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+}
+
+.nave__estado .nave__progreso {
+  color: var(--texto);
+}
+
+.nave__estado .nave__extras {
+  color: var(--extra);
+}
+
+/* Informe de la misión elegida: franja inferior del monitor. */
+.informe {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr) auto;
+  gap: 1rem 2rem;
+  align-items: center;
+  min-height: 7.5rem;
+  box-sizing: border-box;
+  padding: 0.9rem 1.8rem;
+  background: #0b1611;
+  border-top: 1px solid var(--acento);
+}
+
+.informe p {
+  margin: 0;
+}
+
+.informe__numero {
+  font-family: var(--fuente-hud);
+  color: var(--acento-vivo);
+}
+
+.informe__titulo {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.1vw, 2.4rem);
+  line-height: 1.1;
+  color: var(--texto);
+}
+
+.informe__texto {
+  max-width: 80ch;
+}
+
+.informe .informe__datos {
+  margin-top: 0.4rem;
+  font-family: var(--fuente-hud);
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.informe__accion {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.informe__boton {
+  padding: 0.85rem 1.5rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.informe__boton.boton--extra {
+  box-shadow: 0 0 20px rgb(111 211 255 / 0.35);
+}
+
+.informe__boton:not(.boton--secundario, .boton--extra, .boton--extra-secundario) {
+  box-shadow: 0 0 20px rgb(46 230 107 / 0.35);
+}
+
+/* Todo el mapa cabe en la pantalla: el plano ocupa la altura que dejan los avisos y las opciones. */
+.nave:has(> .hub__aviso) {
+  --resto: 27.2rem;
+}
+
+.nave:has(> .hub__profesor) {
+  --resto: 32rem;
+}
+
+/* Portátiles: la franja del informe ocupa lo justo y el plano gana altura. */
+@media (max-height: 850px) {
+  .nave {
+    --resto: 21.7rem;
+  }
+
+  .nave__monitor {
+    margin-block: 1.4rem;
+  }
+
+  .informe {
+    min-height: 6.4rem;
+    padding-block: 0.5rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .informe {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.4fr);
+  }
+
+  .informe__accion {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .informe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .informe__accion {
+    flex-wrap: wrap;
+  }
+
+  .nave__estado {
+    flex-wrap: wrap;
+    padding-inline: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .nave__estado .tecleado {
+    flex-basis: 100%;
+  }
+}

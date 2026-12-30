@@ -7,6 +7,7 @@ Cuentas, configuración global y progreso (GDD 15, 16 y 17).
 - `modelo.ts`: tipos de los documentos (`users`, `config/global`, `progress`) y conversión con el progreso del juego.
 - `servicio.ts`: Auth (usuario → `usuario@cmdquest.local`), puesta en marcha del profesor inicial, listeners,
   transacción de progreso y altas de cuentas desde el panel del profesor.
+- `salidas.ts`: vigilancia (`salidas/{uid}_{día}`): el alumno apunta cuándo deja la ventana del juego y el panel lo escucha.
 - Reglas: `firebase/firestore.rules`, probadas con el emulador en `tests/reglas` (`npm run test:reglas`, necesita Java).
 
 ## Probar en local con emuladores

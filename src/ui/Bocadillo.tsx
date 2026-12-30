@@ -3,8 +3,10 @@
 // botón para seguir. Con `prefers-reduced-motion` el texto sale entero desde el principio.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { contenidoTapado } from './alerta/comun';
 import { AVATAR_TUTOR, TUTOR_NAME } from '../config';
 import { Avatar } from './avatar/Avatar';
+import type { IdAvatar } from './avatar/personajes';
 import { movimientoReducido } from './movimiento';
 import { caracteresEn, repartir } from './tecleo';
 import { Texto } from './Texto';
@@ -19,6 +21,8 @@ interface Props {
   alSeguir: () => void;
   /** Avisa de cuándo termina de hablar (para el texto del bloqueo de la consola). */
   alTerminarDeHablar?: (terminado: boolean) => void;
+  /** Quién habla (por defecto, el Tutor). */
+  quien?: { nombre: string; avatar: IdAvatar };
 }
 
 /** Nodos de texto del contenido, en orden de lectura. */
@@ -29,7 +33,13 @@ function nodosDeTexto(raiz: HTMLElement): Text[] {
   return nodos;
 }
 
-export function Bocadillo({ id, etiqueta, texto, boton, alSeguir, alTerminarDeHablar }: Props) {
+export function Bocadillo({ id, etiqueta, texto, boton, alSeguir, alTerminarDeHablar, quien }: Props) {
+  const nombre = quien?.nombre ?? TUTOR_NAME;
+  const avatar = quien?.avatar ?? AVATAR_TUTOR;
+  const seguir = useRef(alSeguir);
+  useLayoutEffect(() => {
+    seguir.current = alSeguir;
+  });
   const contenido = useRef<HTMLDivElement>(null);
   const [terminado, setTerminado] = useState(() => movimientoReducido());
   const terminar = useRef<() => void>(() => setTerminado(true));
@@ -94,14 +104,16 @@ export function Bocadillo({ id, etiqueta, texto, boton, alSeguir, alTerminarDeHa
     };
   }, [id]);
 
-  // Espacio o Enter mientras habla: mostrar todo el texto.
+  // Espacio o Enter: mientras habla, muestra todo el texto; después, pulsa «Continuar».
   useEffect(() => {
-    if (terminado) return;
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== ' ' && e.key !== 'Enter') return;
+      if (contenidoTapado()) return;
       e.preventDefault();
       e.stopPropagation();
-      terminar.current();
+      if (e.repeat) return;
+      if (terminado) seguir.current();
+      else terminar.current();
     };
     window.addEventListener('keydown', tecla, true);
     return () => window.removeEventListener('keydown', tecla, true);
@@ -111,28 +123,31 @@ export function Bocadillo({ id, etiqueta, texto, boton, alSeguir, alTerminarDeHa
     <div
       className={`bocadillo${terminado ? '' : ' bocadillo--hablando'}`}
       role="dialog"
-      aria-label={`Habla el ${TUTOR_NAME}`}
+      aria-label={`Habla ${nombre}`}
       onClick={() => {
         if (!terminado) terminar.current();
       }}
     >
       <div className="bocadillo__avatar">
-        <Avatar variante={AVATAR_TUTOR} hablando={!terminado} />
+        <Avatar key={avatar} variante={avatar} hablando={!terminado} />
       </div>
       <div className="bocadillo__cuerpo">
         <p className="bocadillo__nombre">
-          {TUTOR_NAME} <small>{etiqueta}</small>
+          {nombre} <small>{etiqueta}</small>
         </p>
         <div className="bocadillo__texto" ref={contenido} aria-hidden="true">
           <Texto key={id} md={texto} />
         </div>
         <div className="bocadillo__pie">
           {terminado ? (
-            <button type="button" className="boton" onClick={alSeguir} autoFocus>
-              {boton} ▸
-            </button>
+            <>
+              <span className="bocadillo__atajo">Espacio / Intro</span>
+              <button type="button" className="boton" onClick={alSeguir} autoFocus>
+                {boton} ▸
+              </button>
+            </>
           ) : (
-            <span>Pulsa Espacio o haz clic para verlo todo</span>
+            <span>Pulsa Espacio o Intro para verlo todo</span>
           )}
         </div>
       </div>

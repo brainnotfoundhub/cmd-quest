@@ -26,20 +26,30 @@ export type FsAssert =
   | { arbolIgual: string; esperado: SeedNode };
 
 export type Validator =
-  | { t: 'ran'; patron: string; flags?: string }
-  | { t: 'cwd'; ruta: string }
+  | { t: 'ran'; patron: string; flags?: string; en?: string; salida?: string }   // [Ampliación] `en`: carpeta en la que se está tras la orden; `salida`: expresión que cumple lo que mostró esa orden
+  | { t: 'reloj'; fecha?: string; hora?: string }   // [Ampliación] el reloj del equipo marca eso tras alguna orden (`dd/mm/aaaa`, `hh:mm`)
+  | { t: 'cwd'; ruta: string; ambito?: 'ultimo' }   // [Ampliación] 'ultimo': hay que estar ahí ahora; si no, basta con haber pasado
   | { t: 'prompt'; igual: string }
   | { t: 'fs'; asserts: FsAssert[] }
   | {
       t: 'out';
       contiene?: string;
       regex?: string;
+      flags?: string;               // [Ampliación] flags extra de `regex` ('i'); 'm' va siempre
       noContiene?: string;          // [Ampliación] la salida NO contiene el texto
       ambito: 'ultimo' | 'cualquiera';
     }
-  | { t: 'all'; items: Validator[] }
-  | { t: 'seq'; items: Validator[] }
+  | { t: 'all'; items: ItemValidador[] }
+  | { t: 'seq'; items: ItemValidador[] }
+  | { t: 'nunca'; patron: string; flags?: string }   // [Ampliación] ninguna orden escrita cumple la expresión (retos extra)
   | { t: 'script'; ruta: string; casos: CasoScript[] };
+
+/**
+ * [Ampliación] Parte de un `all` o `seq`. En el primer nivel de un paso, reto, extra o alerta cada parte
+ * es un objetivo que ve el alumno y lleva `nombre`. El nombre dice qué se pide, nunca cómo: en los extras
+ * y en la alerta roja no hay ayudas, así que solo repite lo que ya dice el enunciado.
+ */
+export type ItemValidador = Validator & { nombre?: string };
 
 export interface CasoScript {
   args?: string[];
@@ -64,6 +74,10 @@ export interface TutorialStep {
   titulo?: string;                       // [Ampliación] nombre corto en la lista de pasos (si falta: comandoSugerido)
   texto: string;
   informativo?: boolean;
+  /** [Ampliación] El paso empieza en una consola nueva abierta como administrador (y ya sigue así). */
+  administrador?: boolean;
+  /** [Ampliación] Qué acaba de ver el alumno: se muestra al completar el paso, antes del siguiente. */
+  explicacion?: string;
   comandoSugerido?: string;
   validador?: Validator;
   solucion?: Solucion;                   // [Ampliación] órdenes del paso cuando no basta con comandoSugerido (pruebas)
@@ -74,14 +88,21 @@ export interface ChallengeDef {
   titulo: string;
   enunciado: string;
   jefe?: boolean;
+  /** [Ampliación] Primero hay que investigar: se permiten más órdenes sin avance antes de contar un fallo. */
+  explorar?: boolean;
   cwd?: string;
   setup?: VfsSeed;
-  promptInicial?: string;                // [Ampliación] formato del prompt al empezar el reto (m01-r5 empieza en `Neo$G`)
+  promptInicial?: string;                // [Ampliación] formato del prompt al empezar el reto (m02-r8 empieza en `Neo$G`)
+  administrador?: boolean;                // [Ampliación] consola abierta como administrador
+  reloj?: string;                        // [Ampliación] fecha y hora del equipo al empezar (`dd/mm/aaaa hh:mm`); si falta, la real
   validador: Validator;
   pista1: string;
   pista2: string;
   solucion: Solucion;                    // [Ampliación]
 }
+
+/** [Ampliación] Reto extra opcional de una misión: sin pistas ni jefe. Ver `extras.ts`. */
+export type ExtraDef = Omit<ChallengeDef, 'jefe' | 'pista1' | 'pista2'>;
 
 export interface MissionDef {
   id: string;

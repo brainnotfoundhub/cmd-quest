@@ -3,8 +3,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CONFIG_FIREBASE } from '../firebase/config';
-import type { ConfigGlobal } from '../firebase/modelo';
+import { CONFIG_INICIAL, type ConfigGlobal, creacionDe } from '../firebase/modelo';
 import { ServicioFirebase, esPermisoDenegado } from '../firebase/servicio';
+import type { Alerta, RetosClase } from '../game/alerta';
+import { ponerAlDia } from '../game/cuentaNueva';
 import { logro } from '../game/logros';
 import type { EntradaHistorial, IntentoPrueba } from '../game/prueba';
 import { type AvisoLogro, Contexto, type Datos, type EstadoSesion } from './contexto';
@@ -103,6 +105,8 @@ function ProveedorLocal({ children }: { children: ReactNode }) {
         setProgreso(vacio);
       },
       servicio: null,
+      alerta: null,
+      retosClase: null,
       recargar: () => {},
     }),
     [progreso, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso],
@@ -115,6 +119,8 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
   const [progreso, setProgreso] = useState<Progreso>(progresoVacio);
   const [config, setConfig] = useState<ConfigGlobal | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  const [alerta, setAlerta] = useState<Alerta | null>(null);
+  const [retosClase, setRetosClase] = useState<RetosClase | null>(null);
 
   /** Un permission-denied en algo propio = cuenta desactivada (GDD 15.4): fuera y aviso. */
   const alErrorPropio = useCallback(
@@ -141,8 +147,10 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       try {
         const r = await srv.leerUsuario(u.uid);
         if (cancelado) return;
-        if (r.t === 'ok') setSesion({ t: 'dentro', uid: u.uid, usuario: r.usuario });
-        else if (r.t === 'sinArranque') setSesion({ t: 'arranque', uid: u.uid });
+        if (r.t === 'ok') {
+          await ponerAlDia(u.uid, creacionDe(r.usuario), () => srv.tieneProgreso(u.uid));
+          if (!cancelado) setSesion({ t: 'dentro', uid: u.uid, usuario: r.usuario });
+        } else if (r.t === 'sinArranque') setSesion({ t: 'arranque', uid: u.uid });
         else {
           setSesion({ t: 'inactivo' });
           await srv.salir();
@@ -160,6 +168,7 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
 
   // Listeners solo con la sesión dentro (GDD 16.4).
   const uid = sesion.t === 'dentro' ? sesion.uid : null;
+  const creacion = sesion.t === 'dentro' ? creacionDe(sesion.usuario) : 0;
   // Solo los alumnos tienen fila en el ranking.
   const aliasRanking = sesion.t === 'dentro' && sesion.usuario.rol === 'alumno' ? sesion.usuario.alias : null;
   useEffect(() => {
@@ -169,7 +178,14 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     const c = srv.escucharUsuario(
       uid,
       (u) => {
-        if (u?.activo) return;
+        if (u?.activo) {
+          // 0: escritura propia a la que el servidor aún no ha puesto la hora.
+          const ahora = creacionDe(u);
+          if (ahora === 0 || ahora === creacion) return;
+          // Han reseteado la cuenta: se recarga para no seguir con nada de lo que hubiera en pantalla.
+          void ponerAlDia(uid, ahora, () => Promise.resolve(false)).then(() => window.location.reload());
+          return;
+        }
         setSesion({ t: 'inactivo' });
         void srv.salir();
       },
@@ -182,7 +198,22 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       setProgreso(progresoVacio());
       setConfig(null);
     };
-  }, [srv, uid, alErrorPropio]);
+  }, [srv, uid, creacion, alErrorPropio]);
+
+  // Alerta roja. Un error aquí nunca cierra la sesión: si las reglas nuevas aún no están publicadas,
+  // el juego sigue igual pero sin alertas.
+  useEffect(() => {
+    if (!uid) return;
+    const sinAlertas = (e: unknown) => console.warn('Alerta roja no disponible', e);
+    const a = srv.alertas.escuchar(1, (l) => setAlerta(l[0] ?? null), sinAlertas);
+    const b = srv.alertas.escucharRetos(uid, setRetosClase, sinAlertas);
+    return () => {
+      a();
+      b();
+      setAlerta(null);
+      setRetosClase(null);
+    };
+  }, [srv, uid]);
 
   // Cambios que no llegaron a Firestore (sin conexión): se reintentan al volver la red. Una
   // transacción no funciona sin conexión, así que la cola es nuestra.
@@ -190,13 +221,13 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
   const enviar = useCallback(
     (cambio: (p: Progreso) => Progreso) => {
       if (!uid) return;
-      srv.actualizarProgreso(uid, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch((e: unknown) => {
+      srv.actualizarProgreso(uid, creacion, cambio, aliasRanking ? { alias: aliasRanking } : undefined).catch((e: unknown) => {
         if (esPermisoDenegado(e)) return alErrorPropio(e);
         console.warn('Progreso pendiente de guardar', e);
         pendientes.current.push(cambio);
       });
     },
-    [srv, uid, aliasRanking, alErrorPropio],
+    [srv, uid, creacion, aliasRanking, alErrorPropio],
   );
   useEffect(() => {
     const reintentar = () => {
@@ -230,7 +261,7 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
     () => ({
       sesion,
       progreso,
-      config: config ?? { desbloqueadoHasta: 0, rankingActivo: false },
+      config: config ?? { ...CONFIG_INICIAL, desbloqueadoHasta: 0 },
       actualizarMision,
       actualizarProgreso,
       ganarLogros,
@@ -241,9 +272,11 @@ function ProveedorFirebase({ srv, children }: { srv: ServicioFirebase; children:
       claveLocal: uid ?? 'fuera',
       borrarProgresoLocal: () => {},
       servicio: srv,
+      alerta,
+      retosClase,
       recargar: () => setVuelta((v) => v + 1),
     }),
-    [sesion, progreso, config, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso, uid, srv],
+    [sesion, progreso, config, actualizarMision, actualizarProgreso, ganarLogros, avisos, quitarAviso, uid, srv, alerta, retosClase],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

@@ -1,0 +1,504 @@
+/* Transparencias de clase. Todo se mide en --u, la 1920.ª parte del ancho de la transparencia. */
+.diapositiva {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #0b1210;
+  color: var(--texto);
+  text-align: left;
+}
+
+.diapositiva__lienzo {
+  --u: calc(100cqw / 1920);
+  --ambar: #f2c14e;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: calc(66 * var(--u)) calc(128 * var(--u)) calc(96 * var(--u));
+  font-family: var(--fuente-texto);
+  font-size: calc(40 * var(--u));
+  line-height: 1.35;
+}
+
+.diapositiva :is(h1, h2, h3, p, pre, dl, dt, dd) {
+  margin: 0;
+}
+
+.diapositiva :is(h1, h2, h3) {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--texto);
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.diapositiva h1 {
+  font-size: calc(160 * var(--u));
+}
+
+.diapositiva h2 {
+  font-size: calc(80 * var(--u));
+}
+
+.diapositiva h3 {
+  font-size: calc(46 * var(--u));
+}
+
+.diapositiva .codigo,
+.diapositiva code {
+  padding: 0;
+  font-family: var(--fuente-hud);
+  font-size: 1em;
+  color: var(--acento-vivo);
+  background: none;
+  border: 0;
+}
+
+.diapositiva__cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(36 * var(--u));
+  padding-top: calc(28 * var(--u));
+}
+
+.diapositiva footer {
+  position: absolute;
+  left: calc(128 * var(--u));
+  right: calc(128 * var(--u));
+  bottom: calc(44 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--fuente-hud);
+  font-size: calc(26 * var(--u));
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+/* Colores fijos de la sintaxis, iguales en las 13 misiones. */
+.diapositiva .tono-orden {
+  color: var(--acento-vivo);
+}
+
+.diapositiva .tono-opcion {
+  color: var(--ambar);
+}
+
+.diapositiva .tono-ruta {
+  color: var(--extra);
+}
+
+.diapositiva .tono-texto {
+  color: var(--texto);
+}
+
+/* Lo que sale con un clic ocupa su sitio desde el principio, para que nada se mueva. */
+.diapositiva .clic {
+  visibility: hidden;
+}
+
+.diapositiva .clic--visto {
+  visibility: visible;
+  animation: diapositiva-sale 0.25s ease-out;
+}
+
+.diapositiva--fantasma .clic:not(.clic--visto) {
+  visibility: visible;
+  opacity: 0.28;
+}
+
+@keyframes diapositiva-sale {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diapositiva .clic--visto {
+    animation: none;
+  }
+}
+
+/* Portada y «Os toca» */
+.diapositiva--portada .diapositiva__lienzo,
+.diapositiva--final .diapositiva__lienzo {
+  display: grid;
+  padding: 0;
+  align-items: center;
+}
+
+.diapositiva--portada .diapositiva__lienzo {
+  grid-template-columns: calc(960 * var(--u)) 1fr;
+}
+
+.diapositiva--final .diapositiva__lienzo {
+  grid-template-columns: calc(780 * var(--u)) 1fr;
+}
+
+.diapositiva .avatar {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+}
+
+.diapositiva__texto {
+  display: flex;
+  flex-direction: column;
+  gap: calc(30 * var(--u));
+  padding-left: calc(128 * var(--u));
+}
+
+.diapositiva--portada .diapositiva__texto {
+  padding-right: calc(40 * var(--u));
+}
+
+.diapositiva--final .diapositiva__texto {
+  padding: 0 calc(128 * var(--u)) 0 calc(96 * var(--u));
+}
+
+.diapositiva--portada h1 {
+  font-size: calc(136 * var(--u));
+}
+
+.diapositiva--final strong {
+  color: var(--acento-vivo);
+}
+
+.diapositiva__ojo {
+  font-family: var(--fuente-hud);
+  font-size: calc(36 * var(--u));
+  text-transform: uppercase;
+  color: var(--acento-vivo);
+}
+
+.diapositiva__objetivo {
+  font-size: calc(48 * var(--u));
+}
+
+.diapositiva .diapositiva__cifra {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: calc(110 * var(--u));
+  line-height: 1;
+  color: var(--acento);
+}
+
+/* Bloques */
+.diapositiva__consola,
+.diapositiva__script {
+  box-sizing: border-box;
+  min-width: 0;
+  background: #03100b;
+  border: calc(8 * var(--u)) solid var(--metal-borde);
+  border-radius: calc(28 * var(--u));
+}
+
+.diapositiva pre {
+  overflow: hidden;
+  font-family: var(--fuente-hud);
+  line-height: 1.32;
+  white-space: pre;
+  color: var(--term-verde);
+}
+
+.diapositiva pre.diapositiva__consola {
+  padding: calc(26 * var(--u)) calc(38 * var(--u));
+  background: #03100b;
+}
+
+.diapositiva__consola b {
+  font-weight: 400;
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.diapositiva__cursor {
+  color: var(--texto);
+}
+
+.diapositiva__script {
+  overflow: hidden;
+  background: #16201c;
+  border-radius: calc(10 * var(--u));
+}
+
+.diapositiva__script > p {
+  padding: calc(10 * var(--u)) calc(38 * var(--u));
+  font-family: var(--fuente-hud);
+  font-size: calc(28 * var(--u));
+  color: var(--texto-suave);
+  background: var(--metal);
+}
+
+.diapositiva__script pre {
+  padding: calc(24 * var(--u)) calc(38 * var(--u));
+  background: none;
+  border: 0;
+}
+
+.diapositiva__dos {
+  display: grid;
+  gap: calc(48 * var(--u));
+  align-items: stretch;
+}
+
+.diapositiva__rotulo {
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+  min-width: 0;
+}
+
+.diapositiva__rotulo > :last-child {
+  flex: 1;
+}
+
+.diapositiva__tarjetas {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: calc(36 * var(--u));
+}
+
+/* En una columna estrecha, una debajo de otra. */
+.diapositiva__dos .diapositiva__tarjetas {
+  grid-auto-flow: row;
+}
+
+.diapositiva__tarjetas > div {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  padding: calc(24 * var(--u)) calc(32 * var(--u));
+  background: #16201c;
+  border-top: calc(6 * var(--u)) solid var(--acento);
+}
+
+.diapositiva__tarjetas p {
+  font-size: calc(36 * var(--u));
+  color: #b4c6bc;
+}
+
+.diapositiva__tarjetas .diapositiva__orden {
+  font-family: var(--fuente-hud);
+  font-size: calc(58 * var(--u));
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--acento-vivo);
+}
+
+.diapositiva__nota {
+  padding: calc(22 * var(--u)) calc(36 * var(--u));
+  background: #16201c;
+}
+
+.diapositiva__pregunta {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  border-left: calc(8 * var(--u)) solid var(--ambar);
+}
+
+.diapositiva__piezas {
+  display: flex;
+}
+
+.diapositiva__piezas > div > p {
+  padding-bottom: calc(14 * var(--u));
+  margin-bottom: calc(16 * var(--u));
+  font-family: var(--fuente-hud);
+  line-height: 1.2;
+  white-space: nowrap;
+  border-bottom: calc(8 * var(--u)) solid #33463d;
+}
+
+.diapositiva__piezas .clic p {
+  font-size: calc(34 * var(--u));
+  color: #b4c6bc;
+}
+
+.diapositiva__ordenes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(20 * var(--u)) calc(36 * var(--u));
+}
+
+.diapositiva__ordenes--muchas {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.diapositiva__ordenes > div {
+  padding: calc(16 * var(--u)) calc(30 * var(--u));
+  background: #16201c;
+  border-left: calc(6 * var(--u)) solid var(--acento);
+}
+
+.diapositiva__ordenes dt {
+  font-family: var(--fuente-hud);
+  font-size: calc(42 * var(--u));
+  line-height: 1.15;
+  color: var(--acento-vivo);
+}
+
+.diapositiva__ordenes dd {
+  font-size: calc(34 * var(--u));
+  line-height: 1.25;
+}
+
+.diapositiva__repaso {
+  display: grid;
+  gap: calc(20 * var(--u));
+}
+
+.diapositiva__repaso > div {
+  display: grid;
+  grid-template-columns: 1fr calc(660 * var(--u));
+  gap: calc(36 * var(--u));
+}
+
+.diapositiva__repaso p {
+  padding: calc(20 * var(--u)) calc(34 * var(--u));
+  background: #16201c;
+}
+
+.diapositiva__repaso .diapositiva__respuesta {
+  font-family: var(--fuente-hud);
+  white-space: pre;
+  color: #06170d;
+  background: var(--acento);
+}
+
+/* Pantalla proyectada */
+.transparencias {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: default;
+}
+
+.transparencias .diapositiva {
+  width: min(100vw, 100vh * 16 / 9);
+}
+
+.transparencias__completa {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+/* Panel del profesor */
+.transparencias-panel {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.transparencias-panel__misiones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.transparencias-panel__misiones button {
+  width: 100%;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  text-align: left;
+  color: var(--texto);
+  cursor: pointer;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.transparencias-panel__misiones button:hover {
+  border-color: var(--acento);
+}
+
+.transparencias-panel__misiones button[aria-current='true'] {
+  color: var(--acento);
+  border-color: var(--acento);
+}
+
+.transparencias-panel__misiones span {
+  margin-right: 0.6rem;
+  font-family: var(--fuente-hud);
+  color: var(--texto-suave);
+}
+
+.transparencias-panel__escena {
+  min-width: 0;
+}
+
+.transparencias-panel__escena > .diapositiva {
+  border: 1px solid var(--borde);
+}
+
+.transparencias-panel__mandos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0 0 0.8rem;
+}
+
+.transparencias-panel__mandos p {
+  margin: 0 auto 0 0.4rem;
+  color: var(--texto-suave);
+}
+
+.transparencias-panel__notas h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+}
+
+.transparencias-panel__notas > section + section {
+  margin-top: 1.2rem;
+}
+
+.transparencias-panel__notas p {
+  margin: 0 0 0.7rem;
+  color: var(--texto-suave);
+}
+
+/* Las palabras clave: de un vistazo, de qué toca hablar. */
+.transparencias-panel__notas strong {
+  font-weight: 700;
+  color: var(--extra);
+}
+
+.transparencias-panel__indice {
+  display: block;
+  width: 100%;
+  margin-top: 0.8rem;
+}
+
+@media (min-width: 1200px) {
+  .transparencias-panel {
+    grid-template-columns: 14rem minmax(0, 1fr) 21rem;
+    align-items: start;
+  }
+
+  .transparencias-panel__misiones {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+}

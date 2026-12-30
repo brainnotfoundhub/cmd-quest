@@ -1,0 +1,128 @@
+/* Vigilancia: aviso al alumno y pestaña del panel del profesor. */
+.vigilancia__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--aviso);
+  font-family: var(--fuente-hud);
+  font-size: 0.95rem;
+}
+
+.vigilancia__chip::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--aviso);
+  box-shadow: 0 0 8px var(--aviso);
+}
+
+.vigilancia__nota {
+  margin-top: 1rem;
+}
+
+.vigilancia__vuelta {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 55;
+  width: min(30rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.vigilancia__vuelta > div,
+.vigilancia__aviso {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: #241f0f;
+  border: 1px solid var(--aviso);
+  border-radius: var(--radio);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.7);
+}
+
+.vigilancia__vuelta strong,
+.vigilancia__aviso strong {
+  color: var(--aviso);
+  font-family: var(--fuente-titulo);
+  font-size: 1.2rem;
+}
+
+/* --- Panel del profesor --- */
+.vigilancia__avisos {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: grid;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 2rem));
+}
+
+.vigilancia__maestro {
+  font-size: 1.1rem;
+}
+
+.vigilancia__ajustes > .profesor__fila,
+.vigilancia__ajustes > .acceso__nota {
+  margin-top: 0.9rem;
+}
+
+.vigilancia__fuera {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vigilancia__fuera li {
+  display: grid;
+  padding: 0.6rem 0.8rem;
+  background: #241f0f;
+  border: 1px solid var(--aviso);
+  border-radius: var(--radio);
+}
+
+.vigilancia__fuera strong {
+  color: var(--aviso);
+  font-family: var(--fuente-titulo);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.vigilancia__fuera small {
+  color: var(--texto-suave);
+}
+
+.vigilancia__filtros {
+  margin-bottom: 0.8rem;
+}
+
+.vigilancia__filtros h2 {
+  margin: 0;
+}
+
+@media (min-width: 1200px) {
+  .vigilancia__columnas {
+    grid-template-columns: minmax(24rem, 2fr) 3fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .vigilancia__columnas > section {
+    grid-column: 1;
+  }
+
+  .vigilancia__columnas > .vigilancia__lista {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  /* Con un error arriba, todo baja una fila. */
+  .vigilancia__columnas:has(> .acceso__error) > .vigilancia__lista {
+    grid-row: 2 / span 2;
+  }
+}

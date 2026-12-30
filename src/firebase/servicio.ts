@@ -35,6 +35,9 @@ import { MISIONES } from '../content/missions';
 import { type Progreso, xpTotal } from '../game/progreso';
 import { type EntradaHistorial, type IntentoPrueba, intentoDesdeDoc } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
+import { ServicioAlertas } from './alertas';
+import { ServicioSalidas } from './salidas';
+import { borrarDatosDe, resetearDatosDe } from './borrado';
 import type { ConfigFirebase } from './config';
 import {
   CONFIG_INICIAL,
@@ -42,6 +45,7 @@ import {
   type ProgresoDoc,
   type Rol,
   type UsuarioDoc,
+  creacionDe,
   emailDe,
   progresoADoc,
   progresoDesdeDoc,
@@ -87,6 +91,10 @@ export class ServicioFirebase {
   readonly app: FirebaseApp;
   readonly auth: Auth;
   readonly db: Firestore;
+  /** Alerta roja y XP de los retos de clase. */
+  readonly alertas: ServicioAlertas;
+  /** Vigilancia: salidas de la ventana del juego. */
+  readonly salidas: ServicioSalidas;
   private config: ConfigFirebase;
 
   constructor(config: ConfigFirebase) {
@@ -94,6 +102,8 @@ export class ServicioFirebase {
     this.app = initializeApp(config);
     this.auth = getAuth(this.app);
     this.db = getFirestore(this.app);
+    this.alertas = new ServicioAlertas(this.db);
+    this.salidas = new ServicioSalidas(this.db);
     if (import.meta.env.VITE_FIREBASE_EMULADORES === '1') {
       connectAuthEmulator(this.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
       connectFirestoreEmulator(this.db, '127.0.0.1', 8080);
@@ -187,15 +197,22 @@ export class ServicioFirebase {
     );
   }
 
+  async tieneProgreso(uid: string): Promise<boolean> {
+    return (await getDoc(doc(this.db, 'progress', uid))).exists();
+  }
+
   /** Cambia el progreso de una misión en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
   /** Cambia el progreso en una transacción (dos PC a la vez no se pisan, GDD 17.1). */
   /**
    * `ranking`: alias del alumno para su fila del ranking (GDD 14), que se escribe en la misma
    * transacción. Los profesores no salen en el ranking.
+   * `creacion`: la de la cuenta cuando se hizo el cambio. Si desde entonces la han reseteado, el cambio
+   * es del progreso antiguo y se descarta.
    */
-  async actualizarProgreso(uid: string, cambio: (p: Progreso) => Progreso, ranking?: { alias: string }): Promise<void> {
+  async actualizarProgreso(uid: string, creacion: number, cambio: (p: Progreso) => Progreso, ranking?: { alias: string }): Promise<void> {
     const ref = doc(this.db, 'progress', uid);
     await runTransaction(this.db, async (tx) => {
+      if (creacionDe((await tx.get(doc(this.db, 'users', uid))).data() as UsuarioDoc | undefined) !== creacion) return;
       const actual = progresoDesdeDoc((await tx.get(ref)).data() as Partial<ProgresoDoc> | undefined);
       const nuevo = cambio(actual);
       const d = progresoADoc(nuevo, rangoDe(nuevo, numeroDe).id);
@@ -260,8 +277,13 @@ export class ServicioFirebase {
     });
   }
 
-  cambiarRol(uid: string, rol: Rol): Promise<void> {
-    return updateDoc(doc(this.db, 'users', uid), { rol });
+  /** Solo los alumnos tienen fila en el ranking: con otro rol, la suya se borra (vuelve con su siguiente avance si vuelve a ser alumno). */
+  async cambiarRol(uid: string, rol: Rol): Promise<void> {
+    const lote = writeBatch(this.db);
+    lote.update(doc(this.db, 'users', uid), { rol });
+    if (rol !== 'alumno') lote.delete(doc(this.db, 'leaderboard', uid));
+    await lote.commit();
+    await this.alertas.ocultar(uid, rol !== 'alumno');
   }
 
   /**
@@ -284,6 +306,7 @@ export class ServicioFirebase {
     for (const a of intentos.docs) lote.set(doc(this.db, 'exams', nuevo, 'attempts', a.id), a.data());
     lote.update(doc(this.db, 'users', viejo), { activo: false });
     await lote.commit();
+    await this.alertas.migrar(viejo, nuevo, aliasNuevo);
   }
 
   /** Fichas de todos los usuarios (solo profesores). */
@@ -298,6 +321,23 @@ export class ServicioFirebase {
     lote.update(doc(this.db, 'users', uid), { activo });
     if (!activo) lote.delete(doc(this.db, 'leaderboard', uid));
     await lote.commit();
+    const rol = activo ? ((await getDoc(doc(this.db, 'users', uid))).data() as UsuarioDoc | undefined)?.rol : null;
+    await this.alertas.ocultar(uid, rol !== 'alumno');
+  }
+
+  /** Borra para siempre la ficha y los datos de una cuenta. Su acceso sigue en Firebase Auth (`consolaAccesos`). */
+  borrarUsuario(uid: string): Promise<void> {
+    return borrarDatosDe(this.db, uid);
+  }
+
+  /** Deja una cuenta como recién creada: conserva la ficha y la contraseña, y borra todo lo jugado. */
+  resetearUsuario(uid: string): Promise<void> {
+    return resetearDatosDe(this.db, uid);
+  }
+
+  /** Página de la consola de Firebase donde se borran los accesos. */
+  get consolaAccesos(): string {
+    return `https://console.firebase.google.com/project/${this.config.projectId}/authentication/users`;
   }
 
   /**
@@ -305,7 +345,7 @@ export class ServicioFirebase {
    * instancia de Firebase y la ficha se escribe con la sesión del profesor.
    */
   async crearCuenta(
-    datos: Omit<UsuarioDoc, 'activo' | 'esInicial'> & { contrasena: string },
+    datos: Omit<UsuarioDoc, 'activo' | 'esInicial' | 'creadoEn'> & { contrasena: string },
     creadoPor: string,
   ): Promise<'ok' | 'existe' | 'contrasena' | 'otro'> {
     const secundaria = initializeApp(this.config, `alta-${Date.now()}`);

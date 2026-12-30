@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 import type { ConfigGlobal, UsuarioDoc } from '../firebase/modelo';
 import type { ServicioFirebase } from '../firebase/servicio';
+import type { Alerta, RetosClase } from '../game/alerta';
 import type { Logro } from '../game/logros';
 import type { Progreso, ProgresoMision } from '../game/progreso';
 import type { EntradaHistorial, IntentoPrueba } from '../game/prueba';
@@ -36,6 +37,10 @@ export interface Datos {
   /** Borra el progreso (solo modo local). */
   borrarProgresoLocal(): void;
   servicio: ServicioFirebase | null;
+  /** La última alerta roja lanzada, en marcha o no. */
+  alerta: Alerta | null;
+  /** Retos de clase cumplidos; `null` mientras se leen o si no hay cuentas. */
+  retosClase: RetosClase | null;
   /** Vuelve a leer la ficha tras el arranque. */
   recargar(): void;
 }

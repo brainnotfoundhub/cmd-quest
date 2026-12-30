@@ -4,13 +4,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { TUTOR_NAME } from '../config';
+import { Avatar } from './avatar/Avatar';
+import { LINEA_PRUEBA, PERSONAJES } from './nave/historia';
 import { MISIONES, NUM_MISIONES, NUMERO_PRUEBA } from '../content/missions';
 import { NIVELES_PRUEBA, TAREAS_PRUEBA } from '../content/prueba';
 import { type Shell, formatearRuta } from '../engine';
 import { misionAccesible } from '../game/acceso';
 import { type EntradaHistorial, type IntentoPrueba, MAX_HISTORIAL, completarTarea, escenarioTarea, nuevoIntento } from '../game/prueba';
 import { rangoDe } from '../game/rangos';
-import { type EventoOrden, validar } from '../game/validadores';
+import { type EventoOrden, marcaReloj, validar } from '../game/validadores';
 import { Chuleta } from './Chuleta';
 import { useDatos } from './contexto';
 import { Insignia } from './Insignia';
@@ -19,6 +21,7 @@ import type { OrdenEjecutada } from './terminal/consola';
 import { Texto } from './Texto';
 import './Mision.css';
 import './Prueba.css';
+import { ChipVigilancia, NotaVigilancia } from './Vigilancia';
 import { useTitulo } from './titulo';
 import { TextoDescifrado } from './TextoDescifrado';
 
@@ -144,6 +147,7 @@ function Prueba() {
       cwd: formatearRuta(s.rutaActual()),
       prompt: s.textoPrompt(),
       formatoPrompt: s.formatoPrompt,
+      reloj: marcaReloj(s),
     });
     const r = await validar(t.validador, { eventos: eventos.current, vfs: s.vfs });
     if (!r.ok || intentoRef.current !== i) {
@@ -193,6 +197,7 @@ function Prueba() {
         <span className="mision__progreso">
           {fase === 'tarea' ? `Tarea ${numeroTarea} de ${TAREAS_PRUEBA.length}` : fase === 'final' ? 'Terminada' : 'Introducción'}
         </span>
+        {fase === 'tarea' && <ChipVigilancia zona="prueba" detalle="La Prueba" />}
         <div className="mision__botones">
           {fase === 'tarea' && (
             <button type="button" className="boton boton--secundario" onClick={reiniciar} disabled={superada}>
@@ -274,6 +279,7 @@ function Prueba() {
               </div>
             </div>
           )}
+          {fase !== 'final' && <NotaVigilancia zona="prueba" />}
           {fase === 'final' && intento && <Final intento={intento} />}
         </aside>
       </div>
@@ -310,10 +316,16 @@ function Intro({
     <div className="tutor__bloque">
       <p className="tutor__etiqueta">Misión {NUMERO_PRUEBA}</p>
       <h2>La Prueba</h2>
+      <div className="prueba__morfeo">
+        <Avatar variante={PERSONAJES[LINEA_PRUEBA.quien].avatar} hablando={false} ancho={64} />
+        <p>
+          <strong>{PERSONAJES[LINEA_PRUEBA.quien].nombre}:</strong> {LINEA_PRUEBA.texto}
+        </p>
+      </div>
       <p>Es el examen final: {TAREAS_PRUEBA.length} tareas en 5 niveles, de lo más fácil a lo más difícil.</p>
       <ul className="prueba__reglas">
         <li>
-          <strong>Sin ayuda:</strong> no hay pistas ni explicaciones del {TUTOR_NAME}, solo los mensajes de CMD.
+          <strong>Sin ayuda:</strong> no hay pistas ni explicaciones de {TUTOR_NAME}, solo los mensajes de CMD.
         </li>
         <li>
           <strong>En orden:</strong> cada tarea se desbloquea al completar la anterior. No hay cronómetro.

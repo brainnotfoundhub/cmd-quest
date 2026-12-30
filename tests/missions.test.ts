@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MISIONES_SIN_M01 } from '../src/content/missions';
+import { ALERTAS } from '../src/content/alertas';
+import { MISIONES, MISIONES_SIN_M01 } from '../src/content/missions';
+import { EXTRAS } from '../src/content/missions/extras';
 
 describe('contenido de misiones 2-12', () => {
   it('tiene las misiones 2 a 12 en orden, con ids únicos', () => {
@@ -13,6 +15,27 @@ describe('contenido de misiones 2-12', () => {
     for (const m of MISIONES_SIN_M01) {
       expect(m.tutorial.length, m.id).toBeGreaterThan(0);
       expect(m.retos.some((r) => r.jefe), m.id).toBe(true);
+    }
+  });
+
+  it('cada paso práctico del tutorial explica después qué ha visto el alumno', () => {
+    for (const m of MISIONES) {
+      for (const t of m.tutorial) {
+        if (!t.informativo) expect(t.explicacion?.trim(), t.id).toBeTruthy();
+      }
+    }
+  });
+
+  it('cada objetivo que ve el alumno tiene un nombre propio y corto', () => {
+    const conObjetivos = [...MISIONES.flatMap((m) => [...m.tutorial, ...m.retos]), ...Object.values(EXTRAS), ...ALERTAS];
+    for (const { id, validador: v } of conObjetivos) {
+      if (v?.t !== 'all' && v?.t !== 'seq') continue;
+      const nombres = v.items.map((i) => i.nombre?.trim() ?? '');
+      for (const n of nombres) {
+        expect(n, id).not.toBe('');
+        expect(n.length, `${id}: ${n}`).toBeLessThanOrEqual(40);
+      }
+      expect(new Set(nombres).size, id).toBe(nombres.length);
     }
   });
 

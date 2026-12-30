@@ -60,19 +60,19 @@ export const xcopy: ComandoInterno = {
     // Lista de ficheros y carpetas vacías (para /e)
     const tareas: { rel: string[]; f: Fichero }[] = [];
     const vacias: string[][] = [];
-    const recorrer = (c: Carpeta, rel: string[], primera: boolean) => {
+    const recorrer = (c: Carpeta, rel: string[]) => {
       const hijos = ctx.vfs.listar(c).filter(visible);
-      const ficheros = hijos.filter((n): n is Fichero => n.tipo === 'fichero' && (!primera || origenEsCarpeta || patron(n.nombre)));
-      const filtrados = primera && !origenEsCarpeta ? ficheros.filter((f) => patron(f.nombre)) : ficheros;
-      for (const f of filtrados) tareas.push({ rel, f });
+      // Con /s, `xcopy C:\p\*.txt` busca el patrón también en las subcarpetas y conserva el árbol.
+      const ficheros = hijos.filter((n): n is Fichero => n.tipo === 'fichero' && patron(n.nombre));
+      for (const f of ficheros) tareas.push({ rel, f });
       if (!s) return;
       for (const sub of hijos.filter((n): n is Carpeta => n.tipo === 'carpeta')) {
         const antes = tareas.length;
-        recorrer(sub, [...rel, sub.nombre], false);
+        recorrer(sub, [...rel, sub.nombre]);
         if (tareas.length === antes && e) vacias.push([...rel, sub.nombre]);
       }
     };
-    recorrer(ctx.vfs.buscar(base) as Carpeta, [], true);
+    recorrer(ctx.vfs.buscar(base) as Carpeta, []);
 
     if (tareas.length === 0 && vacias.length === 0) {
       ctx.error('ARCHIVO_NO_ENCONTRADO', MSG.noSeEncuentraArchivo(origenEscrito));
@@ -105,8 +105,8 @@ export const xcopy: ComandoInterno = {
       mostrar: origenEsCarpeta
         ? [origenEscrito.replace(/\\$/, ''), ...rel, f.nombre].join('\\')
         : /^[A-Za-z]:/.test(origenEscrito)
-          ? (origenEscrito.includes('\\') ? origenEscrito.slice(0, origenEscrito.lastIndexOf('\\') + 1) : origenEscrito.slice(0, 2)) + f.nombre
-          : `${base.unidad}:${origenEscrito.includes('\\') ? origenEscrito.slice(0, origenEscrito.lastIndexOf('\\') + 1) : ''}${f.nombre}`,
+          ? (origenEscrito.includes('\\') ? origenEscrito.slice(0, origenEscrito.lastIndexOf('\\') + 1) : origenEscrito.slice(0, 2)) + [...rel, f.nombre].join('\\')
+          : `${base.unidad}:${origenEscrito.includes('\\') ? origenEscrito.slice(0, origenEscrito.lastIndexOf('\\') + 1) : ''}${[...rel, f.nombre].join('\\')}`,
     }));
 
     let copiados = 0;

@@ -86,6 +86,14 @@ export function analizarLinea(linea: string): ResultadoParser {
       i++;
       continue;
     }
+    // Tras `if` y `for`, CMD toma el resto de la línea como parte de la orden, con sus `&&`, `|` y `>`
+    // (`for %i in (a b) do ping %i > nul && echo %i`): se analiza cuando se ejecuta esa orden.
+    if (tuberia.length === 0 && /[&|<>^]/.test(c) && /^[ \t]*(if|for)[ \t]+(?!\/\?)/i.test(cuerpo)) {
+      const n = c === '^' ? 2 : 1;
+      cuerpo += linea.slice(i, i + n);
+      i += n;
+      continue;
+    }
     if (c === '^') {
       // Carácter de escape de CMD: el siguiente se toma literal.
       if (i + 1 < linea.length) cuerpo += linea[i + 1];
@@ -95,12 +103,6 @@ export function analizarLinea(linea: string): ResultadoParser {
     const operador: Union | null =
       c === '&' ? (linea[i + 1] === '&' ? '&&' : '&') : c === '|' && linea[i + 1] === '|' ? '||' : null;
     if (operador) {
-      // Tras `if` y `for`, CMD toma el resto de la línea como parte de la orden (`if x echo a & echo b`).
-      if (tuberia.length === 0 && /^[ \t]*(if|for)[ \t]/i.test(cuerpo)) {
-        cuerpo += operador;
-        i += operador.length;
-        continue;
-      }
       if (!cerrarOrden()) return { ok: false, error: { tipo: 'SINTAXIS' } };
       tramos.push({ union, tuberia });
       tuberia = [];

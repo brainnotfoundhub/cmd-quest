@@ -1,11 +1,12 @@
-// Usuarios (GDD 15 y 15.1 a 15.3): alta individual y por CSV, activar o desactivar, rol y
-// migración de progreso de una cuenta a otra.
+// Usuarios (GDD 15 y 15.1 a 15.3): alta individual y por CSV, activar, desactivar, resetear
+// o borrar, rol y migración de progreso de una cuenta a otra.
 
-import { type ChangeEvent, type FormEvent, useState } from 'react';
-import { PATRON_USUARIO, type Rol, aliasPorDefecto } from '../../firebase/modelo';
-import type { ServicioFirebase } from '../../firebase/servicio';
+import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { PATRON_USUARIO, ROLES, type Rol, aliasPorDefecto, emailDe } from '../../firebase/modelo';
+import { type ServicioFirebase, esPermisoDenegado } from '../../firebase/servicio';
 import { type FilaCsv, PLANTILLA, aCsv, leerCsv } from '../../profesor/csv';
 import type { DatosPanel, Fila } from '../Profesor';
+import { CampoContrasena } from './CampoContrasena';
 import { descargar } from './comun';
 
 interface Props {
@@ -19,22 +20,34 @@ interface Props {
 const PAUSA_ALTAS_MS = 400;
 
 const MENSAJE_ALTA = {
-  existe: 'ya existe una cuenta con ese usuario',
+  // Las cuentas del panel ya se comprueban antes: si Firebase dice que existe, solo queda su acceso.
+  existe: 'ese nombre sigue ocupado en Firebase (pasa al borrar una cuenta); elige otro o borra su acceso en la consola de Firebase (Authentication → Usuarios)',
   contrasena: 'contraseña demasiado débil',
   otro: 'error al crear la cuenta',
 } as const;
 
 export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
   const [aviso, setAviso] = useState<string | null>(null);
+  const [borrada, setBorrada] = useState<string | null>(null);
   const existentes = {
     usuarios: new Set(datos.usuarios.map((u) => u.usuario.toLowerCase())),
     alias: new Set(datos.usuarios.map((u) => u.alias.toLowerCase())),
   };
   return (
-    <>
+    <div className="profesor__columnas usuarios__columnas">
       {aviso && (
         <p className="profesor__ok" role="status">
           {aviso}
+        </p>
+      )}
+      {borrada && (
+        <p className="profesor__ok" role="status">
+          Cuenta <code>{borrada}</code> borrada con todos sus datos. Ya no puede entrar en el juego. Para volver a usar ese nombre de usuario,
+          borra también <code>{emailDe(borrada)}</code> en{' '}
+          <a href={servicio.consolaAccesos} target="_blank" rel="noreferrer">
+            la consola de Firebase
+          </a>
+          .
         </p>
       )}
       <AltaIndividual
@@ -42,17 +55,25 @@ export function Usuarios({ datos, servicio, uidProfesor, recargar }: Props) {
         uidProfesor={uidProfesor}
         existentes={existentes}
         alCrear={(m) => {
+          setBorrada(null);
           setAviso(m);
           void recargar();
         }}
       />
       <AltaCsv servicio={servicio} uidProfesor={uidProfesor} existentes={existentes} alTerminar={() => void recargar()} />
-      <TablaUsuarios datos={datos} servicio={servicio} uidProfesor={uidProfesor} recargar={recargar} />
+      <TablaUsuarios datos={datos} servicio={servicio} uidProfesor={uidProfesor} recargar={recargar} alBorrar={(usuario) => {
+        setAviso(null);
+        setBorrada(usuario);
+      }} alResetear={(usuario) => {
+        setBorrada(null);
+        setAviso(`Cuenta ${usuario} reseteada: ha quedado como recién creada. Entra con su usuario y contraseña de siempre.`);
+      }} />
       <Migrar datos={datos} servicio={servicio} alMigrar={(m) => {
+        setBorrada(null);
         setAviso(m);
         void recargar();
       }} />
-    </>
+    </div>
   );
 }
 
@@ -73,6 +94,8 @@ function AltaIndividual({
   const [f, setF] = useState(vacio);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Tras cada alta el campo de la contraseña empieza de nuevo, oculto.
+  const [altas, setAltas] = useState(0);
   const campo = (k: keyof typeof f) => ({
     value: f[k],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value }),
@@ -93,6 +116,7 @@ function AltaIndividual({
     if (r === 'ok') {
       setError(null);
       setF(vacio);
+      setAltas((n) => n + 1);
       alCrear(`Cuenta ${usuario} creada. Pásale su usuario y contraseña.`);
     } else {
       setError(`No se ha creado: ${MENSAJE_ALTA[r]}.`);
@@ -119,15 +143,15 @@ function AltaIndividual({
           Alias (opcional)
           <input className="campo" {...campo('alias')} />
         </label>
-        <label>
-          Contraseña
-          <input className="campo" {...campo('contrasena')} required autoComplete="new-password" />
-        </label>
+        <CampoContrasena key={altas} {...campo('contrasena')} />
         <label>
           Rol
           <select className="campo" {...campo('rol')}>
-            <option value="alumno">alumno</option>
-            <option value="profesor">profesor</option>
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
           </select>
         </label>
         {error && (
@@ -209,7 +233,7 @@ function AltaCsv({
     <section className="profesor__seccion" aria-labelledby="t-csv">
       <h2 id="t-csv">Alta por CSV</h2>
       <p>
-        Columnas: <code>usuario;nombre;apellidos;alias;contrasena;rol</code>. El alias y el rol son opcionales (rol por defecto: alumno).
+        Columnas: <code>usuario;nombre;apellidos;alias;contrasena;rol</code>. El alias y el rol son opcionales (rol: alumno, tester o profesor; por defecto, alumno). Un tester juega como un alumno, pero no sale en el ranking ni cuenta en las medias.
         Separador <code>;</code> o <code>,</code>.{' '}
         <button type="button" className="profesor__enlace" onClick={() => descargar('plantilla_usuarios.csv', '﻿' + PLANTILLA)}>
           Descargar la plantilla
@@ -297,7 +321,9 @@ function AltaCsv({
   );
 }
 
-function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
+function TablaUsuarios({ datos, servicio, uidProfesor, recargar, alBorrar, alResetear }: Props & { alBorrar: (usuario: string) => void; alResetear: (usuario: string) => void }) {
+  const [porResetear, setPorResetear] = useState<Fila | null>(null);
+  const [porBorrar, setPorBorrar] = useState<Fila | null>(null);
   const [usuarios, setUsuarios] = useState<Fila[]>(datos.usuarios);
   const [error, setError] = useState<string | null>(null);
   // Si llegan datos nuevos del panel, se usan.
@@ -319,7 +345,7 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
   };
 
   return (
-    <section className="profesor__seccion" aria-labelledby="t-usuarios">
+    <section className="profesor__seccion usuarios__cuentas" aria-labelledby="t-usuarios">
       <h2 id="t-usuarios">Cuentas ({usuarios.length})</h2>
       {error && (
         <p className="acceso__error" role="alert">
@@ -335,6 +361,7 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
               <th>Alias</th>
               <th>Rol</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -362,8 +389,11 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
                           cambiar(u, { rol }, servicio.cambiarRol(u.uid, rol));
                         }}
                       >
-                        <option value="alumno">alumno</option>
-                        <option value="profesor">profesor</option>
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
                       </select>
                     )}
                   </td>
@@ -384,6 +414,23 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
                       </label>
                     )}
                   </td>
+                  <td>
+                    <div className="usuarios__acciones">
+                      <button type="button" className="profesor__enlace" aria-label={`Resetear la cuenta ${u.usuario}`} onClick={() => setPorResetear(u)}>
+                        Resetear
+                      </button>
+                      {!fija && (
+                        <button
+                          type="button"
+                          className="profesor__enlace profesor__mal"
+                          aria-label={`Borrar la cuenta ${u.usuario}`}
+                          onClick={() => setPorBorrar(u)}
+                        >
+                          Borrar
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               );
             })}
@@ -391,9 +438,128 @@ function TablaUsuarios({ datos, servicio, uidProfesor, recargar }: Props) {
         </table>
       </div>
       <p className="acceso__nota">
-        Las cuentas no se pueden borrar desde la web (plan gratuito de Firebase): se desactivan. Una cuenta desactivada sale de la web al momento.
+        Una cuenta desactivada sale de la web al momento y conserva sus datos. Una cuenta reseteada
+        vuelve a empezar de cero con el mismo usuario y contraseña. Una cuenta borrada desaparece con todos sus datos.
       </p>
+      {porResetear && (
+        <Confirmar
+          titulo={`¿Resetear la cuenta ${porResetear.usuario}?`}
+          boton="Resetear la cuenta"
+          enMarcha="Reseteando…"
+          accion={() => servicio.resetearUsuario(porResetear.uid)}
+          alCerrar={() => setPorResetear(null)}
+          alHacer={() => {
+            setPorResetear(null);
+            alResetear(porResetear.usuario);
+            void recargar();
+          }}
+        >
+          <p>
+            La cuenta de{' '}
+            <strong>
+              {porResetear.nombre} {porResetear.apellidos}
+            </strong>{' '}
+            quedará como recién creada. Se borrarán para siempre sus misiones, estrellas, logros, XP, puestos en el ranking, retos de clase y{' '}
+            <strong>notas de La Prueba</strong>.
+          </p>
+          <p>Conserva su usuario, contraseña, nombre, alias y rol.</p>
+          <p className="modal__nota">No se puede deshacer.</p>
+        </Confirmar>
+      )}
+      {porBorrar && (
+        <Confirmar
+          titulo={`¿Borrar la cuenta ${porBorrar.usuario}?`}
+          boton="Borrar para siempre"
+          enMarcha="Borrando…"
+          accion={() => servicio.borrarUsuario(porBorrar.uid)}
+          alCerrar={() => setPorBorrar(null)}
+          alHacer={() => {
+            setUsuarios((us) => us.filter((x) => x.uid !== porBorrar.uid));
+            setPorBorrar(null);
+            alBorrar(porBorrar.usuario);
+            void recargar();
+          }}
+        >
+          <p>
+            Se borrarán para siempre la cuenta de{' '}
+            <strong>
+              {porBorrar.nombre} {porBorrar.apellidos}
+            </strong>{' '}
+            y todos sus datos: progreso, puestos en el ranking, retos de clase y notas de La Prueba.
+          </p>
+          <p className="modal__nota">No se puede deshacer. Si solo quieres que no entre, desactívala.</p>
+        </Confirmar>
+      )}
     </section>
+  );
+}
+
+/** Ni borrar ni resetear tienen vuelta atrás: se confirman siempre, con el foco en Cancelar. */
+function Confirmar({
+  titulo,
+  boton,
+  enMarcha,
+  accion,
+  alCerrar,
+  alHacer,
+  children,
+}: {
+  titulo: string;
+  boton: string;
+  enMarcha: string;
+  accion: () => Promise<void>;
+  alCerrar: () => void;
+  alHacer: () => void;
+  children: ReactNode;
+}) {
+  const cancelar = useRef<HTMLButtonElement>(null);
+  const [haciendo, setHaciendo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => cancelar.current?.focus(), []);
+  useEffect(() => {
+    if (haciendo) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && alCerrar();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [alCerrar, haciendo]);
+
+  const confirmar = async () => {
+    setHaciendo(true);
+    setError(null);
+    try {
+      await accion();
+      alHacer();
+    } catch (e) {
+      console.error(e);
+      setHaciendo(false);
+      setError(
+        esPermisoDenegado(e)
+          ? 'Faltan las reglas nuevas de Firestore: pega el contenido de firebase/firestore.rules en la consola de Firebase y publícalo. No se ha borrado nada.'
+          : 'No se ha podido hacer. Comprueba la conexión e inténtalo de nuevo.',
+      );
+    }
+  };
+
+  return (
+    <div className="modal__fondo" onClick={() => !haciendo && alCerrar()}>
+      <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" onClick={(e) => e.stopPropagation()}>
+        <h2 id="titulo-confirmar">{titulo}</h2>
+        {children}
+        {error && (
+          <p className="acceso__error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="profesor__fila">
+          <button ref={cancelar} type="button" className="boton boton--secundario" onClick={alCerrar} disabled={haciendo}>
+            Cancelar
+          </button>
+          <button type="button" className="boton boton--peligro" onClick={() => void confirmar()} disabled={haciendo}>
+            {haciendo ? enMarcha : boton}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
