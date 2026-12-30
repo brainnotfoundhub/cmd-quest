@@ -6,7 +6,7 @@ import { ID_CONTENIDO } from './alerta/comun';
 import { Avisos } from './Avisos';
 import { Cabecera } from './Cabecera';
 import { Fondo } from './Fondo';
-import { AvisoConexion } from './Conexion';
+import { AvisoConexion, AvisoDesarrollo } from './Conexion';
 import { ProveedorDatos } from './datos';
 import { Hub } from './Hub';
 import { SinCopiar } from './SinCopiar';
@@ -54,6 +54,7 @@ export function App() {
         <Avisos />
         <AvisoConexion />
       </Puerta>
+      <AvisoDesarrollo />
     </ProveedorDatos>
   );
 }

@@ -62,4 +62,7 @@ tests/         pruebas Vitest (tests/reglas: con el emulador)
 
 ## Despliegue
 
-Cada push a `main` publica la web con `.github/workflows/deploy.yml`. Es la única versión publicada: la antigua `/cmd-quest/dev/` redirige a ella (`public/dev/index.html`). Requiere, una sola vez, en **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- `main` es producción: <https://brainnotfoundhub.github.io/cmd-quest/>.
+- `dev` es desarrollo: <https://brainnotfoundhub.github.io/cmd-quest/dev/>. Lleva un aviso y `[DEV]` en la pestaña, y usa el mismo Firebase que producción.
+
+Los cambios nuevos van a `dev` y pasan a `main` cuando están probados. Cada push a cualquiera de las dos publica ambas con `.github/workflows/deploy.yml` (el despliegue siempre se ejecuta desde `main`). Requiere, una sola vez, en **Settings → Pages → Build and deployment → Source: GitHub Actions**.
