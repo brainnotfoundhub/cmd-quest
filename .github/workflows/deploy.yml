@@ -1,22 +1,16 @@
 name: Desplegar en GitHub Pages
 
-# Un solo sitio con varias versiones:
-#   main → https://<usuario>.github.io/cmd-quest/       (la que usan los alumnos)
-#   dev  → https://<usuario>.github.io/cmd-quest/dev/   (desarrollo y pruebas)
-#   gamificacion → https://<usuario>.github.io/cmd-quest/gamificacion/  (pruebas de gamificación)
-# Un push a cualquiera de las ramas reconstruye y publica todas. El despliegue
-# siempre se ejecuta desde main (el entorno github-pages solo admite main): un push
-# a dev o gamificacion solo relanza este workflow sobre main.
+# Solo se publica main: https://<usuario>.github.io/cmd-quest/
+# La antigua versión de desarrollo (/cmd-quest/dev/) redirige a ella: public/dev/index.html.
 on:
   push:
-    branches: [main, dev, gamificacion]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
-  actions: write
 
 concurrency:
   group: pages
@@ -24,102 +18,29 @@ concurrency:
 
 env:
   # Configuración web de Firebase (pública). Sin variables, la web funciona en modo local.
-  # De momento main y dev usan el mismo proyecto de Firebase.
   VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
   VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
   VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
   VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
 
 jobs:
-  relanzar:
-    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/gamificacion'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Relanzar el despliegue desde main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
-
   build:
-    if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/gamificacion'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-
-      - name: Descargar main
-        uses: actions/checkout@v7
-        with:
-          ref: main
-          path: principal
-      - name: Compilar main
-        working-directory: principal
-        run: |
-          npm ci
-          npm test
-          npm run build -- --base=/cmd-quest/
-
-      - name: ¿Existe la rama dev?
-        id: dev
-        run: |
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" dev >/dev/null; then
-            echo "existe=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "existe=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Descargar dev
-        if: steps.dev.outputs.existe == 'true'
-        uses: actions/checkout@v7
-        with:
-          ref: dev
-          path: desarrollo
-      - name: Compilar dev
-        if: steps.dev.outputs.existe == 'true'
-        working-directory: desarrollo
-        env:
-          VITE_CANAL: dev
-        run: |
-          npm ci
-          npm test
-          npm run build -- --base=/cmd-quest/dev/
-
-      - name: ¿Existe la rama gamificacion?
-        id: gamificacion
-        run: |
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" gamificacion >/dev/null; then
-            echo "existe=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "existe=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Descargar gamificacion
-        if: steps.gamificacion.outputs.existe == 'true'
-        uses: actions/checkout@v7
-        with:
-          ref: gamificacion
-          path: gamificacion
-      - name: Compilar gamificacion
-        if: steps.gamificacion.outputs.existe == 'true'
-        working-directory: gamificacion
-        env:
-          VITE_CANAL: gamificacion
-        run: |
-          npm ci
-          npm test
-          npm run build -- --base=/cmd-quest/gamificacion/
-
-      - name: Juntar las versiones
-        run: |
-          mkdir sitio
-          cp -r principal/dist/. sitio/
-          if [ -d desarrollo/dist ]; then mkdir -p sitio/dev && cp -r desarrollo/dist/. sitio/dev/; fi
-          if [ -d gamificacion/dist ]; then mkdir -p sitio/gamificacion && cp -r gamificacion/dist/. sitio/gamificacion/; fi
-          ls sitio sitio/dev sitio/gamificacion 2>/dev/null || true
-
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base=/cmd-quest/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: sitio
+          path: dist
 
   deploy:
     needs: build

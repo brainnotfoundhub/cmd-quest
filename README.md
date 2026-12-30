@@ -62,4 +62,4 @@ tests/         pruebas Vitest (tests/reglas: con el emulador)
 
 ## Despliegue
 
-Cada push a `main` publica la web con `.github/workflows/deploy.yml`. Requiere, una sola vez, en **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Cada push a `main` publica la web con `.github/workflows/deploy.yml`. Es la única versión publicada: la antigua `/cmd-quest/dev/` redirige a ella (`public/dev/index.html`). Requiere, una sola vez, en **Settings → Pages → Build and deployment → Source: GitHub Actions**.
